@@ -8,6 +8,7 @@ import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -154,7 +155,7 @@ public class MaceKill extends Module {
                     }
                 }
             } catch (Exception e) {
-                ChatUtil.error("upsi: " + e.getMessage());
+                ChatUtil.error(Component.translatable("sputnik.module.macekill.oops", e.getMessage()));
             }
         }
     }

@@ -48,7 +48,7 @@ public class CoordsElement extends TextHudElement {
     public List<Component> getTooltip() {
         return List.of(
                 Component.literal(getId()),
-                Component.literal("te muestra tu posición XYZ en el mundo")
+                Component.translatable("sputnik.hud.element.coords.desc")
         );
     }
 }

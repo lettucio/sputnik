@@ -26,8 +26,8 @@ public class FpsElement extends TextHudElement {
     @Override
     public List<Component> getTooltip() {
         return List.of(
-                Component.literal("FPS"),
-                Component.literal("te muestra los fotogramas por segundo a los que corre el juego")
+                Component.translatable("sputnik.hud.element.fps.name"),
+                Component.translatable("sputnik.hud.element.fps.desc")
         );
     }
 }

@@ -1,6 +1,7 @@
 package me.retucio.sputnik.module.setting;
 
 import me.retucio.sputnik.module.Module;
+import me.retucio.sputnik.util.I18nUtil;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -15,11 +16,19 @@ public class SettingGroup implements Iterable<Setting<?>> {
     private String name;
     private boolean extended;
 
+    // si es null se deriva del módulo + nombre; los grupos comunes la fijan para compartir texto
+    private String translationKey = null;
+
     final List<Setting<?>> settings = new ArrayList<>(1);
 
     public SettingGroup(String name, boolean extended) {
         this.name = name;
         this.extended = extended;
+    }
+
+    public SettingGroup(String name, boolean extended, String translationKey) {
+        this(name, extended);
+        this.translationKey = translationKey;
     }
 
     @Override
@@ -40,9 +49,10 @@ public class SettingGroup implements Iterable<Setting<?>> {
         }
     }
 
+    // busca por nombre interno, no por el traducido
     public Setting<?> getSetting(String name) {
         for (Setting<?> setting : this)
-            if (setting.getName().equals(name))
+            if (setting.getTrueName().equals(name))
                 return setting;
 
         return null;
@@ -52,9 +62,20 @@ public class SettingGroup implements Iterable<Setting<?>> {
         return settings;
     }
 
+    // nombre visible, traducido. los grupos no se guardan en la config., pero la clave se
+    // deriva igual que en Setting para que el lang siga un solo patrón
     public String getName() {
-        return name;
+        return I18nUtil.orElse(getTranslationKey(), name);
     }
+
+    public String getTranslationKey() {
+        if (translationKey != null) return translationKey;
+        return (module != null)
+                ? "sputnik.group." + I18nUtil.slug(module.getName()) + "." + I18nUtil.slug(name)
+                : "sputnik.group." + I18nUtil.slug(name);
+    }
+
+    public String getTrueName() { return name; }
 
     public void setName(String name) { this.name = name; }
 

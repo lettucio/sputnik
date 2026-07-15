@@ -27,8 +27,8 @@ public class TpsElement extends TextHudElement {
     @Override
     public List<Component> getTooltip() {
         return List.of(
-                Component.literal("TPS"),
-                Component.literal("te muestra la tasa de ticks por segundo del servidor (TPS óptimo: 20)")
+                Component.translatable("sputnik.hud.element.tps.name"),
+                Component.translatable("sputnik.hud.element.tps.desc")
         );
     }
 }

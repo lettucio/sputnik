@@ -1,5 +1,7 @@
 package me.retucio.sputnik.config;
 
+import net.minecraft.network.chat.Component;
+
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -83,25 +85,26 @@ public class BinarySerializer {
     public static ClientConfig readConfig(File file)
             throws IOException {
         if (!file.exists() || file.length() == 0) {
-            throw new IOException("archivo de config. vacío o inexistente");
+            throw new IOException(Component.translatable("sputnik.config.error.empty").getString());
         }
 
         try (DataInputStream in = new DataInputStream(
                 new BufferedInputStream(new FileInputStream(file)))) {
 
             if (file.length() < 8) {
-                throw new IOException("archivo demasiado pequeño para ser válido");
+                throw new IOException(Component.translatable("sputnik.config.error.toosmall").getString());
             }
 
             // verificar cabezal
             int magic = in.readInt();
             if (magic != MAGIC_NUMBER) {
-                throw new IOException("formato de archivo inválido: " + magic);
+                throw new IOException(Component.translatable("sputnik.config.error.invalidformat", magic).getString());
             }
 
+            // todo: sustituir por lógica de migración en vez de simplemente no aceptarlo
             int version = in.readInt();
             if (version != VERSION) {
-                throw new IOException("versión inválida: " + version);
+                throw new IOException(Component.translatable("sputnik.config.error.invalidversion", version).getString());
             }
 
             ClientConfig config = new ClientConfig();

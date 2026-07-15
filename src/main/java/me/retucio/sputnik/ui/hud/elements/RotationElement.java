@@ -32,7 +32,10 @@ public class RotationElement extends TextHudElement {
 
     @Override
     public List<Component> getTooltip() {
-        return List.of();
+        return List.of(
+                Component.translatable("sputnik.hud.element.rotation.name"),
+                Component.translatable("sputnik.hud.element.rotation.desc")
+        );
     }
 
     private String getDirection() {

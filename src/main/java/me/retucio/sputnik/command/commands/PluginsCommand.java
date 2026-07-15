@@ -12,6 +12,7 @@ import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 
 import java.util.HashSet;
@@ -23,7 +24,7 @@ public class PluginsCommand extends Command {
     private boolean scanning = false;
 
     public PluginsCommand() {
-        super("plugins", "busca los plugins que tenga el server", "pl", "serverplugins");
+        super("plugins", Component.translatable("sputnik.commands.plugins.desc").getString(), "pl", "serverplugins");
         Sputnik.EVENT_BUS.subscribe(this);
     }
 
@@ -31,12 +32,12 @@ public class PluginsCommand extends Command {
     public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
         builder.executes(context -> {
             if (mc.hasSingleplayerServer()) {
-                ChatUtil.error("estás en un solo jugador");
+                ChatUtil.error(Component.translatable("sputnik.commands.plugins.singleplayer"));
                 return SUCCESS;
             }
 
             if (scanning) {
-                ChatUtil.error("calmaaa");
+                ChatUtil.error(Component.translatable("sputnik.commands.plugins.calmdown"));
                 return SUCCESS;
             }
 
@@ -60,7 +61,7 @@ public class PluginsCommand extends Command {
             root.getChildren().forEach(this::checkNodeForPlugins);
 
             if (!plugins.isEmpty()) {
-                ChatUtil.info(plugins.size() + " namespace(s) encontrado(s) de comandos:");
+                ChatUtil.info(Component.translatable("sputnik.commands.plugins.namespacesfound", plugins.size()));
                 plugins.stream()
                         .sorted()
                         .forEach(plugin -> ChatUtil.info("  - " + plugin));
@@ -69,7 +70,7 @@ public class PluginsCommand extends Command {
             displayResults();
 
         } catch (Exception e) {
-            ChatUtil.error("error analizando comandos: " + e.getMessage());
+            ChatUtil.error(Component.translatable("sputnik.commands.plugins.erroranalyzingcommands", e.getMessage()));
         }
     }
 
@@ -99,11 +100,11 @@ public class PluginsCommand extends Command {
 
     private void displayResults() {
         if (!plugins.isEmpty()) {
-                ChatUtil.info(plugins.size() + " plugin(s) encontrado(s)");
+                ChatUtil.info(Component.translatable("sputnik.commands.plugins.pluginsfound", plugins.size()));
                 plugins.stream().sorted()
                         .forEach(plugin -> ChatUtil.info("  - " + plugin));
         } else {
-            ChatUtil.warn("sin plugins (probablemente)");
+            ChatUtil.warn(Component.translatable("sputnik.commands.plugins.noplugins"));
         }
 
         scanning = false;

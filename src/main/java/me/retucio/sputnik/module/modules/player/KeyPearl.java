@@ -5,6 +5,7 @@ import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.InventoryUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
 
@@ -49,7 +50,7 @@ public class KeyPearl extends Module {
 
         int slot = InventoryUtil.findSlot(stack -> stack.is(Items.ENDER_PEARL));
         if (slot < 0) {
-            ChatUtil.error("no tienes perlas");
+            ChatUtil.error(Component.translatable("sputnik.module.keypearl.nopearls"));
             toggle();
             return;
         }

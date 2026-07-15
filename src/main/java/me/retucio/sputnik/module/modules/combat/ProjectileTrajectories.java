@@ -183,7 +183,7 @@ public class ProjectileTrajectories extends Module {
     }
 
     private Vec3 calculateHandToEyeDelta(Vec3 offset, Vec3 startPos, Vec3 eye, int handMultiplier, float tickProgress) {
-        if (mc.gameRenderer.getMainCamera().isDetached()) {
+        if (mc.gameRenderer.mainCamera().isDetached()) {
             offset = offset.scale(0);
         }
 
@@ -204,7 +204,7 @@ public class ProjectileTrajectories extends Module {
     private void renderTrajectory(PoseStack matrices, List<Vec3> trajectoryPoints, Vec3 handToEyeDelta, boolean hasHit) {
         if (trajectoryPoints.isEmpty()) return;
 
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
+        Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
 
         matrices.pushPose();
         matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);

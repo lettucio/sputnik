@@ -6,6 +6,7 @@ import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.mixin.accessors.ClientPacketListenerAccessor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.LastSeenMessagesTracker;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.SignedMessageBody;
@@ -18,7 +19,7 @@ import java.time.Instant;
 public class SendCommand extends Command {
 
     public SendCommand() {
-        super("enviar", "manda un mensaje en el chat", "send");
+        super("enviar", Component.translatable("sputnik.commands.send.desc").getString(), "send");
     }
 
     @Override
@@ -37,7 +38,7 @@ public class SendCommand extends Command {
                 LastSeenMessagesTracker tracker = ((ClientPacketListenerAccessor) handler).getLastSeenMessagesTracker();
                 LastSeenMessagesTracker.Update lastSeenMessages = tracker.generateAndApplyUpdate();
 
-                // empacar firma para un chat seguro
+                // empacar firma
                 MessageSignature messageSignature = ((ClientPacketListenerAccessor) handler)
                         .getSignedMessageEncoder()
                         .pack(new SignedMessageBody(

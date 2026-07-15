@@ -44,7 +44,7 @@ public class InventoryPlus extends Module {
     }
 
     private void processInput(int inputCode, Event event) {
-        if (!(mc.screen instanceof AbstractContainerScreen<?> screen) || mc.player == null) return;
+        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen) || mc.player == null) return;
 
         Slot focusedSlot = ((AbstractContainerScreenAccessor) screen).getHoveredSlot();
         if (focusedSlot == null) return;

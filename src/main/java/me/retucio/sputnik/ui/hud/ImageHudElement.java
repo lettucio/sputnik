@@ -7,6 +7,7 @@ import me.retucio.sputnik.util.Colors;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 
@@ -60,10 +61,10 @@ public abstract class ImageHudElement extends HudElement {
                 mc.getTextureManager().register(textureId, texture);
                 textureLoaded = true;
 
-                Sputnik.LOGGER.info("textura para el elemento del HUD {} cargada", getId());
+                Sputnik.LOGGER.info(Component.translatable("sputnik.hud.info.textureloaded", getId()).getString());
             }
         } catch (Exception e) {
-            Sputnik.LOGGER.error("no se pudo cargar la textura para el elemento del HUD {}: {}", getId(), e.getMessage());
+            Sputnik.LOGGER.error(Component.translatable("sputnik.hud.error.texture", getId(), e.getMessage()).getString());
         }
     }
 

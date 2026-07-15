@@ -30,22 +30,23 @@ public class UpdateScreen extends Screen {
             + "/releases/latest"
     );
 
-    private final Component outdatedText = Component.literal("version desactualizada: " + Sputnik.MOD_VERSION);
-    private final Component updateText = Component.literal("descarga la última versión (" + VersionChecker.INSTANCE.getLatestVersion() + ") desde aquí:");
+    private final Component outdatedText = Component.translatable("sputnik.update.outdated", Sputnik.MOD_VERSION);
+    private final Component updateText = Component.translatable("sputnik.update.download", VersionChecker.INSTANCE.getLatestVersion());
 
     private final Button idgafButton = Button.builder(
-            Component.literal("me la pela"),
+            Component.translatable("sputnik.update.idgaf"),
             button -> this.onClose()
     ).build();
 
     private final Button updateButton = Button.builder(
-            Component.literal("CLIC AQUÍ"),
+            Component.translatable("sputnik.update.clickhere"),
     button -> clickUrlAction(mc, this, updateLink)
     ).build();
 
 
     public UpdateScreen() {
-        super(Component.literal(ChatFormatting.BOLD + "actualizar"));
+        super(Component.literal(ChatFormatting.BOLD.toString())
+                .append(Component.translatable("sputnik.update.title")));
     }
 
     @Override

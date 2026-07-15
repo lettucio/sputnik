@@ -9,6 +9,7 @@ import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import org.lwjgl.glfw.GLFW;
 
@@ -42,12 +43,16 @@ public class Friends extends Module {
 
             if (FriendManager.INSTANCE.isFriend(target)) {
                 FriendManager.INSTANCE.remove(target);
-                ChatUtil.info(ChatFormatting.GREEN + target.getName().getString() + ChatFormatting.RESET + " ya no es tu amigo :(");
+                ChatUtil.info(Component.translatable("sputnik.commands.friend.removed",
+                        ChatFormatting.GREEN + target.getName().getString() + ChatFormatting.RESET));
             } else {
                 switch (FriendManager.INSTANCE.add(target)) {
-                    case SUCCESS -> ChatUtil.info(ChatFormatting.GREEN + target.getName().getString() + ChatFormatting.RESET + " agregado como amigo :)");
-                    case ALREADY_BEFRIENDED -> ChatUtil.warn(ChatFormatting.GREEN + target.getName().getString() + ChatFormatting.RESET + " ya es tu amigo");
-                    case NOT_PLAYER -> ChatUtil.error("no se pudo añadir a " + ChatFormatting.GREEN + target.getName().getString() + ChatFormatting.RESET + " como amigo");
+                    case SUCCESS -> ChatUtil.info(Component.translatable("sputnik.commands.friend.added",
+                            ChatFormatting.GREEN + target.getName().getString() + ChatFormatting.RESET));
+                    case ALREADY_BEFRIENDED -> ChatUtil.warn(Component.translatable("sputnik.module.friends.already",
+                            ChatFormatting.GREEN + target.getName().getString() + ChatFormatting.RESET));
+                    case NOT_PLAYER -> ChatUtil.error(Component.translatable("sputnik.module.friends.notplayer",
+                            ChatFormatting.GREEN + target.getName().getString() + ChatFormatting.RESET));
                 }
             }
         }

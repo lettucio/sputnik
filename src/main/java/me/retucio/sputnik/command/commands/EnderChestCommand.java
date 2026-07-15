@@ -8,6 +8,7 @@ import me.retucio.sputnik.ui.screen.PreviewScreen;
 import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.InventoryUtil;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 
 // accede a los contenidos de tu enderchest
 public class EnderChestCommand extends Command {
@@ -15,7 +16,7 @@ public class EnderChestCommand extends Command {
     private boolean shouldOpenEchest = false;
 
     public EnderChestCommand() {
-        super("echest", "muestra el contenido de tu enderchest (solo de ver)", "ec", "enderchest");
+        super("echest", Component.translatable("sputnik.commands.echest.desc").getString(), "ec", "enderchest");
     }
 
     @Override
@@ -24,7 +25,7 @@ public class EnderChestCommand extends Command {
             mc.execute(() -> {
                 if (mc.player == null) return;
                 if (InventoryUtil.getEchestInv() == null) {
-                    ChatUtil.warn("necesitas abrir un enderchest una vez primero");
+                    ChatUtil.warn(Component.translatable( "sputnik.commands.echest.openfirst"));
                     return;
                 }
 
@@ -40,7 +41,7 @@ public class EnderChestCommand extends Command {
         if (shouldOpenEchest) {
             shouldOpenEchest = false;
             if (InventoryUtil.getEchestInv() != null)
-                mc.setScreen(new PreviewScreen(InventoryUtil.getEchestInv(), null));
+                mc.gui.setScreen(new PreviewScreen(InventoryUtil.getEchestInv(), null));
         }
     }
 }

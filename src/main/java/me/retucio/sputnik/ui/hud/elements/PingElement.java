@@ -2,6 +2,7 @@ package me.retucio.sputnik.ui.hud.elements;
 
 import me.retucio.sputnik.module.modules.client.Hud;
 import me.retucio.sputnik.ui.hud.TextHudElement;
+import me.retucio.sputnik.util.MiscUtil;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 
@@ -17,7 +18,7 @@ public class PingElement extends TextHudElement {
     @Override
     public String getText(float delta, Hud hud) {
         if (mc.getConnection() == null || mc.player == null) return "? ms";
-        if (mc.isSingleplayer()) return "-1 ms";
+        if (MiscUtil.isSingleplayer()) return "-1 ms";
 
         PlayerInfo playerListEntry = mc.getConnection().getPlayerInfo(mc.player.getUUID());
         return playerListEntry != null ? playerListEntry.getLatency() + " ms" : "? ms";
@@ -31,8 +32,8 @@ public class PingElement extends TextHudElement {
     @Override
     public List<Component> getTooltip() {
         return List.of(
-                Component.literal("ping"),
-                Component.literal("latencia entre cliente y servidor, en milisegundos")
+                Component.translatable("sputnik.hud.element.ping.name"),
+                Component.translatable("sputnik.hud.element.ping.desc")
         );
     }
 }

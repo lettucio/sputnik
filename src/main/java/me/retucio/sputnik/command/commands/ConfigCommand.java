@@ -9,11 +9,12 @@ import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import net.minecraft.commands.SharedSuggestionProvider;
 import me.retucio.sputnik.module.Module;
+import net.minecraft.network.chat.Component;
 
 public class ConfigCommand extends Command {
 
     public ConfigCommand() {
-        super("config", "abre el marco de ajustes de un módulo", "ajustes", "settings");
+        super("config", Component.translatable("sputnik.commands.config.desc").getString(), "ajustes", "settings");
     }
 
     @Override
@@ -40,7 +41,7 @@ public class ConfigCommand extends Command {
 
     private void openSf(CommandContext<SharedSuggestionProvider> ctx) {
         Module module = ctx.getArgument("módulo", Module.class);
-        mc.setScreen(ClickGui.INSTANCE);
+        mc.gui.setScreen(ClickGui.INSTANCE);
 
         if (ClickGui.INSTANCE.isSettingsPanelOpen(module)) return;
 
@@ -53,7 +54,7 @@ public class ConfigCommand extends Command {
 
     private void openSfWithPos(CommandContext<SharedSuggestionProvider> ctx, int x, int y) {
         Module module = ctx.getArgument("módulo", Module.class);
-        mc.setScreen(ClickGui.INSTANCE);
+        mc.gui.setScreen(ClickGui.INSTANCE);
 
         if (ClickGui.INSTANCE.isSettingsPanelOpen(module)) {
             SettingsPanel sf = ClickGui.INSTANCE.getSettingsPanelOfModule(module);

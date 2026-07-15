@@ -13,17 +13,17 @@ import net.minecraft.network.chat.Component;
 public class PrefixCommand extends Command {
 
     public PrefixCommand() {
-        super("prefijo", "cambia el prefijo de los comandos", "prefix");
+        super("prefijo", Component.translatable("sputnik.commands.prefix.desc").getString(), "prefix");
     }
 
     @Override
     public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
         builder
-            .then(argument("prefijo", StringArgumentType.word()).executes(ctx -> {
-                String prefix = ctx.getArgument("prefijo", String.class);
-                ClientSettingsPanel.clientSettings.commandPrefix.setValue(prefix);
-                ChatUtil.info(Component.literal("prefijo cambiado a " + ChatFormatting.AQUA + prefix));
-                return SUCCESS;
-            }));
+                .then(argument("prefijo", StringArgumentType.word()).executes(ctx -> {
+                    String prefix = ctx.getArgument("prefijo", String.class);
+                    ClientSettingsPanel.clientSettings.commandPrefix.setValue(prefix);
+                    ChatUtil.info(Component.translatable("sputnik.commands.prefix.changed", ChatFormatting.AQUA + prefix));
+                    return SUCCESS;
+                }));
     }
 }

@@ -12,12 +12,14 @@ import me.retucio.sputnik.module.setting.*;
 import me.retucio.sputnik.module.setting.settings.*;
 import me.retucio.sputnik.ui.hud.HudRenderer;
 import me.retucio.sputnik.ui.widgets.Panel;
+import me.retucio.sputnik.ui.widgets.panels.ExtendablePanel;
 import me.retucio.sputnik.ui.widgets.panels.FriendsPanel;
 import me.retucio.sputnik.ui.widgets.panels.ModulePanel;
 import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.panels.settings.ClientSettingsPanel;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import me.retucio.sputnik.util.ChatUtil;
+import net.minecraft.network.chat.Component;
 
 import java.io.File;
 import java.io.FileReader;
@@ -65,7 +67,7 @@ public class ConfigManager {
         try {
             snapshot = BinarySerializer.toBytes(config);
         } catch (IOException e) {
-            Sputnik.LOGGER.error("error al serializar ajustes", e);
+            Sputnik.LOGGER.error(Component.translatable("sputnik.config.error.serialization").getString(), e);
             return;
         }
 
@@ -75,9 +77,9 @@ public class ConfigManager {
         saveExecutor.execute(() -> {
             try {
                 BinarySerializer.writeBytes(snapshot, CONFIG_FILE);
-                Sputnik.LOGGER.info("ajustes guardados");
+                Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.saved").getString());
             } catch (IOException e) {
-                Sputnik.LOGGER.error("error al guardar ajustes", e);
+                Sputnik.LOGGER.error(Component.translatable("sputnik.config.error.saving").getString(), e);
             } finally {
                 saveQueued.set(false);
             }
@@ -90,7 +92,7 @@ public class ConfigManager {
         try {
             // dar hasta 5 segundos para que termine el guardado en curso
             if (!saveExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
-                Sputnik.LOGGER.warn("el hilo de guardado no terminó a tiempo");
+                Sputnik.LOGGER.warn(Component.translatable("sputnik.config.warn.thread").getString());
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -101,15 +103,15 @@ public class ConfigManager {
     }
 
     public void load() {
-        Sputnik.LOGGER.info("cargando ajustes...");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.loading").getString());
 
         if (CONFIG_FILE.exists()) {
             try {
                 config = BinarySerializer.readConfig(CONFIG_FILE);
-                Sputnik.LOGGER.info("ajustes cargados");
+                Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.loaded").getString());
                 return;
             } catch (IOException e) {
-                Sputnik.LOGGER.error("error cargando ajustes, intentando json", e);
+                Sputnik.LOGGER.error(Component.translatable("sputnik.config.error.loading").getString(), e);
             }
         }
 
@@ -118,12 +120,12 @@ public class ConfigManager {
             try (FileReader reader = new FileReader(LEGACY_JSON_FILE)) {
                 Gson gson = new GsonBuilder().setPrettyPrinting().create();
                 config = gson.fromJson(reader, ClientConfig.class);
-                Sputnik.LOGGER.info("ajustes json cargados (migración)");
+                Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.json").getString());
 
                 save();
                 return;
             } catch (IOException e) {
-                Sputnik.LOGGER.error("error cargando json, usando defaults", e);
+                Sputnik.LOGGER.error(Component.translatable("sputnik.config.error.json").getString(), e);
             }
         }
 
@@ -145,7 +147,7 @@ public class ConfigManager {
         applyFriends();
 
         loaded = true;
-        Sputnik.LOGGER.info("ajustes aplicados");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.applied").getString());
     }
 
     // obtener configuración actual
@@ -211,7 +213,7 @@ public class ConfigManager {
             friend.setName(name);
             FriendManager.INSTANCE.add(friend);
         });
-        Sputnik.LOGGER.info("amigos aplicados");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.friends").getString());
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -231,7 +233,8 @@ public class ConfigManager {
             case ListSetting listSetting -> applyListSetting(listSetting, value);
             case ColorSetting colorSetting -> applyColorSetting(colorSetting, value);
             case OptionSetting optionSetting -> applyOptionSetting(optionSetting, value);
-            default -> Sputnik.LOGGER.warn("watafac queseso: {}", setting.getClass().getSimpleName());
+            default -> Sputnik.LOGGER.warn(Component.translatable("sputnik.config.warn.unknownsetting",
+                    setting.getClass().getSimpleName()).getString());
         }
     }
 
@@ -241,14 +244,14 @@ public class ConfigManager {
                 module.setEnabled(config.moduleStates.get(module.getName()));
             }
         });
-        Sputnik.LOGGER.info("estados de módulos aplicados");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.modulestates").getString());
     }
 
     private void applyModuleSettings() {
         ModuleManager.INSTANCE.getModules().forEach(module -> {
             module.getSettings().forEach(this::applySetting);
         });
-        Sputnik.LOGGER.info("ajustes de módulos aplicados");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.modulesettings").getString());
     }
 
     private void applySettingsPanels() {
@@ -256,14 +259,14 @@ public class ConfigManager {
             Module module = ModuleManager.INSTANCE.getModuleByName(moduleName);
 
             if (module == null) {
-                Sputnik.LOGGER.warn("\"null\" como módulo (\"{}\")", moduleName);
+                Sputnik.LOGGER.warn(Component.translatable("sputnik.config.warn.nullmodule", moduleName).getString());
                 return;
             }
 
             ClickGui.INSTANCE.openSettingsPanel(module, position[0], position[1]);
         });
 
-        Sputnik.LOGGER.info("estados de marcos de ajustes aplicados");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.settingspanels").getString());
     }
 
     private void applySearchBarPosition() {
@@ -271,13 +274,13 @@ public class ConfigManager {
             ClickGui.INSTANCE.getSearchBar().setX(config.searchBarPosition[0]);
             ClickGui.INSTANCE.getSearchBar().setY(config.searchBarPosition[1]);
         }
-        Sputnik.LOGGER.info("posición de la barra de búsqueda aplicada");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.searchbar").getString());
     }
 
     private void applyClientSettings() {
         ClientSettingsPanel.clientSettings.setEnabled(true);
         ClientSettingsPanel.clientSettings.getSettings().forEach(this::applySetting);
-        Sputnik.LOGGER.info("ajustes del cliente aplicados");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.clientsettings").getString());
     }
 
     private void applyExtendablePanels() {
@@ -287,7 +290,7 @@ public class ConfigManager {
         applyExtendablePanel(ClickGui.INSTANCE.getClientSettingsPanel());
         applyExtendablePanel(ClickGui.INSTANCE.getFriendsPanel());
 
-        Sputnik.LOGGER.info("posiciones de marcos extendibles aplicadas");
+        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.extendablepanels").getString());
         ClickGui.INSTANCE.refreshListButtons();
     }
 
@@ -308,14 +311,8 @@ public class ConfigManager {
             panel.setX(panelData.x());
             panel.setY(panelData.y());
 
-            if (panel instanceof ModulePanel mPanel) {
-                mPanel.setExtended(panelData.extended());
-            }
-            if (panel instanceof ClientSettingsPanel sPanel) {
-                sPanel.setExtended(panelData.extended());
-            }
-            if (panel instanceof FriendsPanel fPanel) {
-                fPanel.setExtended(panelData.extended());
+            if (panel instanceof ExtendablePanel<?> ePanel) {
+                ePanel.setExtended(panelData.extended());
             }
         }
     }
@@ -444,7 +441,9 @@ public class ConfigManager {
         long intervalMs = (long) (settings.autosaveInterval.getValue() * 1000);
         if (System.currentTimeMillis() - lastDirtyTime < intervalMs) return;
 
-        HudRenderer.INSTANCE.pushNotification("autoguardando...", "guardando configuración...");
+        HudRenderer.INSTANCE.pushNotification(
+                Component.translatable("sputnik.config.autosaving.title").getString(),
+                Component.translatable("sputnik.config.autosaving.desc").getString());
         save();
         dirty = false;
     }

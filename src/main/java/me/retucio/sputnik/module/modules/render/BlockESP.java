@@ -150,7 +150,7 @@ public class BlockESP extends Module {
             searchBlocks();
         }
 
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
+        Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
 
         int rendered = 0;
         Iterator<Map.Entry<BlockPos, VoxelShape>> iterator = cachedBlocks.entrySet().iterator();

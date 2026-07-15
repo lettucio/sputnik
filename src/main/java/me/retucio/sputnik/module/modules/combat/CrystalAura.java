@@ -19,6 +19,7 @@ import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Inventory;
@@ -47,7 +48,7 @@ public class CrystalAura extends Module {
 
     private final ListSetting<EntityType<?>> entities = sgGeneral.add(new ListSetting<>(
             "entidades", "entidades a las que atacar",
-            Lists.entityList, Lists.allFalseExcept(Lists.entityList, EntityType.PLAYER), Lists.entityNames
+            Lists.entityList, Lists.allFalseExcept(Lists.entityList, EntityTypes.PLAYER), Lists.entityNames
     ));
 
     private final NumberSetting targetRange = sgGeneral.add(new NumberSetting(
@@ -205,7 +206,7 @@ public class CrystalAura extends Module {
                 }
             }
             //                                                                                                      asegurarse de que no está dentro del bloque
-            if (mc.level.isEmptyBlock(pos) && mc.level.getBlockState(pos.below()).isSolid() && mc.level.isEmptyBlock(pos.above()) && targetPos.distanceTo(pos.getCenter()) > 0.6) {
+            if (mc.level.isEmptyBlock(pos) && mc.level.getBlockState(pos.below()).isSolid() && mc.level.isEmptyBlock(pos.above()) && targetPos.distanceTo(Vec3.atCenterOf(pos)) > 0.6) {
                 double dist = targetPos.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
                 if (dist < bestObbyPlaceDist[0]) {
                     bestObbyPlaceDist[0] = dist;
@@ -253,7 +254,7 @@ public class CrystalAura extends Module {
             return;
         }
 
-        if (rotateToPlace.getValue()) EntityUtil.lookAt(result.getBlockPos().getCenter());
+        if (rotateToPlace.getValue()) EntityUtil.lookAt(Vec3.atCenterOf(result.getBlockPos()));
         mc.gameMode.startPrediction(mc.level, (sequence) -> new ServerboundUseItemOnPacket(hand, result, sequence));
     }
 
@@ -272,7 +273,7 @@ public class CrystalAura extends Module {
         BlockPos supportPos = pos.below();
         BlockHitResult result = new BlockHitResult(Vec3.atCenterOf(supportPos), Direction.UP, supportPos, false);
 
-        if (rotateToPlace.getValue()) EntityUtil.lookAt(pos.getCenter());
+        if (rotateToPlace.getValue()) EntityUtil.lookAt(Vec3.atCenterOf(pos));
         mc.gameMode.startPrediction(mc.level, (sequence) -> new ServerboundUseItemOnPacket(hand, result, sequence));
     }
 

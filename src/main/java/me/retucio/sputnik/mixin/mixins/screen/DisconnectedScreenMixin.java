@@ -27,7 +27,7 @@ public abstract class DisconnectedScreenMixin {
         if (reconnect == null || !reconnect.isEnabled()) return;
 
         layout.addChild(Button.builder(
-                Component.literal("reconectarse"),
+                Component.translatable("sputnik.module.reconnect.button"),
                 button -> reconnect.reconnect()
         ).build());
     }

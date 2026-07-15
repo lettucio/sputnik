@@ -58,13 +58,24 @@ public class Zoom extends Module {
         notify.setValue(false);
     }
 
+    // lo que hacía el antiguo LevelRenderer.needsUpdate(), que ya no existe
+    private static void needsUpdate() {
+        mc.levelRenderer.sectionOcclusionGraph().invalidate();
+        mc.levelRenderer.cloudRenderer().markForRebuild();
+    }
+
+    // el Hud ya sólo se puede alternar, no asignar
+    private static void setHudHidden(boolean hidden) {
+        if (mc.gui.hud.isHidden() != hidden) mc.gui.hud.toggle();
+    }
+
     @Override
     public void onEnable() {
         prevSmoothCam = mc.options.smoothCamera;
         prevMouseSens = mc.options.sensitivity().get();
         prevFov = mc.options.fov().get();
-        prevHUD = mc.options.hideGui;
-        mc.options.hideGui = !showHUD.getValue();
+        prevHUD = mc.gui.hud.isHidden();
+        setHudHidden(!showHUD.getValue());
 
         value = defaultZoom.getValue();
 
@@ -75,9 +86,9 @@ public class Zoom extends Module {
     public void onDisable() {
         mc.options.smoothCamera = prevSmoothCam;
         mc.options.sensitivity().set(prevMouseSens);
-        mc.options.hideGui = prevHUD;
+        setHudHidden(prevHUD);
 
-        mc.levelRenderer.needsUpdate();
+        needsUpdate();
 
         super.onDisable();
     }
@@ -105,7 +116,7 @@ public class Zoom extends Module {
     private void onGetFov(GetFOVEvent event) {
         event.setFov((float) (event.getFov() / value));
 
-        if (prevFov != event.getFov()) mc.levelRenderer.needsUpdate();
+        if (prevFov != event.getFov()) needsUpdate();
         prevFov = event.getFov();
     }
 }

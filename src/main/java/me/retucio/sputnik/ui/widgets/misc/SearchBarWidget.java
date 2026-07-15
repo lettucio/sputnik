@@ -60,7 +60,10 @@ public class SearchBarWidget extends Widget {
         }
 
         // texto
-        Component label = Component.literal(focused ? buffer + "_" : (buffer.isEmpty() ? ChatFormatting.ITALIC + "\uD83D\uDD0D buscar..." : buffer.toString()));
+        Component label = (!focused && buffer.isEmpty())
+                ? Component.literal(ChatFormatting.ITALIC + "\uD83D\uDD0D ")
+                        .append(Component.translatable("sputnik.ui.searchbar.placeholder"))
+                : Component.literal(focused ? buffer + "_" : buffer.toString());
         gui.text(mc.font, label,
                 x + 24, renderY + h / 2 - mc.font.lineHeight / 2,
                 (buffer.isEmpty() && !focused) ? Color.LIGHT_GRAY.getRGB() : -1, true);

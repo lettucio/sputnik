@@ -9,14 +9,14 @@ import net.minecraft.network.chat.Component;
 public class GarbageCleanerCommand extends Command {
 
     public GarbageCleanerCommand() {
-        super("gc", "limpia la ram mediante el recolector de basura (gc)", "garbagecollect");
+        super("gc", Component.translatable("sputnik.commands.gc.desc").getString(), "garbagecollect");
     }
 
     @Override
     public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
         builder.executes(context -> {
             System.gc();
-            ChatUtil.info(Component.nullToEmpty("basura recolectada"));
+            ChatUtil.info(Component.translatable("sputnik.commands.gc.collected"));
             return SUCCESS;
         });
     }

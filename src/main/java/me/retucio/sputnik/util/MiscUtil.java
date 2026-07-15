@@ -5,6 +5,7 @@ import me.retucio.sputnik.event.TickEvent;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.client.Hud;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
@@ -26,10 +27,16 @@ public class MiscUtil {
 
     @EventListener
     public static void onTick(TickEvent.Post event) {
-        if (screen != null && mc.screen == null) {
-            mc.setScreen(screen);
+        if (screen != null && mc.gui.screen() == null) {
+            mc.gui.setScreen(screen);
             screen = null;
         }
+    }
+
+    // un mundo abierto a LAN no cuenta como un solo jugador
+    public static boolean isSingleplayer() {
+        IntegratedServer server = mc.getSingleplayerServer();
+        return server != null && !server.isPublished();
     }
 
     public static void copyVector(Vector3d dst, Vec3 src) {

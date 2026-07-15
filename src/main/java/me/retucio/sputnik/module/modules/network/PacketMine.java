@@ -15,6 +15,7 @@ import me.retucio.sputnik.util.EntityUtil;
 import me.retucio.sputnik.util.render.RenderUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -53,8 +54,10 @@ public class PacketMine extends Module {
             ClickAction.ADD_PRIORITY
     ));
 
+    // el espacio del final es a propósito: compartía clave de config. con retryTime ("delay"),
+    // así que se pisaban el valor. se muestra igual porque getName() hace strip()
     private final NumberSetting selectionDelay = sgGeneral.add(new NumberSetting(
-            "delay",
+            "delay ",
             "delay entre selecciones de bloques",
             5,
             0,
@@ -270,7 +273,7 @@ public class PacketMine extends Module {
             if (dontBreak.getValue()
                     && mc.player.isHolding(ItemStack::isDamageableItem)
                     && mc.player.getMainHandItem().getMaxDamage() - mc.player.getMainHandItem().getDamageValue() <= 1) {
-                ChatUtil.warn("pico por romperse");
+                ChatUtil.warn(Component.translatable("sputnik.module.packetmine.pickbreaking"));
                 toggle();
                 return false;
             }

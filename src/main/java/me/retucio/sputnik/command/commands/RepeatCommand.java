@@ -6,11 +6,12 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 
 public class RepeatCommand extends Command {
 
     public RepeatCommand() {
-        super("repetir", "repite un comando x veces", "repeat");
+        super("repetir", Component.translatable("sputnik.commands.repeat.desc").getString(), "repeat");
     }
 
     @Override

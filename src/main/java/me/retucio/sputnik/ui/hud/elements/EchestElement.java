@@ -86,8 +86,8 @@ public class EchestElement extends ImageHudElement {
     @Override
     public List<Component> getTooltip() {
         List<Component> tooltip = new ArrayList<>();
-        tooltip.add(Component.literal("echest"));
-        tooltip.add(Component.literal("items en tu echest"));
+        tooltip.add(Component.translatable("sputnik.hud.element.echest.name"));
+        tooltip.add(Component.translatable("sputnik.hud.element.echest.desc"));
         return tooltip;
     }
 

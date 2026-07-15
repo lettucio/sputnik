@@ -22,15 +22,15 @@ public class ModuleArgumentType implements ArgumentType<Module> {
     public static final ModuleArgumentType INSTANCE = new ModuleArgumentType();
 
     private static final DynamicCommandExceptionType UNKNOWN_MODULE = new DynamicCommandExceptionType(
-            name -> Component.literal("módulo \"" + name + "\" no encontrado"));
+            name -> Component.translatable("sputnik.args.module.notfound", name));
 
     private static final Collection<String> examples = ModuleManager.INSTANCE.getModules()
-            .stream().limit(3).map(module -> module.getName().replace(" ", "_")).toList();
+            .stream().limit(3).map(module -> module.getDisplayName().replace(" ", "_")).toList();
 
     @Override
     public Module parse(StringReader reader) throws CommandSyntaxException {
         String argument = reader.readString().replace("_", " ");
-        Module module = ModuleManager.INSTANCE.getModuleByName(argument);
+        Module module = ModuleManager.INSTANCE.getModuleByDisplayName(argument);
         if (module == null) throw UNKNOWN_MODULE.create(argument);
         return module;
     }
@@ -38,7 +38,7 @@ public class ModuleArgumentType implements ArgumentType<Module> {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         return SharedSuggestionProvider.suggest(ModuleManager.INSTANCE.getModules()
-                .stream().map(module -> MiscUtil.removeAccentMarks(module.getName().replace(" ", "_"))), builder);
+                .stream().map(module -> MiscUtil.removeAccentMarks(module.getDisplayName().replace(" ", "_"))), builder);
     }
 
     @Override

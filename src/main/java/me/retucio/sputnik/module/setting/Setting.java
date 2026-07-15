@@ -3,6 +3,7 @@ package me.retucio.sputnik.module.setting;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.event.sputnik.UpdateSettingEvent;
 import me.retucio.sputnik.module.Module;
+import me.retucio.sputnik.util.I18nUtil;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -10,8 +11,15 @@ import java.util.function.Consumer;
 // base para los tipos de ajustes
 public abstract class Setting<T> {
 
+    // OJO: `name` es la clave de la config. (ver ConfigManager#getSettingKey). nunca se muestra
+    // ni se traduce; cambiarlo resetea el ajuste a todos los usuarios. lo que se ve es getName().
     protected final String name;
     protected final String description;
+
+    // si es null se deriva del módulo + nombre. los ajustes comunes a todos los módulos
+    // la fijan a mano para compartir una sola entrada en el lang.
+    protected String translationKey = null;
+    private String derivedKey = null;
 
     protected T value;
     protected T defaultValue;
@@ -49,6 +57,13 @@ public abstract class Setting<T> {
         return (S) this;
     }
 
+    // fija la clave a mano en vez de derivarla, para compartir texto entre módulos
+    @SuppressWarnings("unchecked")
+    public <S extends Setting<T>> S translationKey(String key) {
+        this.translationKey = key;
+        return (S) this;
+    }
+
     public boolean isSearchMatch() {
         return searchMatch;
     }
@@ -57,14 +72,32 @@ public abstract class Setting<T> {
         this.searchMatch = searchMatch;
     }
 
-    public String getName() {
-        return name.strip();
+    public String getTranslationKey() {
+        if (translationKey != null) return translationKey;
+        if (derivedKey != null) return derivedKey;
+
+        // sg se asigna después de construir, así que se deriva tarde y solo se cachea cuando ya hay módulo
+        Module module = (sg != null) ? sg.getModule() : null;
+        if (module == null) return "sputnik.setting." + I18nUtil.slug(name);
+
+        // getTrueName() en el grupo para que la clave no dependa del idioma.
+        // paddedSlug conserva los espacios del final, que aquí distinguen ajustes distintos
+        derivedKey = "sputnik.setting." + I18nUtil.slug(module.getName())
+                + "." + I18nUtil.slug(sg.getTrueName())
+                + "." + I18nUtil.paddedSlug(name);
+        return derivedKey;
     }
 
+    // nombre visible, traducido. para la clave de la config. usar getTrueName()
+    public String getName() {
+        return I18nUtil.orElse(getTranslationKey() + ".name", name.strip());
+    }
+
+    // nombre interno: clave de la config. no traducir
     public String getTrueName() { return name; }
 
     public String getDescription() {
-        return description;
+        return I18nUtil.orElse(getTranslationKey() + ".desc", description);
     }
 
     public T getValue() {

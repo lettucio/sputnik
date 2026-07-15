@@ -8,9 +8,11 @@ import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.EnumSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.ChatUtil;
+import me.retucio.sputnik.util.MiscUtil;
 import me.retucio.sputnik.util.NetworkUtil;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketListener;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
@@ -38,8 +40,8 @@ public class PacketDelay extends Module {
 
     @Override
     public void onEnable() {
-        if (mc.isSingleplayer()) {
-            ChatUtil.error("delay de paquetes no funciona en un solo jugador");
+        if (MiscUtil.isSingleplayer()) {
+            ChatUtil.error(Component.translatable("sputnik.module.packetdelay.singleplayer"));
             toggle();
             return;
         }
@@ -118,7 +120,11 @@ public class PacketDelay extends Module {
 
     @EventListener
     private void onJoinWorld(JoinWorldEvent event) {
-        ChatUtil.error("delay de paquetes no funciona en un solo jugador");
+        // el aviso iba sin condición, así que el módulo se apagaba solo al entrar
+        // a cualquier mundo, servidores incluidos
+        if (!MiscUtil.isSingleplayer()) return;
+
+        ChatUtil.error(Component.translatable("sputnik.module.packetdelay.singleplayer"));
         toggle();
     }
 

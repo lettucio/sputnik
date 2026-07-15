@@ -24,7 +24,7 @@ public class BindCommand extends Command {
     private static Module listeningModule = null;
 
     public BindCommand() {
-        super("bind", "asigna una tecla a un módulo", "keybind");
+        super("bind",  Component.translatable("sputnik.commands.bind.desc").getString(), "keybind", "kb", "tecla");
     }
 
     @Override
@@ -34,14 +34,16 @@ public class BindCommand extends Command {
                         .executes(ctx -> {
                             Module module = ctx.getArgument("módulo", Module.class);
                             listeningModule = module;
-                            ChatUtil.info("presiona una tecla para asignarla al módulo " + ChatFormatting.GREEN + module.getName());
+                            ChatUtil.info(Component.translatable("sputnik.commands.bind.presskey", ChatFormatting.GREEN + module.getDisplayName()));
                             return SUCCESS;
                         })
                         .then(literal("reset").executes(ctx -> {
                             Module module = ctx.getArgument("módulo", Module.class);
                             module.getBind().reset();
-                            ChatUtil.info("tecla para el módulo " + ChatFormatting.GREEN + module.getName()
-                                    + " restablecida a " + ChatFormatting.AQUA + KeyUtil.getKeyName(module.getKey()));
+                            ChatUtil.info(Component.translatable("sputnik.commands.bind.keyreset",
+                                    ChatFormatting.GREEN + module.getDisplayName(),
+                                    ChatFormatting.AQUA + KeyUtil.getKeyName(module.getKey())
+                            ));
                             return SUCCESS;
                         }))
                 );
@@ -51,17 +53,18 @@ public class BindCommand extends Command {
         if (listeningModule == null) return false;
         KeySetting bind = listeningModule.getBind();
 
-        if (ClientSettingsPanel.clientSettings.multipleKeybinds.getValue()) {
+        // solo hay que avisar de que la tecla está cogida cuando NO se permiten teclas repetidas.
+        // antes esto entraba con multipleKeybinds activado y luego comprobaba !allowMultiple con el
+        // mismo valor, así que nunca se llegaba a avisar
+        if (!ClientSettingsPanel.clientSettings.multipleKeybinds.getValue()) {
             List<KeyMapping> keys = new ArrayList<>(List.of(mc.options.keyMappings));
             keys.removeAll(List.of(mc.options.debugKeys));
 
             for (KeyMapping kb : keys) {
-                boolean keyAlreadyBound = kb.matches(new KeyEvent(key, 0, 0));
-                boolean allowMultiple = ClientSettingsPanel.clientSettings.multipleKeybinds.getValue();
-
-                if (keyAlreadyBound && !allowMultiple) {
-                    ChatUtil.warn("esa tecla ya está cogida por "
-                            + ChatFormatting.GREEN + "\"" + I18n.get(kb.getName() + "\""));
+                if (kb.matches(new KeyEvent(key, 0, 0))) {
+                    // la comilla iba dentro del I18n.get, así que buscaba una clave inexistente
+                    ChatUtil.warn(Component.translatable("sputnik.commands.bind.keytaken",
+                            ChatFormatting.GREEN + "\"" + I18n.get(kb.getName()) + "\""));
                     listeningModule = null;
                     return true;
                 }
@@ -70,10 +73,10 @@ public class BindCommand extends Command {
 
         if (bind != null) bind.setValue(key);
 
-        ChatUtil.info(
-                Component.nullToEmpty("la tecla " + ChatFormatting.AQUA + KeyUtil.getKeyName(key) + ChatFormatting.RESET +
-                        " ha sido asignada al módulo " + ChatFormatting.GREEN + listeningModule.getName())
-        );
+        ChatUtil.info(Component.translatable("sputnik.commands.bind.keybound",
+                ChatFormatting.AQUA + KeyUtil.getKeyName(key) + ChatFormatting.RESET,
+                ChatFormatting.GREEN + listeningModule.getDisplayName()
+        ));
 
         listeningModule = null;
         return true;

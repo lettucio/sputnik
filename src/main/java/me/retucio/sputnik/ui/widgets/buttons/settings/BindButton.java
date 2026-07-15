@@ -13,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -55,8 +56,8 @@ public class BindButton extends SettingButton<KeySetting> {
                 for (KeyMapping bind : keys) {
                     if (bind.matches(new KeyEvent(button, 0, 0))) {
                         if (!allowMultiple) {
-                            ChatUtil.warn("esa tecla ya está cogida por "
-                                    + ChatFormatting.GREEN + "\"" + I18n.get(bind.getName()) + "\"");
+                            ChatUtil.warn(Component.translatable("sputnik.commands.bind.keytaken",
+                                    ChatFormatting.GREEN + "\"" + I18n.get(bind.getName()) + "\""));
                             listening = false;
                             return;
                         }
@@ -93,8 +94,8 @@ public class BindButton extends SettingButton<KeySetting> {
                 boolean allowMultiple = ClientSettingsPanel.clientSettings.multipleKeybinds.getValue();
 
                 if (keyAlreadyBound && !allowMultiple) {
-                    ChatUtil.warn("esa tecla ya está cogida por "
-                            + ChatFormatting.GREEN + "\"" + I18n.get(bind.getName()) + "\"");
+                    ChatUtil.warn(Component.translatable("sputnik.commands.bind.keytaken",
+                            ChatFormatting.GREEN + "\"" + I18n.get(bind.getName()) + "\""));
                     listening = false;
                     return;
                 }

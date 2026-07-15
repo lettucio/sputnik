@@ -9,6 +9,7 @@ import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 
@@ -25,7 +26,7 @@ public class AutoSign extends Module {
 
     @Override
     public void onEnable() {
-        if (text == null) ChatUtil.info("coloca un primer cartel, del cual copiar el contenido");
+        if (text == null) ChatUtil.info(Component.translatable("sputnik.module.autosign.placefirst"));
         super.onEnable();
     }
 

@@ -6,6 +6,7 @@ import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.misc.ScreenshotPlus;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 
@@ -13,7 +14,7 @@ import java.io.IOException;
 public class SaveScreenshotCommand extends Command {
 
     public SaveScreenshotCommand() {
-        super("guardarcaptura", "guarda localmente la captura más reciente");
+        super("guardarcaptura", Component.translatable("sputnik.commands.savescreenshot.desc").getString(), "savescreenshot");
     }
 
     @Override
@@ -26,7 +27,7 @@ public class SaveScreenshotCommand extends Command {
                     try {
                         screenshotPlus.saveScreenshot();
                     } catch (IOException e) {
-                        ChatUtil.error("no se pudo guardar la captura");
+                        ChatUtil.error(Component.translatable("sputnik.commands.savescreenshot.error"));
                     }
                 }
             });

@@ -19,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
@@ -79,25 +80,25 @@ public class Nametags extends Module {
                 Category.RENDER);
 
         // entidades activadas por defecto
-        defaultEntities.replace(EntityType.PLAYER, true);
-        defaultEntities.replace(EntityType.ITEM, true);
-        defaultEntities.replace(EntityType.ARROW, true);
-        defaultEntities.replace(EntityType.SPECTRAL_ARROW, true);
-        defaultEntities.replace(EntityType.TRIDENT, true);
-        defaultEntities.replace(EntityType.TNT, true);
+        defaultEntities.replace(EntityTypes.PLAYER, true);
+        defaultEntities.replace(EntityTypes.ITEM, true);
+        defaultEntities.replace(EntityTypes.ARROW, true);
+        defaultEntities.replace(EntityTypes.SPECTRAL_ARROW, true);
+        defaultEntities.replace(EntityTypes.TRIDENT, true);
+        defaultEntities.replace(EntityTypes.TNT, true);
         entities.setDefaultValue(defaultEntities);
 
         health.onUpdate(v -> healthMode.visibility(v));
 
         entities.onUpdate(entities -> {
-            items.visibility(entities.get(EntityType.ITEM));
+            items.visibility(entities.get(EntityTypes.ITEM));
 
-            boolean anyProjectile = entities.get(EntityType.TRIDENT)
-                    || entities.get(EntityType.ARROW)
-                    || entities.get(EntityType.SPECTRAL_ARROW);
+            boolean anyProjectile = entities.get(EntityTypes.TRIDENT)
+                    || entities.get(EntityTypes.ARROW)
+                    || entities.get(EntityTypes.SPECTRAL_ARROW);
             showProjectileDamage.visibility(anyProjectile);
 
-            tntPrime.visibility(entities.get(EntityType.TNT));
+            tntPrime.visibility(entities.get(EntityTypes.TNT));
         });
     }
 

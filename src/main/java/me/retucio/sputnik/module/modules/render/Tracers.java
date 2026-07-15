@@ -14,6 +14,7 @@ import me.retucio.sputnik.util.Lists;
 import me.retucio.sputnik.util.render.RenderUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -87,7 +88,7 @@ public class Tracers extends Module {
 
     public Tracers() {
         super("trazos", "trazar líneas de la cámara a las entidades seleccionadas", Category.RENDER);
-        defaultEntities.replace(EntityType.PLAYER, true);
+        defaultEntities.replace(EntityTypes.PLAYER, true);
         entities.setDefaultValue(defaultEntities);
     }
 

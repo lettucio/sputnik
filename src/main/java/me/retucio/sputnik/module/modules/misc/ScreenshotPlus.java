@@ -52,7 +52,8 @@ public class ScreenshotPlus extends Module {
     }
 
     public void sendScreenshotMessage() {
-        MutableComponent baseText = Component.literal("captura de pantalla tomada\n");
+        MutableComponent baseText = Component.translatable("sputnik.module.screenshot.taken")
+                .append(Component.literal("\n"));
         if (saveButton.getValue() && !defaultAction.is(ScreenshotActions.SAVE)) baseText.append(getSaveButton().append(" "));
         if (copyButton.getValue()) baseText.append(getCopyButton().append(" "));
         if (openButton.getValue() && defaultAction.is(ScreenshotActions.SAVE)) baseText.append(getOpenButton().append(" "));
@@ -72,9 +73,9 @@ public class ScreenshotPlus extends Module {
 
             ScreenshotPlus.TransferableImage trans = new TransferableImage(bufferedImage);
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(trans, null);
-            ChatUtil.info("captura copiada al portapapeles");
+            ChatUtil.info(Component.translatable("sputnik.module.screenshot.copied"));
         } catch (Exception e) {
-            ChatUtil.error("no se pudo copiar la captura al portapapeles");
+            ChatUtil.error(Component.translatable("sputnik.module.screenshot.copyfailed"));
             e.printStackTrace();
         }
     }
@@ -85,7 +86,7 @@ public class ScreenshotPlus extends Module {
 
     public void saveScreenshot(NativeImage image) throws IOException {
         image.writeToFile(screenshotFile);
-        ChatUtil.info(Component.literal("captura guardada como: ").append(
+        ChatUtil.info(Component.translatable("sputnik.module.screenshot.savedas").append(
                 Component.literal(screenshotFile.getName())
                         .withStyle(ChatFormatting.UNDERLINE)
                         .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(screenshotFile.getAbsoluteFile())))
@@ -129,7 +130,7 @@ public class ScreenshotPlus extends Module {
 
     @SuppressWarnings("DataFlowIssue")
     private MutableComponent getSaveButton() {
-        MutableComponent button = Component.literal("[GUARDAR]");
+        MutableComponent button = Component.translatable("sputnik.module.screenshot.button.save");
         MutableComponent hintBaseText = Component.literal("");
 
         MutableComponent hintMsg = Component.literal(ScreenshotActions.SAVE.toString());
@@ -146,7 +147,7 @@ public class ScreenshotPlus extends Module {
 
     @SuppressWarnings("DataFlowIssue")
     private MutableComponent getCopyButton() {
-        MutableComponent button = Component.literal("[COPIAR]");
+        MutableComponent button = Component.translatable("sputnik.module.screenshot.button.copy");
         MutableComponent hintBaseText = Component.literal("");
 
         MutableComponent hintMsg = Component.literal(ScreenshotActions.COPY.toString());
@@ -162,10 +163,10 @@ public class ScreenshotPlus extends Module {
     }
 
     private MutableComponent getOpenButton() {
-        MutableComponent button = Component.literal("[ABRIR]");
+        MutableComponent button = Component.translatable("sputnik.module.screenshot.button.open");
         MutableComponent hintBaseText = Component.literal("");
 
-        MutableComponent hintMsg = Component.literal("abrir archivo de imagen");
+        MutableComponent hintMsg = Component.translatable("sputnik.module.screenshot.button.open.hint");
         hintMsg.setStyle(hintBaseText.getStyle().applyFormats(ChatFormatting.GRAY));
         hintBaseText.append(hintMsg);
 
@@ -179,7 +180,7 @@ public class ScreenshotPlus extends Module {
 
     @SuppressWarnings("DataFlowIssue")
     private MutableComponent getDiscardButton() {
-        MutableComponent button = Component.literal("[DESCARTAR]");
+        MutableComponent button = Component.translatable("sputnik.module.screenshot.button.discard");
         MutableComponent hintBaseText = Component.literal("");
 
         MutableComponent hintMsg = Component.literal(ScreenshotActions.NONE.toString());

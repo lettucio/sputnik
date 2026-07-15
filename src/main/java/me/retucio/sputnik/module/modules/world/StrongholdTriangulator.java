@@ -41,8 +41,8 @@ public class StrongholdTriangulator extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        ChatUtil.info("para empezar, lanza un ojo de ender");
-        ChatUtil.info("al lanzar los ojos, quédate quieto, o puede que la posición calculada salga errónea");
+        ChatUtil.info(Component.translatable("sputnik.module.stronghold.throwfirst"));
+        ChatUtil.info(Component.translatable("sputnik.module.stronghold.standstill"));
     }
 
     @Override
@@ -61,16 +61,15 @@ public class StrongholdTriangulator extends Module {
 
             if (result != null) {
                 if (result.errorMessage == null) {
-                    ChatUtil.info(Component.literal("stronghold aproximadamente en: "
-                            + ChatFormatting.GREEN
-                            + String.format("%.2f, %.2f", result.x, result.z)
-                            + ChatFormatting.RESET
-                    ));
+                    ChatUtil.info(Component.translatable("sputnik.module.stronghold.found",
+                            ChatFormatting.GREEN
+                                    + String.format("%.2f, %.2f", result.x, result.z)
+                                    + ChatFormatting.RESET));
                 } else {
                     ChatUtil.error(result.errorMessage);
                 }
             } else {
-                ChatUtil.error("upsi");
+                ChatUtil.error(Component.translatable("sputnik.module.stronghold.oops"));
             }
 
             reset();
@@ -101,8 +100,8 @@ public class StrongholdTriangulator extends Module {
                             firstEyeThrown = true;
                             ChatUtil.info("primer ojo registrado: "
                                     + String.format("%.1f, %.1f (%.1f°)", a.x, a.z, alpha));
-                            ChatUtil.info("ahora muévete unos 200 bloques en una dirección distinta a la del ojo para lanzar el segundo");
-                            ChatUtil.info("cuanta más distancia te separes, más preciso será el resultado");
+                            ChatUtil.info(Component.translatable("sputnik.module.stronghold.movenow"));
+                            ChatUtil.info(Component.translatable("sputnik.module.stronghold.moreaccurate"));
                         } else if (!secondEyeThrown) {
                             b = throwPos;
                             beta = yaw;
@@ -142,11 +141,11 @@ public class StrongholdTriangulator extends Module {
 
         // posibles casos
         if (x0 == x1 && z0 == z1) {  // ambos ojos lanzados desde la misma pos.
-            return new StrongholdResult(null, null, "pero muévete");
+            return new StrongholdResult(null, null, Component.translatable("sputnik.module.stronghold.error.move"));
         } else if (Double.isNaN(d0)) {
-            return new StrongholdResult(null, null, "los ojos forman líneas paralelas o coincidentes");
+            return new StrongholdResult(null, null, Component.translatable("sputnik.module.stronghold.error.parallel"));
         } else if (d0 < 0 || d1 < 0) {
-            return new StrongholdResult(null, null, "los ojos apuntan a strongholds distintas");
+            return new StrongholdResult(null, null, Component.translatable("sputnik.module.stronghold.error.different"));
         } else {
             return new StrongholdResult(x, z, null);
         }
@@ -159,5 +158,5 @@ public class StrongholdTriangulator extends Module {
         b = null;
     }
 
-    public record StrongholdResult(Double x, Double z, String errorMessage) {}
+    public record StrongholdResult(Double x, Double z, Component errorMessage) {}
 }

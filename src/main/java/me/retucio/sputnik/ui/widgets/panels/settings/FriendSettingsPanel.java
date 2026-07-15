@@ -12,6 +12,7 @@ import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.buttons.settings.TextButton;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import me.retucio.sputnik.util.Colors;
+import me.retucio.sputnik.util.I18nUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 
@@ -28,7 +29,9 @@ public class FriendSettingsPanel extends SettingsPanel {
 
         this.friend = friend;
 
-        dummyModule = new Module(friend.getName(), "gestiona a " + friend.getName(), Category.CLIENT) {
+        dummyModule = new Module(friend.getName(),
+                I18nUtil.orElse("sputnik.ui.friend.manage", "gestiona a " + friend.getName(), friend.getName()),
+                Category.CLIENT) {
             @Override public void onEnable() {}
             @Override public void onDisable() {}
         };
@@ -38,7 +41,10 @@ public class FriendSettingsPanel extends SettingsPanel {
 
         setModule(dummyModule);
 
-        nickname = new StringSetting("nombre", "con qué nombre guardar al amigo", friend.getName(), 40);
+        // clave a mano: el módulo es un dummy con el nombre del jugador, así que la clave
+        // derivada dependería de él y no existiría nunca en el lang
+        nickname = new StringSetting("nombre", "con qué nombre guardar al amigo", friend.getName(), 40)
+                .translationKey("sputnik.setting.friend.nickname");
         dummyModule.getSgGeneral().add(nickname);
         nickname.onUpdate(name -> {
             friend.setName(name);
@@ -67,7 +73,7 @@ public class FriendSettingsPanel extends SettingsPanel {
 
         gui.fill(x + PADDING, removeButtonY, x + w - PADDING, removeButtonY + buttonH, color);
 
-        String label = "eliminar amigo";
+        String label = I18nUtil.orElse("sputnik.ui.friend.remove", "eliminar amigo");
         gui.text(mc.font, label,
                 x + w / 2 - mc.font.width(label) / 2,
                 removeButtonY + (buttonH - mc.font.lineHeight) / 2,

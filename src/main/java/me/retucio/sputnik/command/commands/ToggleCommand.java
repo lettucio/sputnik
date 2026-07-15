@@ -6,12 +6,15 @@ import me.retucio.sputnik.command.args.ModuleArgumentType;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.ModuleManager;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+
+import java.awt.*;
 
 // porque usar el ratón es más lento que escribir, a menos que tengas toque con el teclado como yo
 public class ToggleCommand extends Command {
 
     public ToggleCommand() {
-        super("alternar", "enciende / apaga módulos", "toggle");
+        super("alternar", Component.translatable("sputnik.commands.toggle.desc").getString(), "toggle");
     }
 
     @Override

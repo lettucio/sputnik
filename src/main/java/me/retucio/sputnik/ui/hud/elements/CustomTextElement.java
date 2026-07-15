@@ -32,8 +32,8 @@ public class CustomTextElement extends TextHudElement {
     @Override
     public List<Component> getTooltip() {
         return List.of(
-                Component.literal("texto custom"),
-                Component.literal("texto que tú eliges")
+                Component.translatable("sputnik.hud.element.customtext.name"),
+                Component.translatable("sputnik.hud.element.customtext.desc")
         );
     }
 

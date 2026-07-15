@@ -7,19 +7,22 @@ import me.retucio.sputnik.command.args.EntityArgumentType;
 import me.retucio.sputnik.event.input.KeyEvent;
 import me.retucio.sputnik.util.EntityUtil;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import org.lwjgl.glfw.GLFW;
+
+import java.awt.*;
 
 public class SpectateCommand extends Command {
 
     public SpectateCommand() {
-        super("espectar", "te permite adquirir el punto de vista de una entidad", "spectate", "spec");
+        super("espectar", Component.translatable("sputnik.commands.spectate.desc").getString(), "spectate", "spec");
     }
 
     @Override
     public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
         builder
-                .executes(ctx -> {  // If no argument, use the entity player is looking at
+                .executes(ctx -> {
                     mc.execute(() -> {
                         Entity target = EntityUtil.getEntityPlayerIsLookingAt();
                         if (target != null)
@@ -40,7 +43,7 @@ public class SpectateCommand extends Command {
 
     @EventListener
     public void onKey(KeyEvent event) {
-        if (mc.getCameraEntity() != mc.player && mc.screen == null
+        if (mc.getCameraEntity() != mc.player && mc.gui.screen() == null
                 && event.getKey() == GLFW.GLFW_KEY_ESCAPE && event.getAction() != GLFW.GLFW_RELEASE ) {
             event.cancel();
             mc.setCameraEntity(mc.player);

@@ -48,7 +48,7 @@ public class ModuleManager {
         addRender();
         addWorld();
 
-        modules.sort(Comparator.comparing(module -> MiscUtil.removeAccentMarks(module.getName().toLowerCase())));
+        modules.sort(Comparator.comparing(module -> MiscUtil.removeAccentMarks(module.getDisplayName().toLowerCase())));
 
         // registrar los "listeners" necesarios
         for (Module module : getEnabledModules()) {
@@ -205,9 +205,20 @@ public class ModuleManager {
         return enabledModules;
     }
 
+    // busca por nombre interno, tal cual se guarda en la config. antes quitaba las tildes al
+    // nombre del módulo pero no al argumento, así que "cámara libre" no encontraba nada
     public Module getModuleByName(String name) {
         for (Module module : modules)
-            if (MiscUtil.removeAccentMarks(module.getName()).equalsIgnoreCase(name))
+            if (module.getName().equalsIgnoreCase(name))
+                return module;
+        return null;
+    }
+
+    // busca por nombre visible: lo que el usuario teclea en los comandos, sin tildes y con "_"
+    public Module getModuleByDisplayName(String name) {
+        String target = MiscUtil.removeAccentMarks(name).replace("_", " ");
+        for (Module module : modules)
+            if (MiscUtil.removeAccentMarks(module.getDisplayName()).equalsIgnoreCase(target))
                 return module;
         return null;
     }

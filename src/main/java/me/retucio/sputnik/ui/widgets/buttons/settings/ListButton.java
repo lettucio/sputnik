@@ -32,10 +32,10 @@ public class ListButton<T> extends SettingButton<ListSetting<T>> {
             @Override public void onDisable() {}
         };
 
-        // ocultar cosas innecesarias
-        dummy.getSettings().get(0).visibility(false);
-        dummy.getSettings().get(1).visibility(false);
-        dummy.getSettings().get(2).visibility(false);
+        // ocultar cosas innecesarias. aquí sólo están los ajustes de sgModule; ocultarlos todos
+        // en vez de los tres primeros a mano, que se dejaba fuera a notifyMode y se colaba en
+        // el marco de cada lista
+        dummy.getSettings().forEach(s -> s.visibility(false));
         dummy.shouldSaveSettings(false);
     }
 
@@ -55,10 +55,8 @@ public class ListButton<T> extends SettingButton<ListSetting<T>> {
     @Override
     public void drawTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
         if (isHovered(mouseX, mouseY))
-            gui.setTooltipForNextFrame(Component.literal(
-                    setting.getDescription()
-                            + " (" + countEnabled() + " de "
-                            + setting.getOptions().size() + ")"),
+            gui.setTooltipForNextFrame(Component.translatable("sputnik.ui.list.tooltip",
+                    setting.getDescription(), countEnabled(), setting.getOptions().size()),
                     mouseX, mouseY);
     }
 

@@ -7,6 +7,7 @@ import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.InventoryUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -36,7 +37,7 @@ public class ChestplateSwitch extends Module {
         if (mc.player.hasItemInSlot(EquipmentSlot.CHEST) || mc.player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
             int slot = InventoryUtil.findSlot(this::isChestplate);
             if (!Inventory.isHotbarSlot(slot)) {
-                ChatUtil.error("no se encontró una pechera en la hotbar");
+                ChatUtil.error(Component.translatable("sputnik.module.chestplateswitch.nochestplate"));
                 return;
             }
 

@@ -44,3 +44,4 @@ replay_*.log
 todo.txt
 cambios.md
 remappedSrc/
+.claude/

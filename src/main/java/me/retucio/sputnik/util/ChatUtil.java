@@ -40,7 +40,7 @@ public class ChatUtil {
 
     public static void addMessage(Component text) {
         if (!Sputnik.settingsApplied) return;
-        mc.gui.getChat().addClientSystemMessage(text);
+        mc.gui.hud.getChat().addClientSystemMessage(text);
     }
 
     public static void addMessageWithPrefix(String text) {

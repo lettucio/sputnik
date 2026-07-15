@@ -228,7 +228,7 @@ public class ColorSetting extends Setting<Color> {
     }
 
     public Component getTooltipText() {
-        if (rainbow) return Component.literal("arcoíris");
+        if (rainbow) return Component.translatable("sputnik.setting.color.rainbow");
         return Component.literal(Colors.getFormatting(value) + Colors.ARGBtoHex(a, r, g, b));
     }
 

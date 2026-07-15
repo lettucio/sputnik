@@ -11,7 +11,9 @@ import me.retucio.sputnik.module.setting.settings.KeySetting;
 import me.retucio.sputnik.module.setting.Setting;
 import me.retucio.sputnik.ui.hud.HudRenderer;
 import me.retucio.sputnik.util.ChatUtil;
+import me.retucio.sputnik.util.I18nUtil;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 import java.lang.reflect.Method;
@@ -33,34 +35,36 @@ public class Module {
 
     // ajustes que están en todos los módulos
 
+    // estos cuatro están en los 93 módulos, así que comparten clave en vez de derivar una por módulo
+
     protected KeySetting bind = new KeySetting(
             "tecla",
             "tecla asignada al módulo, ESC para desactivar",
             GLFW.GLFW_KEY_UNKNOWN
-    );
+    ).translationKey("sputnik.setting.common.bind");
 
     // dejar al usuario elegir si el módulo debería apagarse tras soltar su tecla asignada, o si la tecla debería alternar su estado
-    protected EnumSetting<KeyMode> keyMode = new EnumSetting<>(
+    protected EnumSetting<KeyMode> keyMode = new EnumSetting<KeyMode>(
             "modo de tecla",
             "cómo interpretar la tecla configurada",
             KeyMode.class, KeyMode.TOGGLE
-    );
+    ).translationKey("sputnik.setting.common.keymode");
 
     protected BooleanSetting notify = new BooleanSetting(
             "notificar",
             "notificar al activar / desactivar",
             true
-    );
+    ).translationKey("sputnik.setting.common.notify");
 
-    protected EnumSetting<NotifyMode> notifyMode = new EnumSetting<>(
+    protected EnumSetting<NotifyMode> notifyMode = new EnumSetting<NotifyMode>(
             "modo de notificación",
             "cómo notificar cuando se activa / desactiva",
             NotifyMode.class, NotifyMode.WIDGET
-    );
+    ).translationKey("sputnik.setting.common.notifymode");
 
     protected final List<SettingGroup> sgs = new ArrayList<>();
-    protected final SettingGroup sgModule = addSg(new SettingGroup("módulo", false));
-    protected final SettingGroup sgGeneral = addSg(new SettingGroup("general", true));
+    protected final SettingGroup sgModule = addSg(new SettingGroup("módulo", false, "sputnik.group.common.module"));
+    protected final SettingGroup sgGeneral = addSg(new SettingGroup("general", true, "sputnik.group.common.general"));
 
     protected static final Minecraft mc = Minecraft.getInstance();
 
@@ -79,8 +83,12 @@ public class Module {
         this.bind.setDefaultValue(key);
 
         // puto marcos
+        // la clave tiene que salir igual que en ConfigManager#getSettingKey, o sea con los
+        // nombres internos: Module#getName ya lo es, pero en los ajustes el traducido es
+        // getName() y el interno getTrueName(). si no cuadran no se encuentra la tecla
+        // guardada y se le pisa al usuario con la de por defecto
         if (ConfigManager.INSTANCE.getConfig().settings
-                .get(this.getName() + ":" + bind.getName()) == null)
+                .get(this.getName() + ":" + bind.getTrueName()) == null)
             this.bind.setValue(key);
     }
 
@@ -101,9 +109,10 @@ public class Module {
         return sgs;
     }
 
+    // por nombre interno, no por el traducido (igual que SettingGroup#getSetting)
     public SettingGroup getSg(String name) {
         for (SettingGroup sg : sgs) {
-            if (sg.getName().equals(name)) {
+            if (sg.getTrueName().equals(name)) {
                 return sg;
             }
         }
@@ -134,10 +143,7 @@ public class Module {
     }
 
     public void onEnable() {
-        if (notify.getValue()) {
-            if (notifyMode.is(NotifyMode.CHAT)) ChatUtil.info(getName() + " fue activado");
-            else HudRenderer.INSTANCE.pushNotification(getName() + " fue activado", getName() + " fue activado.");
-        }
+        notifyToggle(true);
         for (Method method : getClass().getDeclaredMethods()) {
             if (method.isAnnotationPresent(EventListener.class)) {
                 Sputnik.EVENT_BUS.subscribe(this);
@@ -147,11 +153,21 @@ public class Module {
     }
 
     public void onDisable() {
-        if (notifyMode.is(NotifyMode.CHAT)) ChatUtil.info(getName() + " fue desactivado");
-        else HudRenderer.INSTANCE.pushNotification(getName() + " fue desactivado", getName() + " fue desactivado.");
+        notifyToggle(false);
         if (Sputnik.EVENT_BUS.isSubscribed(this)) {
             Sputnik.EVENT_BUS.unsubscribe(this);
         }
+    }
+
+    // onDisable no miraba notify.getValue(), así que avisaba aunque estuviera desactivado
+    private void notifyToggle(boolean on) {
+        if (!notify.getValue()) return;
+
+        String key = on ? "sputnik.module.toggled.on" : "sputnik.module.toggled.off";
+        Component message = Component.translatable(key, getDisplayName());
+
+        if (notifyMode.is(NotifyMode.CHAT)) ChatUtil.info(message);
+        else HudRenderer.INSTANCE.pushNotification(message.getString(), message.getString());
     }
 
 
@@ -161,11 +177,26 @@ public class Module {
 
     // getters y setters
 
+    // OJO: nombre interno. es la clave de la config. (moduleStates, getSettingKey, settingsPanels)
+    // y no se traduce nunca. para mostrarlo al usuario usar getDisplayName()
     public String getName() {
         return name;
     }
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getTranslationKey() {
+        return "sputnik.module." + I18nUtil.slug(name);
+    }
+
+    // nombre visible, traducido
+    public String getDisplayName() {
+        return I18nUtil.orElse(getTranslationKey() + ".name", name);
+    }
+
+    public String getDisplayDescription() {
+        return I18nUtil.orElse(getTranslationKey() + ".desc", description);
     }
 
     public String getDescription() {

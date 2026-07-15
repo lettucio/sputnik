@@ -60,13 +60,13 @@ public class UIMove extends Module {
 
     @Override
     public void onTick() {
-        if (mc.player == null || mc.screen == null) return;
+        if (mc.player == null || mc.gui.screen() == null) return;
 
         MenuType<?> handler = null;
-        if (mc.screen == ClickGui.INSTANCE)
+        if (mc.gui.screen() == ClickGui.INSTANCE)
             handler = clickGuiHandlerType;
 
-        if (mc.screen instanceof AbstractContainerScreen<?> screen) {
+        if (mc.gui.screen() instanceof AbstractContainerScreen<?> screen) {
             try {
                 handler = screen.getMenu().getType();
             } catch (UnsupportedOperationException e) {

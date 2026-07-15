@@ -74,10 +74,10 @@ public class AnvilFont extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen == null) return;
+        if (mc.gui.screen() == null) return;
 
-        if (mc.screen instanceof AnvilScreen) {
-            EditBox nameField = ((AnvilScreenAccessor) mc.screen).getNameField();
+        if (mc.gui.screen() instanceof AnvilScreen) {
+            EditBox nameField = ((AnvilScreenAccessor) mc.gui.screen()).getNameField();
 
             if (fontMode.getValue() != FontMode.NORMAL)
                 text = fonts.get(fontMode.getIndex()).replace(nameField.getValue());
@@ -87,7 +87,7 @@ public class AnvilFont extends Module {
             if (!text.equals(nameField.getValue()))
                 nameField.setValue(text);
 
-            ((AnvilScreenAccessor) mc.screen).setNameField(nameField);
+            ((AnvilScreenAccessor) mc.gui.screen()).setNameField(nameField);
         }
     }
 

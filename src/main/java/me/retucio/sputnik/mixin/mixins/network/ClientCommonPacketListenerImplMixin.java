@@ -46,7 +46,7 @@ public abstract class ClientCommonPacketListenerImplMixin {
 
         final Screen screen = cir.getReturnValue();
         ((IConfirmScreen) screen).sputnik$setBypassAction(() -> {
-            minecraft.setScreen(((PackConfirmScreenAccessor) screen).getParentScreen());
+            minecraft.gui.setScreen(((PackConfirmScreenAccessor) screen).getParentScreen());
             if (serverData != null) {
                 serverData.setResourcePackStatus(bypassPack.getStatus());
                 minecraft.getDownloadedPackSource().allowServerPacks();

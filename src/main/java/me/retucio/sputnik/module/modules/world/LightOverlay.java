@@ -147,7 +147,7 @@ public class LightOverlay extends Module {
         }
 
         // renderizado
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
+        Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
         int radiusValue = radius.getIntValue();
         double radiusSq = radiusValue * radiusValue;
 

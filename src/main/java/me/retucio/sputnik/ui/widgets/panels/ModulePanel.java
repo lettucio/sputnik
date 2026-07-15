@@ -21,7 +21,7 @@ public class ModulePanel extends ExtendablePanel<ModuleButton> {
     public final Category category;
 
     public ModulePanel(Category category, int x, int y, int w, int h) {
-        super(category.toString(), x, y, w, h);
+        super(category.getDisplayName(), x, y, w, h);
         this.category = category;
         dragging = false;
 
@@ -37,7 +37,7 @@ public class ModulePanel extends ExtendablePanel<ModuleButton> {
     protected void updateWidth() {
         int maxWidth = mc.font.width(title);
         for (ModuleButton button : buttons) {
-            int textWidth = mc.font.width(button.getModule().getName());
+            int textWidth = mc.font.width(button.getModule().getDisplayName());
             maxWidth = Math.max(maxWidth, textWidth);
         }
         this.w = maxWidth + 22;

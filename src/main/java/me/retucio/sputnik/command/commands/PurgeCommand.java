@@ -7,13 +7,15 @@ import me.retucio.sputnik.util.interfaces.IChatComponent;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 
+import java.awt.*;
 import java.util.List;
 
 public class PurgeCommand extends Command {
 
     public PurgeCommand() {
-        super("purgar", "elimina mensajes del chat", "purge");
+        super("purgar", Component.translatable("sputnik.commands.purge.desc").getString(), "purge");
     }
 
     @Override
@@ -28,7 +30,7 @@ public class PurgeCommand extends Command {
     }
 
     private void purgeMessages(int amount) {
-        ChatComponent chatHud = mc.gui.getChat();
+        ChatComponent chatHud = mc.gui.hud.getChat();
 
         synchronized (chatHud) {
             List<GuiMessage.Line> visibleMessages = ((IChatComponent) chatHud).sputnik$getVisibleMessages();

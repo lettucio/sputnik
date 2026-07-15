@@ -28,7 +28,7 @@ public class ModuleButton extends Button {
                 determineColor(mouseX, mouseY));
 
         gui.text( // dibujar el nombre del módulo
-                mc.font, module.getName(),
+                mc.font, module.getDisplayName(),
                 parent.getX() + 5, parent.getRenderY() + offset + (height / 2) - (mc.font.lineHeight / 2) + 2,
                 -1, true);
 
@@ -40,7 +40,7 @@ public class ModuleButton extends Button {
 
     @Override
     public void drawTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
-        gui.setTooltipForNextFrame(Component.literal(module.getDescription()), mouseX, mouseY + 20);
+        gui.setTooltipForNextFrame(Component.literal(module.getDisplayDescription()), mouseX, mouseY + 20);
     }
 
     @Override

@@ -83,7 +83,7 @@ public abstract class ChatComponentMixin implements IChatComponent {
 
     @ModifyExpressionValue(method = "addMessageToDisplayQueue", at = @At(value = "NEW", target = "(Lnet/minecraft/client/multiplayer/chat/GuiMessage;Lnet/minecraft/util/FormattedCharSequence;Z)Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;"))
     private GuiMessage.Line onAddMessage_modifyChatHudLineVisible(GuiMessage.Line line, @Local(name = "i") int i) {
-        IChatListener iListener = (IChatListener) Sputnik.mc.getChatListener();
+        IChatListener iListener = (IChatListener) Sputnik.mc.gui.chatListener();
         IGuiMessageLine iLine = (IGuiMessageLine) (Object) line;
 
         iLine.sputnik$setSender(iListener.sputnik$getSender());
@@ -94,7 +94,7 @@ public abstract class ChatComponentMixin implements IChatComponent {
 
     @ModifyExpressionValue(method = "addMessage", at = @At(value = "NEW", target = "(ILnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)Lnet/minecraft/client/multiplayer/chat/GuiMessage;"))
     private GuiMessage onAddMessage_modifyChatHudLine(GuiMessage line) {
-        IChatListener iListener = (IChatListener) Sputnik.mc.getChatListener();
+        IChatListener iListener = (IChatListener) Sputnik.mc.gui.chatListener();
         ((IGuiMessage) (Object) line).sputnik$setSender(iListener.sputnik$getSender());
         return line;
     }

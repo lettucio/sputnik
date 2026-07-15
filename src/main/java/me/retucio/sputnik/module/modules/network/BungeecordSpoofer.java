@@ -4,6 +4,7 @@ import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.StringSetting;
 import me.retucio.sputnik.util.ChatUtil;
+import net.minecraft.network.chat.Component;
 
 public class BungeecordSpoofer extends Module {
 
@@ -17,7 +18,7 @@ public class BungeecordSpoofer extends Module {
         address.onUpdate(text -> {
             if (!text.matches("^[0-9a-f\\\\.:]{0,45}$")) {
                 address.setValue(address.getDefaultValue());
-                ChatUtil.error("dirección IP inválida");
+                ChatUtil.error(Component.translatable("sputnik.module.bungeespoofer.invalidip"));
             }
         });
     }

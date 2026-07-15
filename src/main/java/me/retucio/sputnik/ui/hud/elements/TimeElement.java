@@ -27,8 +27,8 @@ public class TimeElement extends TextHudElement {
     @Override
     public List<Component> getTooltip() {
         return List.of(
-                Component.literal("hora"),
-                Component.literal("hora y minutos de la zona horaria seleccionada")
+                Component.translatable("sputnik.hud.element.time.name"),
+                Component.translatable("sputnik.hud.element.time.desc")
         );
     }
 }

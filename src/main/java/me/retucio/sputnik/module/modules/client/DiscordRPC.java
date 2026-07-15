@@ -15,6 +15,7 @@ import me.retucio.sputnik.module.setting.SettingGroup;
 import me.retucio.sputnik.module.setting.settings.EnumSetting;
 import me.retucio.sputnik.module.setting.settings.StringSetting;
 import me.retucio.sputnik.util.ChatUtil;
+import net.minecraft.network.chat.Component;
 
 
 /**
@@ -111,13 +112,13 @@ public class DiscordRPC extends Module {
 
         @Override
         public void disconnected(ErrorCode errorCode, String message) {
-            ChatUtil.warn("desconectado: " + errorCode + " - " + message);
+            ChatUtil.warn(Component.translatable("sputnik.module.discordrpc.disconnected", errorCode, message));
             toggle();
         }
 
         @Override
         public void errored(ErrorCode errorCode, String message) {
-            ChatUtil.error("error: " + errorCode + " - " + message);
+            ChatUtil.error(Component.translatable("sputnik.module.discordrpc.error", errorCode, message));
             toggle();
         }
     };
@@ -142,7 +143,7 @@ public class DiscordRPC extends Module {
     public void onEnable() {
         String token = appId.getValue();
         if (token == null || token.trim().isEmpty()) {
-            ChatUtil.error("configura el token del bot primero");
+            ChatUtil.error(Component.translatable("sputnik.module.discordrpc.notoken"));
             toggle();
             return;
         }
@@ -151,10 +152,10 @@ public class DiscordRPC extends Module {
             rpc.init(token, handler, false);
             initialized = true;
         } catch (UnsupportedOsType e) {
-            ChatUtil.error("sistema operativo no soportado");
+            ChatUtil.error(Component.translatable("sputnik.module.discordrpc.unsupportedos"));
             toggle();
         } catch (Exception e) {
-            ChatUtil.error("error al inicializar rpc: " + e.getMessage());
+            ChatUtil.error(Component.translatable("sputnik.module.discordrpc.initerror", e.getMessage()));
             toggle();
         }
 
@@ -191,7 +192,7 @@ public class DiscordRPC extends Module {
             try {
                 rpc.updatePresence(getPresence());
             } catch (Exception e) {
-                ChatUtil.error("error al actualizar rpc: " + e.getMessage());
+                ChatUtil.error(Component.translatable("sputnik.module.discordrpc.updateerror", e.getMessage()));
             }
         }
     }
@@ -215,7 +216,7 @@ public class DiscordRPC extends Module {
             try {
                 timestamp = Long.parseLong(startTimestamp.getValue());
             } catch (NumberFormatException e) {
-                ChatUtil.error("introduce un NÚMERO (o déjalo vacío)");
+                ChatUtil.error(Component.translatable("sputnik.module.discordrpc.notanumber"));
                 timestamp = System.currentTimeMillis();
             }
         }

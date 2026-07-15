@@ -17,7 +17,7 @@ import java.util.Map;
 import static me.retucio.sputnik.Sputnik.EVENT_BUS;
 import static me.retucio.sputnik.Sputnik.mc;
 
-// clase donde se guardan las configuraciones temporalmente hasta escribirlas en camera_tweaks.json
+// clase donde se guardan las configuraciones temporalmente hasta escribirlas en sputnik.dat
 public class ClientConfig {
 
     // nombre del módulo -> estado del módulo
@@ -104,9 +104,11 @@ public class ClientConfig {
         ConfigManager.INSTANCE.markDirty();
     }
 
+    // put y no replace: replace no hace nada si la clave no está todavía, así que mover un
+    // marco sin haberlo plegado antes (que es lo que crea la entrada) no se guardaba
     @EventListener
     public void onMoveModulePanel(ModulePanelEvent.Move event) {
-        extendablePanels.replace(event.getPanel().category.toString(), new PanelData(
+        extendablePanels.put(event.getPanel().category.toString(), new PanelData(
                 event.getPanel().getX(),
                 event.getPanel().getY(),
                 event.getPanel().isExtended()));
@@ -124,7 +126,7 @@ public class ClientConfig {
 
     @EventListener
     public void onMoveClientSettingsPanel(ClientSettingsPanelEvent.Move event) {
-        extendablePanels.replace("ajustes", new PanelData(
+        extendablePanels.put("ajustes", new PanelData(
                 ClickGui.INSTANCE.getClientSettingsPanel().getX(),
                 ClickGui.INSTANCE.getClientSettingsPanel().getY(),
                 ClickGui.INSTANCE.getClientSettingsPanel().isExtended()));
@@ -142,7 +144,7 @@ public class ClientConfig {
 
     @EventListener
     public void onMoveFriendsPanel(FriendPanelEvent.Move event) {
-        extendablePanels.replace("amigos", new PanelData(
+        extendablePanels.put("amigos", new PanelData(
                 ClickGui.INSTANCE.getFriendsPanel().getX(),
                 ClickGui.INSTANCE.getFriendsPanel().getY(),
                 ClickGui.INSTANCE.getFriendsPanel().isExtended()));

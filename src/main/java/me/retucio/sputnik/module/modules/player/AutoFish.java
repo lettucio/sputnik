@@ -10,6 +10,7 @@ import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.InventoryUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -129,7 +130,7 @@ public class AutoFish extends Module {
         ItemStack rod = mc.player.getInventory().getItem(slot);
         if (rod.getDamageValue() >= rod.getMaxDamage() - 1 && dontBreak.getValue()) {
             if (!warned) {
-                ChatUtil.warn("caña a punto de romperse");
+                ChatUtil.warn(Component.translatable("sputnik.module.autofish.rodbreaking"));
                 warned = true;
             }
             return;

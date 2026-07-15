@@ -47,6 +47,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractCommandBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.network.chat.Component;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -183,7 +184,7 @@ public class Sputnik implements ClientModInitializer {
 
     // se ocupa de la lógica de encendido y apagado de los módulos
     private void handleModuleToggle(int key, boolean anyFocused) {
-        if (mc.screen != null && mc.screen != ClickGui.INSTANCE) return;
+        if (mc.gui.screen() != null && mc.gui.screen() != ClickGui.INSTANCE) return;
 
         for (Module module : ModuleManager.INSTANCE.getModules()) {
             // evitar interrumpir combinaciones de teclas del F3
@@ -211,12 +212,12 @@ public class Sputnik implements ClientModInitializer {
         if (key != ClientSettingsPanel.clientSettings.getKey() || anyFocused || isOnTypingScreen())
             return;
 
-        if (mc.screen != ClickGui.INSTANCE) {
-            prevScreen = mc.screen;
-            mc.setScreen(ClickGui.INSTANCE);
+        if (mc.gui.screen() != ClickGui.INSTANCE) {
+            prevScreen = mc.gui.screen();
+            mc.gui.setScreen(ClickGui.INSTANCE);
         } else {
             ClickGui.INSTANCE.onClose();
-            mc.setScreen(prevScreen);
+            mc.gui.setScreen(prevScreen);
         }
     }
 
@@ -225,22 +226,22 @@ public class Sputnik implements ClientModInitializer {
         Hud hud = ModuleManager.INSTANCE.getModuleByClass(Hud.class);
         if (key != hud.editorKey.getValue() || anyFocused || isOnTypingScreen()) return;
 
-        if (mc.screen != HudEditorScreen.INSTANCE) {
+        if (mc.gui.screen() != HudEditorScreen.INSTANCE) {
             if (!hud.isEnabled()) {
-                ChatUtil.warn("HUD está desactivado, lumbreras");
+                ChatUtil.warn(Component.translatable("sputnik.hud.disabled"));
                 return;
             }
-            prevScreen = mc.screen;
-            mc.setScreen(HudEditorScreen.INSTANCE);
+            prevScreen = mc.gui.screen();
+            mc.gui.setScreen(HudEditorScreen.INSTANCE);
         } else {
             HudEditorScreen.INSTANCE.onClose();
-            mc.setScreen(prevScreen);
+            mc.gui.setScreen(prevScreen);
         }
     }
 
     // se ocupa de apagar los módulos que tengan configurado hacerlo tras soltar su tecla
     private void handleModuleRelease(int key) {
-        if (mc.screen != null && mc.screen != ClickGui.INSTANCE) return;
+        if (mc.gui.screen() != null && mc.gui.screen() != ClickGui.INSTANCE) return;
 
         for (Module module : ModuleManager.INSTANCE.getEnabledModules())
             if (module.shouldToggleOnBindRelease() && key == module.getKey())
@@ -248,19 +249,29 @@ public class Sputnik implements ClientModInitializer {
     }
 
     private boolean isOnTypingScreen() {
-                return mc.screen instanceof ChatScreen
-                || mc.screen instanceof AnvilScreen
-                || mc.screen instanceof AbstractSignEditScreen
-                || mc.screen instanceof AbstractCommandBlockEditScreen;
+                return mc.gui.screen() instanceof ChatScreen
+                || mc.gui.screen() instanceof AnvilScreen
+                || mc.gui.screen() instanceof AbstractSignEditScreen
+                || mc.gui.screen() instanceof AbstractCommandBlockEditScreen;
     }
+
+    private boolean keysVerified = false;
 
     @EventListener
     // notificar al usuario de que hay una actualización disponible, si la hay
     public void onSetScreen(OpenScreenEvent event) {
-        if (VersionChecker.INSTANCE.shouldShowScreen && event.getScreen() instanceof TitleScreen) {
-            event.cancel();
-            VersionChecker.INSTANCE.shouldShowScreen = false;
-            mc.execute(() -> mc.screen = new UpdateScreen());
+        if (event.getScreen() instanceof TitleScreen) {
+            // aquí el idioma ya está cargado, que en onInitializeClient todavía no
+            if (!keysVerified) {
+                keysVerified = true;
+                I18nUtil.verifyKeys();
+            }
+
+            if (VersionChecker.INSTANCE.shouldShowScreen) {
+                event.cancel();
+                VersionChecker.INSTANCE.shouldShowScreen = false;
+                mc.execute(() -> mc.gui.setScreen(new UpdateScreen()));
+            }
         }
     }
 

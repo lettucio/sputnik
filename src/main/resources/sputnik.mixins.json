@@ -51,6 +51,7 @@
     "mixins.hud.GuiMessageLineMixin",
     "mixins.hud.GuiMessageMixin",
     "mixins.hud.GuiMixin",
+    "mixins.hud.HudMixin",
     "mixins.io.KeyboardHandlerMixin",
     "mixins.io.MouseHandlerMixin",
     "mixins.io.ScreenshotMixin",

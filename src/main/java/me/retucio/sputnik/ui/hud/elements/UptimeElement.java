@@ -33,6 +33,6 @@ public class UptimeElement extends TextHudElement {
 
     @Override
     public List<Component> getTooltip() {
-        return List.of(Component.literal("tiempo jugando"));
+        return List.of(Component.translatable("sputnik.hud.element.uptime.desc"));
     }
 }

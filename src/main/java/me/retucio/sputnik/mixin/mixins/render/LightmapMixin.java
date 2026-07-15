@@ -31,7 +31,7 @@ public abstract class LightmapMixin {
             profiler.push("lightmap");
 
             RenderSystem.getDevice().createCommandEncoder()
-                    .clearColorTexture(texture, ARGB.color(255, 255, 255, 255));
+                    .clearColorTexture(texture, ARGB.vector4fFromARGB32(ARGB.color(255, 255, 255, 255)));
 
             profiler.pop();
             ci.cancel();

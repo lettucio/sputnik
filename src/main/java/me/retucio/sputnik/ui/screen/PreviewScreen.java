@@ -37,7 +37,7 @@ public class PreviewScreen extends Screen {
     private int focusedSlot;
 
     public PreviewScreen(ItemStack shulker, Screen parent) {
-        super(Component.literal("previsualización del shulker"));
+        super(Component.translatable("sputnik.ui.preview.shulker"));
         this.color = ShulkerPeek.SHULKER_COLORS.get(shulker.getItem());
         this.title = shulker.getHoverName();
         this.inventory = shulker.get(DataComponents.CONTAINER).allItemsCopyStream().toList();
@@ -46,9 +46,9 @@ public class PreviewScreen extends Screen {
     }
 
     public PreviewScreen(Container inventory, Screen parent) {
-        super(Component.literal("echest"));
+        super(Component.translatable("sputnik.ui.preview.echest"));
         this.color = Colors.PURPLE;
-        this.title = Component.literal("echest");
+        this.title = Component.translatable("sputnik.ui.preview.echest");
         this.inventory = new ArrayList<>();
         this.parent = parent;
         this.type = PreviewType.ECHEST;
@@ -119,7 +119,7 @@ public class PreviewScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override

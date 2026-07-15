@@ -2,6 +2,7 @@ package me.retucio.sputnik.util.misc;
 
 import me.retucio.sputnik.Sputnik;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.network.chat.Component;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -41,20 +42,20 @@ public class VersionChecker {
 
                     if (compareVersions(localVersion, remoteVersion) == -1) {
                         updateAvailable = true;
-                        Sputnik.LOGGER.info("actualización disponible. local: {}, más reciente: {}",
-                                CURRENT_VERSION, latestRemoteVersion);
+                        Sputnik.LOGGER.info(Component.translatable("sputnik.version.info.available",
+                                CURRENT_VERSION, latestRemoteVersion).getString());
                         shouldShowScreen = true;
                     } else if (compareVersions(localVersion, remoteVersion) == 0){
-                        Sputnik.LOGGER.info("el mod está al día: v{}", CURRENT_VERSION);
+                        Sputnik.LOGGER.info(Component.translatable("sputnik.version.info.uptodate", CURRENT_VERSION).getString());
                     } else {
-                        Sputnik.LOGGER.info("mod en estado de desarrollo: v{}", CURRENT_VERSION);
+                        Sputnik.LOGGER.info(Component.translatable("sputnik.version.info.dev", CURRENT_VERSION).getString());
                     }
                 }
             } else {
-                Sputnik.LOGGER.error("no se pudo comprobar la versión más reciente");
+                Sputnik.LOGGER.error(Component.translatable("sputnik.version.error.fetch").getString());
             }
         } catch (Exception e) {
-            Sputnik.LOGGER.warn("no se pudo comprobar si el mod está actualizado: {}", e.getMessage());
+            Sputnik.LOGGER.warn(Component.translatable("sputnik.version.warn.check", e.getMessage()).getString());
         }
     }
 
@@ -74,7 +75,7 @@ public class VersionChecker {
                 }
             }
         } catch (Exception e) {
-            Sputnik.LOGGER.error("no se pudo parsear el archivo gradle.properties: {}", e.getMessage());
+            Sputnik.LOGGER.error(Component.translatable("sputnik.version.error.parse", e.getMessage()).getString());
         }
         return null;
     }
@@ -132,7 +133,7 @@ public class VersionChecker {
                 return URI.create(rawUrl);
             }
         } catch (Exception e) {
-            Sputnik.LOGGER.warn("no se pudo construir gradle.properties desde la metadata", e);
+            Sputnik.LOGGER.warn(Component.translatable("sputnik.version.warn.metadata").getString(), e);
         }
         return null;
     }

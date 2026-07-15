@@ -5,6 +5,7 @@ import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.buttons.SettingButton;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import me.retucio.sputnik.util.Colors;
+import me.retucio.sputnik.util.I18nUtil;
 import me.retucio.sputnik.util.KeyUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -33,7 +34,7 @@ public class CycleButton<E extends Enum<E>> extends SettingButton<EnumSetting<E>
         gui.fill(x, y, x + w, y + h, bgColor);
 
         // texto del botón: nombre + valor de texto del enum
-        String label = setting.getName() + ": " + setting.getValue().toString();
+        String label = setting.getName() + ": " + I18nUtil.enumName(setting.getValue());
         gui.text(mc.font, label, x + 5, y + 3, -1, true);
     }
 
@@ -56,19 +57,20 @@ public class CycleButton<E extends Enum<E>> extends SettingButton<EnumSetting<E>
     @Override
     public void drawTooltip(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
         if (isHovered(mouseX, mouseY)) {
-            Screen currentScreen = mc.screen;
+            Screen currentScreen = mc.gui.screen();
 
             if (currentScreen != null) {
                 if (KeyUtil.isShiftDown()) {
                     // lista de opciones disponibles
                     List<Component> lines = new ArrayList<>();
-                    lines.add(Component.literal("modos disponibles:"));
+                    lines.add(Component.translatable("sputnik.ui.availablemodes"));
 
                     for (Enum<?> val : setting.getValues()) {
+                        String name = I18nUtil.enumName(val);
                         if (val == setting.getValue())
-                            lines.add(Component.literal("> " + val.toString() + " <").withStyle(ChatFormatting.GREEN));
+                            lines.add(Component.literal("> " + name + " <").withStyle(ChatFormatting.GREEN));
                         else
-                            lines.add(Component.literal(val.toString()));
+                            lines.add(Component.literal(name));
                     }
 
                     ctx.setComponentTooltipForNextFrame(mc.font, lines, mouseX, mouseY + 20);

@@ -1,5 +1,6 @@
 package me.retucio.sputnik.mixin.mixins.render;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.event.render.GetFOVEvent;
@@ -76,6 +77,13 @@ public abstract class CameraMixin {
     @Inject(method = "update", at = @At("TAIL"))
     private void onUpdateTail(final DeltaTracker dt, CallbackInfo ci) {
         if (freecam.isEnabled()) this.detached = true;
+    }
+
+    // el culling inteligente se desactiva estando en espectador dentro de un bloque sólido,
+    // así el terreno se sigue renderizando con la cámara metida en bloques
+    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"))
+    private boolean noSmartCullFreecam(boolean original) {
+        return freecam.isEnabled() || original;
     }
 
     @ModifyArgs(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))

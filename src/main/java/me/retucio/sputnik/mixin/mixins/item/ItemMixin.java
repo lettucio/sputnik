@@ -27,13 +27,13 @@ public abstract class ItemMixin {
 
         if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof ShulkerBoxBlock) {
             if (ShulkerPeek.isShulkerEmpty(stack)) {
-                builder.accept(Component.literal("vacío").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                builder.accept(Component.translatable("sputnik.module.shulkerpeek.empty")
+                        .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             } else {
                 builder.accept(
-                        Component.literal("mantén ")
-                                .append(Component.literal(shulkerPeek.previewKey.getKeyName())
-                                        .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-                                .append(" para previsualizar")
+                        Component.translatable("sputnik.module.shulkerpeek.holdtopreview",
+                                        Component.literal(shulkerPeek.previewKey.getKeyName())
+                                                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
                                 .withStyle(ChatFormatting.GRAY)
                 );
             }

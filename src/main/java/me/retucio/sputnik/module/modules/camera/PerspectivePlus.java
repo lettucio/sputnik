@@ -60,7 +60,7 @@ public class PerspectivePlus extends Module {
     @EventListener
     private void onMouseScroll(MouseScrollEvent event) {
         if (mc.options.getCameraType() == CameraType.FIRST_PERSON
-            || mc.screen != null || scrollSens.getValue() <= 0) return;
+            || mc.gui.screen() != null || scrollSens.getValue() <= 0) return;
 
         if (scrollKey.isDown()) {
             distance -= event.getVertical() / 4 * (scrollSens.getValue() * distance);

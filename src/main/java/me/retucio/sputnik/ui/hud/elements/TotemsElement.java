@@ -68,7 +68,7 @@ public class TotemsElement extends ImageHudElement {
 
     @Override
     public List<Component> getTooltip() {
-        return List.of(Component.literal("totems disponibles"));
+        return List.of(Component.translatable("sputnik.hud.element.totems.desc"));
     }
 
     private void drawItem(GuiGraphicsExtractor gui, ItemStack stack, int count) {
@@ -95,7 +95,7 @@ public class TotemsElement extends ImageHudElement {
             try {
                 TOTEM_PREVIEW = new ItemStack(Items.TOTEM_OF_UNDYING, 1);
             } catch (Exception e) {
-                return null; // registries not ready yet
+                return null;
             }
         }
         return TOTEM_PREVIEW;

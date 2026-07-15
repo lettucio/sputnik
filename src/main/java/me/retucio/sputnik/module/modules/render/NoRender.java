@@ -93,6 +93,7 @@ public class NoRender extends Module {
         private final String name;
         Colors(String name) { this.name = name; }
         @Override public String toString() { return name; }
-        public ChatFormatting toFormatting() { return ChatFormatting.getById(this.ordinal()); }
+        // los nombres coinciden con los de ChatFormatting; DEFAULT no tiene equivalente
+        public ChatFormatting toFormatting() { return ChatFormatting.valueOf(this.name()); }
     }
 }

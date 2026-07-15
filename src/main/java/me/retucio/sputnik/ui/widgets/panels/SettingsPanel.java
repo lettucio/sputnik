@@ -10,6 +10,7 @@ import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.buttons.*;
 import me.retucio.sputnik.ui.widgets.Panel;
 import me.retucio.sputnik.util.Colors;
+import me.retucio.sputnik.util.I18nUtil;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -26,7 +27,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
     public boolean drawHeader = true;
 
     public SettingsPanel(Module module, int x, int y, int w, int h) {
-        super("ajustes de " + module.getName(), x, y, w, h);
+        super(I18nUtil.orElse("sputnik.ui.settingsof", "ajustes de " + module.getDisplayName(), module.getDisplayName()), x, y, w, h);
 
         this.module = module;
         this.settingGroups = module.getSgs();

@@ -12,6 +12,7 @@ import me.retucio.sputnik.util.ChatUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.level.block.state.BlockState;
@@ -64,7 +65,7 @@ public class BlockInfo extends Module {
         );
 
         if (result.getType() == HitResult.Type.MISS) {
-            ChatUtil.warn("no estás apuntando a ningún bloque");
+            ChatUtil.warn(Component.translatable("sputnik.module.blockinfo.noblock"));
             return;
         }
 
@@ -76,7 +77,7 @@ public class BlockInfo extends Module {
             }
             copy(blockHitResult, data);
         } else {
-            ChatUtil.warn("no estás apuntando a ningún bloque");
+            ChatUtil.warn(Component.translatable("sputnik.module.blockinfo.noblock"));
         }
     }
 
@@ -90,7 +91,7 @@ public class BlockInfo extends Module {
         }
 
         if (propertyMap.isEmpty()) {
-            ChatUtil.warn("no hay propiedades que copiar para este bloque");
+            ChatUtil.warn(Component.translatable("sputnik.module.blockinfo.noproperties"));
             return;
         }
 

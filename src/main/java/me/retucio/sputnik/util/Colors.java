@@ -1,6 +1,7 @@
 package me.retucio.sputnik.util;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.TextColor;
 
 import java.awt.Color;
 
@@ -120,9 +121,10 @@ public class Colors {
         double minDistance = Double.MAX_VALUE;
 
         for (ChatFormatting formatting : ChatFormatting.values()) {
-            if (formatting.getColor() == null) continue;  // saltarse los modificadores
+            TextColor color = TextColor.fromLegacyFormat(formatting);
+            if (color == null) continue;  // saltarse los modificadores
 
-            Color candidate = new Color(formatting.getColor());
+            Color candidate = new Color(color.getValue());
             double dist = colorDistance(input, candidate);
 
             if (dist < minDistance) {

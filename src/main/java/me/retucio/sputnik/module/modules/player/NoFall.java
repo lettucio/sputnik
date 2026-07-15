@@ -12,6 +12,7 @@ import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.InventoryUtil;
 import me.retucio.sputnik.util.Lists;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,27 +28,23 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 // todo: arreglar MLGs con bloques
 public class NoFall extends Module {
 
     private boolean placed, shouldUse;
 
-    private final List<Item> mlgItems = List.of(Items.WATER_BUCKET, Items.ENDER_PEARL,
-            Items.POWDER_SNOW_BUCKET, Items.TWISTING_VINES, Items.SLIME_BLOCK,
-            Items.HAY_BLOCK, Items.HONEY_BLOCK,  Items.BLACK_BED,
-            Items.BLUE_BED, Items.BROWN_BED, Items.CYAN_BED, Items.GRAY_BED,
-            Items.GREEN_BED, Items.LIGHT_BLUE_BED, Items.LIGHT_GRAY_BED, Items.LIME_BED,
-            Items.MAGENTA_BED, Items.ORANGE_BED, Items.PINK_BED, Items.PURPLE_BED,
-            Items.RED_BED, Items.WHITE_BED, Items.YELLOW_BED);
+    private final List<Item> mlgItems = Stream.concat(
+            Stream.of(Items.WATER_BUCKET, Items.ENDER_PEARL,
+                    Items.POWDER_SNOW_BUCKET, Items.TWISTING_VINES, Items.SLIME_BLOCK,
+                    Items.HAY_BLOCK, Items.HONEY_BLOCK),
+            Items.BED.asList().stream()).toList();
 
-    private final List<Block> safeBlocks = List.of(
-            Blocks.WATER, Blocks.SLIME_BLOCK, Blocks.HAY_BLOCK, Blocks.HONEY_BLOCK,
-            Blocks.TWISTING_VINES, Blocks.BLACK_BED, Blocks.BLUE_BED, Blocks.BROWN_BED,
-            Blocks.CYAN_BED, Blocks.GRAY_BED, Blocks.GREEN_BED, Blocks.LIGHT_BLUE_BED,
-            Blocks.LIGHT_GRAY_BED, Blocks.LIME_BED, Blocks.MAGENTA_BED, Blocks.ORANGE_BED,
-            Blocks.PINK_BED, Blocks.PURPLE_BED, Blocks.RED_BED, Blocks. WHITE_BED,
-            Blocks.YELLOW_BED);
+    private final List<Block> safeBlocks = Stream.concat(
+            Stream.of(Blocks.WATER, Blocks.SLIME_BLOCK, Blocks.HAY_BLOCK,
+                    Blocks.HONEY_BLOCK, Blocks.TWISTING_VINES),
+            Blocks.BED.asList().stream()).toList();
 
     private final EnumSetting<NoFallMode> mode = sgGeneral.add(new EnumSetting<>(
             "modo",
@@ -110,7 +107,7 @@ public class NoFall extends Module {
                 && !placed) {
 
             if (center.getValue()) {
-                Vec3 diff = mc.player.position().subtract(mc.player.blockPosition().getCenter());
+                Vec3 diff = mc.player.position().subtract(Vec3.atCenterOf(mc.player.blockPosition()));
                 if (diff.lengthSqr() > 10e-3) {
                     Vec3 impulse = new Vec3(-diff.x * 0.05, 0, -diff.z * 0.05);
                     mc.player.push(impulse.x, impulse.y, impulse.z);
@@ -129,11 +126,11 @@ public class NoFall extends Module {
                 ItemStack mlgItem = getMlgItem();
                 if (mlgItem == null) {
                     if (!placed) {
-                        ChatUtil.warn("amortiguador (agua, etc.) no encontrado");
+                        ChatUtil.warn(Component.translatable("sputnik.module.nofall.nocushion"));
                         placed = true;
                         if (clutch.getValue()) {
                             mode.setValue(NoFallMode.PACKET);
-                            ChatUtil.info("cambiado a modo de paquetes");
+                            ChatUtil.info(Component.translatable("sputnik.module.nofall.packetmode"));
                         }
                     }
                     return;

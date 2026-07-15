@@ -15,7 +15,8 @@ import java.util.concurrent.CompletableFuture;
 
 public class EnumArgumentType<T extends Enum<T>> implements ArgumentType<T> {
 
-    private static final DynamicCommandExceptionType NO_SUCH_TYPE = new DynamicCommandExceptionType((value) -> Component.nullToEmpty(" argumento inválido: " + value));
+    private static final DynamicCommandExceptionType NO_SUCH_TYPE = new DynamicCommandExceptionType(
+            (value) -> Component.translatable("sputnik.args.enum.invalid", value));
 
     private final T[] values;
 
@@ -33,8 +34,10 @@ public class EnumArgumentType<T extends Enum<T>> implements ArgumentType<T> {
 
     public T parse(StringReader reader) throws CommandSyntaxException {
         String argument = reader.readString();
+        // ignorando mayúsculas: listSuggestions sugiere en minúsculas, así que comparar
+        // con equals() hacía que las propias sugerencias no se pudieran parsear
         return Arrays.stream(this.values)
-                .filter((value) -> value.toString().equals(argument))
+                .filter((value) -> value.toString().equalsIgnoreCase(argument))
                 .findFirst()
                 .orElseThrow(() -> NO_SUCH_TYPE.create(argument)
         );

@@ -38,9 +38,6 @@ public abstract class MinecraftMixin {
 
     // eventos
 
-    @Shadow @Nullable
-    public Screen screen;
-
     @Shadow
     public abstract @Nullable Entity getCameraEntity();
 
@@ -61,12 +58,6 @@ public abstract class MinecraftMixin {
     @Inject(method = "stop", at = @At("HEAD"))
     private void onStop(CallbackInfo ci) {
         Sputnik.EVENT_BUS.post(new ShutdownEvent());
-    }
-
-    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
-    private void onOpenScreen(Screen screen, CallbackInfo ci) {
-        OpenScreenEvent event = Sputnik.EVENT_BUS.post(new OpenScreenEvent(screen));
-        if (event.isCancelled()) ci.cancel();
     }
 
     @Inject(method = "setLevel", at = @At("HEAD"), cancellable = true)

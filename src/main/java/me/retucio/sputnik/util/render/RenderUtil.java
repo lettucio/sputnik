@@ -1,5 +1,6 @@
 package me.retucio.sputnik.util.render;
 
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
@@ -17,25 +18,24 @@ import java.awt.*;
 public class RenderUtil {
 
     private static final Minecraft mc = Minecraft.getInstance();
-    private static final Tesselator tessellator = Tesselator.getInstance();
 
 
     /* líneas */
 
     public static void drawLine(PoseStack matrices, Vec3 from, Vec3 to, Color color, float lineWidth) {
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
-        Vec3 cam = mc.gameRenderer.getMainCamera().position();
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, PrimitiveTopology.LINES);
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
 
         buffer.addVertex(matrices.last(), (float) (from.x - cam.x), (float) (from.y - cam.y), (float) (from.z - cam.z)).setColor(color.getRGB()).setNormal(-1, -1, -1).setLineWidth(lineWidth);
         buffer.addVertex(matrices.last(), (float) (to.x - cam.x), (float) (to.y - cam.y), (float) (to.z - cam.z)).setColor(color.getRGB()).setNormal(-1, -1, -1).setLineWidth(lineWidth);
 
-        SputnikRenderTypes.lines().draw(buffer.buildOrThrow());
+        SputnikBuffers.draw(SputnikRenderTypes.lines());
     }
 
     // https://github.com/TheF1xer/GateClient-1.12.2/blob/main/src/main/java/me/thef1xer/gateclient/util/RenderUtil.java
     public static void drawTracer(PoseStack matrices, Vec3 pos, Color color, float lineWidth) {
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
-        Camera cam = mc.gameRenderer.getMainCamera();
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, PrimitiveTopology.LINES);
+        Camera cam = mc.gameRenderer.mainCamera();
 
         Vector3f cameraVector = new Vector3f(0, 0, 1)
                 .rotateX((float) Math.toRadians(cam.xRot()))
@@ -43,11 +43,11 @@ public class RenderUtil {
 
         buffer.addVertex(matrices.last(), cameraVector.x, cameraVector.y, cameraVector.z).setColor(color.getRGB()).setNormal(-1, -1, -1).setLineWidth(lineWidth);
         buffer.addVertex(matrices.last(), (float) (pos.x - cam.position().x), (float) (pos.y - cam.position().y), (float) (pos.z - cam.position().z)).setColor(color.getRGB()).setNormal(-1, -1, -1).setLineWidth(lineWidth);
-        SputnikRenderTypes.lines().draw(buffer.buildOrThrow());
+        SputnikBuffers.draw(SputnikRenderTypes.lines());
     }
 
     public static void drawVector(PoseStack matrices, Vector3f start, Vec3 direction, Color c, float lineWidth) {
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, PrimitiveTopology.LINES);
         PoseStack.Pose pose = matrices.last();
 
         int color = c.getRGB();
@@ -70,7 +70,7 @@ public class RenderUtil {
                 .setNormal(pose, (float) direction.x, (float) direction.y, (float) direction.z)
                 .setLineWidth(lineWidth);
 
-        SputnikRenderTypes.lines().draw(buffer.buildOrThrow());
+        SputnikBuffers.draw(SputnikRenderTypes.lines());
     }
 
 
@@ -85,20 +85,20 @@ public class RenderUtil {
         matrices.pushPose();
         matrices.translate(0, 0, 0);
 
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR, PrimitiveTopology.QUADS);
 
         buffer.addVertex(matrices.last().pose(), x, y + height, 0).setColor(r, g, b, a);
         buffer.addVertex(matrices.last().pose(), x + width, y + height, 0).setColor(r, g, b, a);
         buffer.addVertex(matrices.last().pose(), x + width, y, 0).setColor(r, g, b, a);
         buffer.addVertex(matrices.last().pose(), x, y, 0).setColor(r, g, b, a);
 
-        SputnikRenderTypes.quads().draw(buffer.buildOrThrow());
+        SputnikBuffers.draw(SputnikRenderTypes.quads());
         matrices.popPose();
     }
 
     public static void drawBlockFaceOutlines(PoseStack matrices, BlockPos pos, Direction face, Color color, float lineWidth, boolean cull) {
         if (lineWidth <= 0) return;
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
+        Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
 
         float minX = (float) (pos.getX() - cameraPos.x);
         float minY = (float) (pos.getY() - cameraPos.y);
@@ -107,7 +107,7 @@ public class RenderUtil {
         float maxY = minY + 1;
         float maxZ = minZ + 1;
 
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, PrimitiveTopology.LINES);
 
         switch (face) {
             case UP:
@@ -201,13 +201,13 @@ public class RenderUtil {
                 break;
         }
 
-        if (cull) SputnikRenderTypes.linesCull().draw(buffer.buildOrThrow());
-        else SputnikRenderTypes.lines().draw(buffer.buildOrThrow());
+        if (cull) SputnikBuffers.draw(SputnikRenderTypes.linesCull());
+        else SputnikBuffers.draw(SputnikRenderTypes.lines());
     }
 
     // expand es para evitar z-fighting
     public static void drawBlockFaceFilled(PoseStack matrices, BlockPos pos, Direction face, Color color, float expand, boolean cull) {
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
+        Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
 
         float minX = (float) (pos.getX() - cameraPos.x);
         float minY = (float) (pos.getY() - cameraPos.y);
@@ -232,7 +232,7 @@ public class RenderUtil {
             }
         }
 
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR, PrimitiveTopology.QUADS);
 
         switch (face) {
             case DOWN:
@@ -278,8 +278,8 @@ public class RenderUtil {
                 break;
         }
 
-        if (cull) SputnikRenderTypes.quadsCull().draw(buffer.buildOrThrow());
-        else SputnikRenderTypes.quads().draw(buffer.buildOrThrow());
+        if (cull) SputnikBuffers.draw(SputnikRenderTypes.quadsCull());
+        else SputnikBuffers.draw(SputnikRenderTypes.quads());
     }
 
 
@@ -289,18 +289,18 @@ public class RenderUtil {
         float b = color.getBlue() / 255f;
         float a = color.getAlpha() / 255f;
 
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR, PrimitiveTopology.TRIANGLES);
         buffer.addVertex(matrices.last().pose(), x1, y1, 0).setColor(r, g, b, a);
         buffer.addVertex(matrices.last().pose(), x2, y2, 0).setColor(r, g, b, a);
         buffer.addVertex(matrices.last().pose(), x3, y3, 0).setColor(r, g, b, a);
-        SputnikRenderTypes.quads().draw(buffer.buildOrThrow());
+        SputnikBuffers.draw(SputnikRenderTypes.quads());
     }
 
     // cajas
 
     public static void drawOutlineBox(PoseStack matrices, AABB box, Color color, float lineWidth, boolean cull) {
         if (lineWidth <= 0) return;
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
+        Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
 
         float minX = (float) (box.minX - cameraPos.x);
         float minY = (float) (box.minY - cameraPos.y);
@@ -309,7 +309,7 @@ public class RenderUtil {
         float maxY = (float) (box.maxY - cameraPos.y);
         float maxZ = (float) (box.maxZ - cameraPos.z);
 
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, PrimitiveTopology.LINES);
 
         // parte inferior
         buffer.addVertex(matrices.last(), minX, minY, minZ).setColor(color.getRGB()).setNormal(-1, -1, -1).setLineWidth(lineWidth);
@@ -350,12 +350,12 @@ public class RenderUtil {
         buffer.addVertex(matrices.last(), minX, minY, maxZ).setColor(color.getRGB()).setNormal(-1, -1, -1).setLineWidth(lineWidth);
         buffer.addVertex(matrices.last(), minX, maxY, maxZ).setColor(color.getRGB()).setNormal(-1, -1, -1).setLineWidth(lineWidth);
 
-        if (cull) SputnikRenderTypes.linesCull().draw(buffer.buildOrThrow());
-        else SputnikRenderTypes.lines().draw(buffer.buildOrThrow());
+        if (cull) SputnikBuffers.draw(SputnikRenderTypes.linesCull());
+        else SputnikBuffers.draw(SputnikRenderTypes.lines());
     }
 
     public static void drawFilledBox(PoseStack matrices, AABB box, Color color, boolean cull) {
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
+        Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
 
         float minX = (float) (box.minX - cameraPos.x);
         float minY = (float) (box.minY - cameraPos.y);
@@ -364,7 +364,7 @@ public class RenderUtil {
         float maxY = (float) (box.maxY - cameraPos.y);
         float maxZ = (float) (box.maxZ - cameraPos.z);
 
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        VertexConsumer buffer = SputnikBuffers.begin(DefaultVertexFormat.POSITION_COLOR, PrimitiveTopology.QUADS);
 
         buffer.addVertex(matrices.last().pose(), minX, minY, minZ).setColor(color.getRGB());
         buffer.addVertex(matrices.last().pose(), maxX, minY, minZ).setColor(color.getRGB());
@@ -396,8 +396,8 @@ public class RenderUtil {
         buffer.addVertex(matrices.last().pose(), minX, maxY, maxZ).setColor(color.getRGB());
         buffer.addVertex(matrices.last().pose(), minX, maxY, minZ).setColor(color.getRGB());
 
-        if (cull) SputnikRenderTypes.quadsCull().draw(buffer.buildOrThrow());
-        else SputnikRenderTypes.quads().draw(buffer.buildOrThrow());
+        if (cull) SputnikBuffers.draw(SputnikRenderTypes.quadsCull());
+        else SputnikBuffers.draw(SputnikRenderTypes.quads());
     }
 
 
@@ -450,7 +450,7 @@ public class RenderUtil {
     public static PoseStack matrixFrom(Vec3 pos) {
         PoseStack matrices = new PoseStack();
 
-        Camera camera = mc.gameRenderer.getMainCamera();
+        Camera camera = mc.gameRenderer.mainCamera();
         Vec3 camPos = camera.position();
 
         matrices.mulPose(Axis.XP.rotationDegrees(camera.yRot()));

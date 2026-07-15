@@ -34,7 +34,7 @@ public class HudEditorScreen extends Screen {
     private int dragX, dragY;
 
     public HudEditorScreen() {
-        super(Component.literal("editor del HUD"));
+        super(Component.translatable("sputnik.hud.editor.title"));
         Sputnik.EVENT_BUS.subscribe(this);
     }
 
@@ -50,7 +50,7 @@ public class HudEditorScreen extends Screen {
         // instrucciones
         gui.centeredText(mc.font, title, this.width / 2, this.height / 2 - mc.font.lineHeight, -1);
         gui.centeredText(mc.font,
-                Component.literal("arrastrar para mover · clic derecho para visibilidad · ESC para guardar y salir · shift + clic derecho para restablecer"),
+                Component.translatable("sputnik.hud.editor.instructions"),
                 this.width / 2, this.height / 2 + mc.font.lineHeight, Colors.instructionsTextColor.getRGB());
 
         // movimiento axial
@@ -157,7 +157,7 @@ public class HudEditorScreen extends Screen {
     // he sustituído el método del súper por un evento para ver si así se podían
     // registrar dos teclas a la vez, pero resulta que no :P
     public void onKey(KeyEvent event) {
-        if (!(mc.screen == INSTANCE)) return;
+        if (!(mc.gui.screen() == INSTANCE)) return;
         if (event.getAction() == GLFW.GLFW_RELEASE) return;
         event.cancel();
 
@@ -165,7 +165,7 @@ public class HudEditorScreen extends Screen {
         if (event.getKey() == GLFW.GLFW_KEY_ESCAPE) {
             saveAllElementsToConfig();
             selected = null;
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
         }
         // movimiento de los elementos con las teclas de las flechas
         else if (hud.arrowMovement.getValue() && selected != null) {

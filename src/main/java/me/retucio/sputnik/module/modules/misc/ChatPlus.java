@@ -123,7 +123,7 @@ public class ChatPlus extends Module {
     private void onSendMessage(SendMessageEvent event) {
         // evitar mandar coordenadas por el chat
         if (coordsProtection.getValue() && containsCoordinates(event.getMessage())) {
-            ChatUtil.warn(Component.literal("cuidadito con las coordenadas chavalín").append(
+            ChatUtil.warn(Component.translatable("sputnik.module.chatplus.coordswarn").append(
                     getSendButton(event.getMessage())));
 
             event.cancel();
@@ -200,10 +200,11 @@ public class ChatPlus extends Module {
     @SuppressWarnings("DataFlowIssue")
     private MutableComponent getSendButton(String message) {
         // botón para enviar mensaje con coordenadas de todos modos
-        MutableComponent sendButton = Component.literal("\n[ME LA SUDA]");
+        MutableComponent sendButton = Component.literal("\n").append(
+                Component.translatable("sputnik.module.chatplus.sendanyway"));
         MutableComponent hintBaseText = Component.literal("");
 
-        MutableComponent hintMsg = Component.literal("enviar de todos modos:");
+        MutableComponent hintMsg = Component.translatable("sputnik.module.chatplus.sendanyway.hint");
         hintMsg.setStyle(hintBaseText.getStyle().applyFormat(ChatFormatting.GRAY));
         hintBaseText.append(hintMsg);
 

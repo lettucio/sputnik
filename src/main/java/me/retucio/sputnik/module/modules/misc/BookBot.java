@@ -107,7 +107,7 @@ public class BookBot extends Module {
 
         ItemStack book = InventoryUtil.findStack(bookPredicate);
         if (book == null) {
-            ChatUtil.warn("no se encontró ningún libro");
+            ChatUtil.warn(Component.translatable("sputnik.module.bookbot.nobook"));
             toggle();
             return;
         }
@@ -193,7 +193,7 @@ public class BookBot extends Module {
         }
 
         if (bookCount > 0) {
-            ChatUtil.info("creado libro n. " + bookCount);
+            ChatUtil.info(Component.translatable("sputnik.module.bookbot.created", bookCount));
         }
 
         createBook(pages, filteredPages);

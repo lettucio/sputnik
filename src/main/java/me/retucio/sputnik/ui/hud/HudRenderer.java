@@ -47,6 +47,7 @@ public class HudRenderer {
         addElement(new DynoElement(), positions, visibilities);
         addElement(new EchestElement(), positions, visibilities);
         addElement(new TotemsElement(), positions, visibilities);
+        addElement(new ArmorElement(), positions, visibilities);
 
         HudEditorScreen.INSTANCE.setElements(elements);
     }
@@ -72,8 +73,9 @@ public class HudRenderer {
 
     public HudElement getElement(Class<? extends HudElement> clazz) {
         for (HudElement element : elements) {
-            if (element.getClass() == clazz)
+            if (element.getClass() == clazz) {
                 return element;
+            }
         }
 
         return null;
@@ -110,7 +112,7 @@ public class HudRenderer {
         List<NotificationWidget> toRemove = new ArrayList<>();
         for (NotificationWidget notification : notifications) {
             notification.setIndex(notifications.indexOf(notification));
-            notification.render(gui, 0, 0, 0);
+            if (!shouldSkipRendering()) notification.render(gui, 0, 0, 0);
             if (System.currentTimeMillis() >= notification.popTime) {
                 toRemove.add(notification);
             }
@@ -123,12 +125,12 @@ public class HudRenderer {
         return ModuleManager.INSTANCE == null
                 || mc.player == null
                 || mc.getCameraEntity() == null
-                || mc.screen instanceof TitleScreen
-                || mc.options.hideGui
+                || mc.gui.screen() instanceof TitleScreen
+                || mc.gui.hud.isHidden()
                 || !hud.isEnabled()
                 || (mc.debugEntries.isOverlayVisible() && !hud.showOnF3.getValue())
-                || (mc.screen instanceof ChatScreen && !hud.showOnChat.getValue())
-                || mc.screen instanceof HudEditorScreen;
+                || (mc.gui.screen() instanceof ChatScreen && !hud.showOnChat.getValue())
+                || mc.gui.screen() instanceof HudEditorScreen;
     }
 
     public void pushNotification(String title, String desc) {

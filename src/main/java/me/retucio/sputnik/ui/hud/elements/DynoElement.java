@@ -35,8 +35,8 @@ public class DynoElement extends ImageHudElement {
     @Override
     public List<Component> getTooltip() {
         return List.of(
-                Component.literal("dinosaurio: " + dyno),
-                Component.literal("que viva el autismo joder")
+                Component.translatable("sputnik.hud.element.dyno.name", dyno),
+                Component.translatable("sputnik.hud.element.dyno.desc")
         );
     }
 }

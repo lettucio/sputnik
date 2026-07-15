@@ -25,7 +25,7 @@ public class EntityArgumentType implements ArgumentType<Entity> {
 
     public static final EntityArgumentType INSTANCE = new EntityArgumentType();
     private static final DynamicCommandExceptionType NO_SUCH_ENTITY = new DynamicCommandExceptionType(
-            name -> Component.literal("Entidad \"" + name + "\" no encontrada"));
+            name -> Component.translatable("sputnik.args.entity.notfound", name));
 
     private static final Collection<String> EXAMPLES = List.of(
             "AdlerHitdolf",

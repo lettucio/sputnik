@@ -1,7 +1,5 @@
 package me.retucio.sputnik.util.render;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.module.modules.render.GlintPlus;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -27,13 +25,6 @@ public class GlintRenderType {
     public static final List<RenderType> armorEntityGlintColor = newRenderList(GlintRenderType::buildArmorEntityGlintRenderType);
     public static final List<RenderType> glintTranslucentColor = newRenderList(GlintRenderType::buildGlintTranslucentRenderType);
 
-    public static void addGlintTypes(Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder> map) {
-        addGlintTypes(map, glintColor);
-        addGlintTypes(map, glintTranslucentColor);
-        addGlintTypes(map, entityGlintColor);
-        addGlintTypes(map, armorEntityGlintColor);
-    }
-
     private static List<RenderType> newRenderList(Function<String, RenderType> func) {
         ArrayList<RenderType> list = new ArrayList<>(DyeColor.values().length + 2);
 
@@ -44,12 +35,6 @@ public class GlintRenderType {
         list.add(func.apply("none"));
 
         return list;
-    }
-
-    public static void addGlintTypes(Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder> map, List<RenderType> typeList) {
-        for (RenderType renderType : typeList)
-            if (!map.containsKey(renderType))
-                map.put(renderType, new ByteBufferBuilder(renderType.bufferSize()));
     }
 
     private static RenderType buildGlintRenderType(String name) {

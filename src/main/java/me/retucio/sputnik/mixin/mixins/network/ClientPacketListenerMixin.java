@@ -48,7 +48,7 @@ public abstract class ClientPacketListenerMixin {
             ChatUtil.error(e.getMessage());
         }
 
-        mc.gui.getChat().addRecentChat(content);
+        mc.gui.hud.getChat().addRecentChat(content);
         ci.cancel();
     }
 

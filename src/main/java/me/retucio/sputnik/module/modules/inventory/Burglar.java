@@ -68,7 +68,7 @@ public class Burglar extends Module {
     @EventListener
     private void onKey(KeyEvent event) {
         if (!triggerKey.isDown() || event.getAction() != GLFW.GLFW_PRESS
-                || !(mc.screen instanceof AbstractContainerScreen<?> container)) return;
+                || !(mc.gui.screen() instanceof AbstractContainerScreen<?> container)) return;
         if (event.getKey() == stealKey.getValue()) steal(container);
         if (event.getKey() == dumpKey.getValue()) dump(container);
     }

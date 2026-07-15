@@ -33,14 +33,14 @@ public abstract class AbstractContainerScreenMixin {
         int by = bgTop - bh - 5;
 
         if (burglar.showStealButton.getValue()) {
-            Button stealButton = Button.builder(Component.literal("robar"), bnutton -> {
+            Button stealButton = Button.builder(Component.translatable("sputnik.module.burglar.steal"), bnutton -> {
                 burglar.steal(screen);
             }).bounds(bx, by, bw, bh).build();
             screen.addRenderableWidget(stealButton);
         }
 
         if (burglar.showDumpButton.getValue()) {
-            Button dumpButton = Button.builder(Component.literal("dejar"), button -> {
+            Button dumpButton = Button.builder(Component.translatable("sputnik.module.burglar.dump"), button -> {
                 burglar.dump(screen);
             }).bounds(bx + bw + gap, by, bw, bh).build();
             screen.addRenderableWidget(dumpButton);

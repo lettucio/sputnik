@@ -25,6 +25,7 @@ import me.retucio.sputnik.util.MiscUtil;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.util.Mth;
@@ -150,8 +151,8 @@ public class Freecam extends Module {
 
         speed = speedSetting.getValue();
 
-        MiscUtil.copyVector(pos, mc.gameRenderer.getMainCamera().position());
-        MiscUtil.copyVector(prevPos, mc.gameRenderer.getMainCamera().position());
+        MiscUtil.copyVector(pos, mc.gameRenderer.mainCamera().position());
+        MiscUtil.copyVector(prevPos, mc.gameRenderer.mainCamera().position());
 
         if (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT) {
             yaw += 180;
@@ -171,14 +172,20 @@ public class Freecam extends Module {
         down = KeyUtil.isKeyDown(mc.options.keyShift);
 
         unpress();
-        if (reloadChunks.getValue()) mc.levelRenderer.allChanged();
+        if (reloadChunks.getValue()) invalidateChunks();
 
         super.onEnable();
     }
 
+    // allChanged() ya no existe; ahora hay que pasarle el estado a mano
+    private static void invalidateChunks() {
+        if (mc.level == null) return;
+        mc.levelRenderer.invalidateCompiledGeometry(mc.level, mc.options, mc.gameRenderer.mainCamera(), mc.getBlockColors());
+    }
+
     @Override
     public void onDisable() {
-        if (reloadChunks.getValue()) mc.execute(mc.levelRenderer::allChanged);
+        if (reloadChunks.getValue()) mc.execute(Freecam::invalidateChunks);
 
         mc.options.setCameraType(perspective);
         crouching = false;
@@ -265,7 +272,7 @@ public class Freecam extends Module {
     @EventListener
     private void onKey(KeyEvent event) {
         if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_F3)) return;
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
 
         net.minecraft.client.input.KeyEvent key = new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScancode(), 0);
 
@@ -298,7 +305,7 @@ public class Freecam extends Module {
     @EventListener
     private void onMouseClick(MouseClickEvent event) {  // por si el restrasado del usuario usa el ratón para moverse
         if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_F3)) return;
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
 
         MouseButtonEvent click = new MouseButtonEvent(0, 0, new MouseButtonInfo(event.getButton(), 0));
 
@@ -330,7 +337,7 @@ public class Freecam extends Module {
 
     @EventListener
     private void onMouseScroll(MouseScrollEvent event) {
-        if (scrollSens.getValue() > 0 && mc.screen == null && scrollKey.isDown()) {
+        if (scrollSens.getValue() > 0 && mc.gui.screen() == null && scrollKey.isDown()) {
             speed += event.getVertical() / 4 * (scrollSens.getValue() * speed);
             if (speed < 0.1) speed = 0.1;
             event.cancel();
@@ -356,7 +363,7 @@ public class Freecam extends Module {
                 toggle();
         } else if (event.getPacket() instanceof ClientboundSetHealthPacket packet) {
             if (mc.player.getHealth() - packet.getHealth() > 0 && toggleOnDamage.getValue()) {
-                ChatUtil.info("cámara libre se ha desactivado porque has recibido daño");
+                ChatUtil.info(Component.translatable("sputnik.module.freecam.damagedisable"));
                 toggle();
             }
         }

@@ -71,7 +71,7 @@ public class ClickGui extends Screen {
     private final List<Widget> miscWidgets = List.of(scrollBar, searchBar);
 
     public ClickGui() {
-        super(Component.literal("interfaz"));
+        super(Component.translatable("sputnik.ui.clickgui.title"));
         Sputnik.EVENT_BUS.subscribe(this);
 
         int x = 4;
@@ -245,7 +245,7 @@ public class ClickGui extends Screen {
     @EventListener
     public void onMouseMiddleButton(MouseClickEvent event) {
         // mover todos los paneles a un punto visible al presionar shift + la rueda del ratón
-        if (Sputnik.mc.screen != this || event.getButton() != 2 || !KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT)) return;
+        if (Sputnik.mc.gui.screen() != this || event.getButton() != 2 || !KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT)) return;
 
         int h = Sputnik.mc.getWindow().getGuiScaledHeight();
         int minY = Math.min(modulePanels.stream().mapToInt(Panel::getY).min().getAsInt(), settingsPanels.stream().mapToInt(Panel::getY).min().getAsInt());
@@ -261,8 +261,12 @@ public class ClickGui extends Screen {
     }
 
     public void filterSearchResults() {
-        if (!clientSettings.searchBar.getValue()) return;
-        String searchInput = searchBar.getSearchInput().trim();
+        // con la barra desactivada se filtra con la búsqueda vacía en vez de salir sin más:
+        // si no, lo que estuviera oculto se quedaba así, y encima ya no hay barra para vaciarla
+        String searchInput = clientSettings.searchBar.getValue()
+                ? searchBar.getSearchInput().trim()
+                : "";
+
         if (!clientSettings.matchCase.getValue()) {
             searchInput = searchInput.toLowerCase();
         }
@@ -272,13 +276,16 @@ public class ClickGui extends Screen {
                 if (!(b instanceof ModuleButton mb)) continue;
                 Module module = mb.getModule();
 
+                // sin esto los módulos que no casaban se quedaban ocultos al vaciar la
+                // barra, porque nadie más vuelve a poner searchMatch a true
                 if (searchInput.isEmpty()) {
+                    module.setSearchMatch(true);
                     continue;
                 }
 
-                String name = MiscUtil.removeAccentMarks(module.getName());
-                String description = MiscUtil.removeAccentMarks(module.getDescription());
-                String category = MiscUtil.removeAccentMarks(module.getCategory().toString());
+                String name = MiscUtil.removeAccentMarks(module.getDisplayName());
+                String description = MiscUtil.removeAccentMarks(module.getDisplayDescription());
+                String category = MiscUtil.removeAccentMarks(module.getCategory().getDisplayName());
 
                 if (!clientSettings.matchCase.getValue()) {
                     name = name.toLowerCase();
