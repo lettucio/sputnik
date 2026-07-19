@@ -1,6 +1,5 @@
 package me.retucio.sputnik.module.modules.client;
 
-import dev.firstdark.rpc.DiscordRpc;
 import dev.firstdark.rpc.enums.ActivityType;
 import dev.firstdark.rpc.enums.ErrorCode;
 import dev.firstdark.rpc.exceptions.UnsupportedOsType;
@@ -22,7 +21,7 @@ import net.minecraft.network.chat.Component;
  * @author retucio
  */
 
-public class DiscordRPC extends Module {
+public class DiscordRpc extends Module {
 
     private final SettingGroup sgImage = addSg(new SettingGroup("imágenes", false));
     private final SettingGroup sgButton = addSg(new SettingGroup("botón", false));
@@ -103,7 +102,7 @@ public class DiscordRPC extends Module {
 
     // crear el rpc
     private boolean initialized;
-    DiscordRpc rpc = new DiscordRpc();
+    dev.firstdark.rpc.DiscordRpc rpc = new dev.firstdark.rpc.DiscordRpc();
     RPCEventHandler handler = new RPCEventHandler() {
         @Override
         public void ready(User user) {
@@ -124,7 +123,7 @@ public class DiscordRPC extends Module {
     };
 
 
-    public DiscordRPC() {
+    public DiscordRpc() {
         super("discordRPC",
                 "personaliza la actividad de tu perfil en dishkor",
                 Category.CLIENT);

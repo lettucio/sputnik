@@ -24,7 +24,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 
-public class BlockESP extends Module {
+public class BlockEsp extends Module {
 
     private final SettingGroup sgSearch = addSg(new SettingGroup("búsqueda", true));
     private final SettingGroup sgOulines = addSg(new SettingGroup("contorno", true));
@@ -103,7 +103,7 @@ public class BlockESP extends Module {
     private boolean isSearching = false;
 
 
-    public BlockESP() {
+    public BlockEsp() {
         super("resaltado de bloques",
                 "te muestra la posición de cierto tipo de bloque renderizando una caja con su forma",
                 Category.RENDER);

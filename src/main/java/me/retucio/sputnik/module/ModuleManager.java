@@ -2,7 +2,7 @@ package me.retucio.sputnik.module;
 
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.Sputnik;
-import me.retucio.sputnik.module.modules.client.DiscordRPC;
+import me.retucio.sputnik.module.modules.client.DiscordRpc;
 import me.retucio.sputnik.module.modules.client.Friends;
 import me.retucio.sputnik.module.modules.client.Hud;
 import me.retucio.sputnik.module.modules.camera.*;
@@ -79,7 +79,7 @@ public class ModuleManager {
     }
 
     private void addClient() {
-        add(new DiscordRPC());
+        add(new DiscordRpc());
         add(new Friends());
         add(new Hud());
         add(new Notifications());
@@ -111,10 +111,10 @@ public class ModuleManager {
         add(new CreativeInventoryHotbarKeybinds());
         add(new InventoryPlus());
         add(new Offhand());
-        add(new PortalGUI());
+        add(new PortalGui());
         add(new Replenish());
         add(new ShulkerPeek());
-        add(new UIMove());
+        add(new UiMove());
         add(new XCarry());
     }
 
@@ -159,17 +159,18 @@ public class ModuleManager {
     }
 
     private void addRender() {
-        add(new BlockESP());
+        add(new BlockEsp());
         add(new BlockOutline());
         add(new Breadcrumbs());
         add(new BreakingProgress());
         add(new Confetti());
         add(new CritsPlus());
         add(new DamageOverlay());
-        add(new EntityESP());
+        add(new EntityEsp());
         add(new Fonts());
         add(new GlintPlus());
         add(new Hitboxes());
+        add(new Lsd());
         add(new Nametags());
         add(new NoRender());
         add(new Particles());
@@ -190,8 +191,6 @@ public class ModuleManager {
     }
 
 
-
-
     // para obtener módulos más fácilmente (por nombre, clase, o la lista completa)
     public List<Module> getModules() {
         return modules;
@@ -208,25 +207,31 @@ public class ModuleManager {
     // busca por nombre interno, tal cual se guarda en la config. antes quitaba las tildes al
     // nombre del módulo pero no al argumento, así que "cámara libre" no encontraba nada
     public Module getModuleByName(String name) {
-        for (Module module : modules)
-            if (module.getName().equalsIgnoreCase(name))
+        for (Module module : modules) {
+            if (module.getName().equalsIgnoreCase(name)) {
                 return module;
+            }
+        }
         return null;
     }
 
     // busca por nombre visible: lo que el usuario teclea en los comandos, sin tildes y con "_"
     public Module getModuleByDisplayName(String name) {
         String target = MiscUtil.removeAccentMarks(name).replace("_", " ");
-        for (Module module : modules)
-            if (MiscUtil.removeAccentMarks(module.getDisplayName()).equalsIgnoreCase(target))
+        for (Module module : modules) {
+            if (MiscUtil.removeAccentMarks(module.getDisplayName()).equalsIgnoreCase(target)) {
                 return module;
+            }
+        }
         return null;
     }
 
     public <T extends Module> T getModuleByClass(Class<T> clazz) {
-        for (Module module : modules)
-            if (clazz.isInstance(module))
+        for (Module module : modules) {
+            if (clazz.isInstance(module)) {
                 return clazz.cast(module);
+            }
+        }
         return null;
     }
 }

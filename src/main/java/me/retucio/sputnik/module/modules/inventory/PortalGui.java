@@ -8,9 +8,9 @@ import me.retucio.sputnik.module.Module;
  * @see LocalPlayerMixin
  */
 
-public class PortalGUI extends Module {
+public class PortalGui extends Module {
 
-    public PortalGUI() {
+    public PortalGui() {
         super("interfaz en portales",
                 "te permite abrir interfaces dentro de portales, como el chat o el inventario",
                 Category.INVENTORY);

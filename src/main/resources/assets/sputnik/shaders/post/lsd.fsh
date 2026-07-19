@@ -1,18 +1,22 @@
-#version 330 core
+#version 330
 
 #define M_PI 3.1415926535897932384626433832795
 
-layout(std140) uniform LsdUniforms {
-    float strength;
-    float seed;
-    float time;
-    float rotations;
-};
-
-uniform sampler2D DiffuseSampler;
+uniform sampler2D InSampler;
 
 in vec2 texCoord;
 out vec4 fragColor;
+
+// 26.2 pasó los samplers con nombre a bind groups; los uniforms van en un bloque std140
+// que rellena LsdPostProcessor cada frame. el tiempo se lleva aquí en vez de leerlo de
+// Globals.GameTime porque ese es una fracción del día (se reinicia cada 24000 ticks) y
+// animaría la distorsión lentísimo con un salto cada 20 minutos
+layout(std140) uniform LsdConfig {
+    float strength;
+    float seed;
+    float rotations;
+    float time;
+};
 
 vec4 permute(vec4 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
 vec4 taylorInvSqrt(vec4 r){ return 1.79284291400159 - 0.85373472095314 * r; }
@@ -114,13 +118,13 @@ vec3 hueShift(vec3 color, float hueAdjust){
 }
 
 void main() {
-    vec2 oneTexel = vec2(1.0) / vec2(textureSize(DiffuseSampler, 0));
+    vec2 oneTexel = vec2(1.0) / vec2(textureSize(InSampler, 0));
 
     float perlin = cnoise(vec3(texCoord/oneTexel/100.0, time));
     float ang = radians(perlin * 360.0) * rotations;
     float s = sin(ang);
     float c = cos(ang);
     vec2 offset = vec2(s, c) * perlin;
-    vec4 tex = texture(DiffuseSampler, texCoord + (offset * strength * 30.0) * oneTexel);
+    vec4 tex = texture(InSampler, texCoord + (offset * strength * 30.0) * oneTexel);
     fragColor = mix(tex, vec4(hueShift(tex.rgb, seed * 2.0 * M_PI), 1.0), strength);
 }

@@ -6,10 +6,12 @@ import me.retucio.sputnik.event.render.GetFOVEvent;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.camera.Freecam;
 import me.retucio.sputnik.module.modules.misc.UnfocusedCpu;
+import me.retucio.sputnik.module.modules.render.Lsd;
 import me.retucio.sputnik.module.modules.render.NoRender;
 import me.retucio.sputnik.module.modules.camera.Zoom;
 
-
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -38,15 +40,31 @@ public abstract class GameRendererMixin {
     @Unique Zoom zoom;
     @Unique Freecam freecam;
     @Unique NoRender noRender;
+    @Unique Lsd lsd;
 
     @Shadow @Final
     private Minecraft minecraft;
+
+    @Shadow @Final
+    private RenderTarget mainRenderTarget;
+
+    @Shadow @Final
+    private CrossFrameResourcePool resourcePool;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void getModules(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, ModelManager modelManager, CallbackInfo ci) {
         zoom = ModuleManager.INSTANCE.getModuleByClass(Zoom.class);;
         freecam = ModuleManager.INSTANCE.getModuleByClass(Freecam.class);
         noRender = ModuleManager.INSTANCE.getModuleByClass(NoRender.class);
+        lsd = ModuleManager.INSTANCE.getModuleByClass(Lsd.class);
+    }
+
+    // se aplica justo donde vanilla mete sus efectos de post (nausea, etc.): el mundo ya está
+    // en mainRenderTarget y el HUD todavía no, así que sólo distorsiona la escena 3D
+    @Inject(method = "render", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+            target = "Lnet/minecraft/client/renderer/LevelRenderer;doEntityOutline()V"))
+    private void applyLsd(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo ci) {
+        if (lsd.isEnabled()) lsd.apply(mainRenderTarget, resourcePool);
     }
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)

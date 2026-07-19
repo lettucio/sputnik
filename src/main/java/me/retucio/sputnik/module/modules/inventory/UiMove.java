@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 
 
-public class UIMove extends Module {
+public class UiMove extends Module {
 
     public ListSetting<MenuType<?>> screens = sgGeneral.add(new ListSetting<>("interfaces", "interfaces en las que te podrás mover",
             Lists.screenList, Lists.allTrue(Lists.screenList), Lists.screenNames));
@@ -28,7 +28,7 @@ public class UIMove extends Module {
     private final MenuType<?> clickGuiHandlerType = MenuType.register(
             "sputnik_clickgui", ChestMenu::threeRows);  // 9x3 porque no importa (creo)
 
-    public UIMove() {
+    public UiMove() {
         super("moverse en interfaz",
                 "te permite seguir usando las teclas de movimiento aún estando en ciertas interfaces",
                 Category.INVENTORY);

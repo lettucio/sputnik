@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
 
-public class EntityESP extends Module {
+public class EntityEsp extends Module {
 
     private final SettingGroup sgRender = addSg(new SettingGroup("cajas", true));
 
@@ -69,7 +69,7 @@ public class EntityESP extends Module {
             false
     ));
 
-    public EntityESP() {
+    public EntityEsp() {
         super("resaltado de entidades", "resalta el contorno de las entidades seleccionadas a través de bloques", Category.RENDER);
         mode.onUpdate(v -> {
             glowColor.visibility(v == ESPMode.GLOW);
