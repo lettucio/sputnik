@@ -126,10 +126,10 @@ public class VersionChecker {
                     .get("sources")
                     .orElse(null);
 
-            if (sources != null && sources.contains("github.com")) {
-                String rawUrl = sources
-                        .replace("https://github.com", "https://raw.githubusercontent.com")
-                        + "/master/gradle.properties";
+            if (sources != null && sources.contains("codeberg.org")) {
+                // codeberg (forgejo) sirve los archivos crudos en /raw/branch/<rama>/<archivo>
+                String rawUrl = sources.replaceAll("/+$", "")
+                        + "/raw/branch/master/gradle.properties";
                 return URI.create(rawUrl);
             }
         } catch (Exception e) {

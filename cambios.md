@@ -1,16 +1,14 @@
-# v5.4
+# v5.4.1
 
 ## novedades
 
 ### adiciones
 
-- sistema de shaders
-
 #### módulos nuevos:
 
-- lsd: droga dura
-
 ### arreglos / mejoras
+
+- actualizado todos los links a GitHub para reflejar la migración a Codeberg.
 
 ## problemas reconocidos
 
