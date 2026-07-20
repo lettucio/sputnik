@@ -1,4 +1,4 @@
-# v5.4.1
+# v5.5
 
 ## novedades
 
@@ -6,9 +6,13 @@
 
 #### módulos nuevos:
 
+#### comandos nuevos:
+
+- `$panorama`: construye un pack de texturas con una panorámica basada en tu posición actual.
+
 ### arreglos / mejoras
 
-- actualizado todos los links a GitHub para reflejar la migración a Codeberg.
+- arreglado ScreenshotMixin, es decir, que ya no crasheará al tomar capturas
 
 ## problemas reconocidos
 

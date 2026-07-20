@@ -1,6 +1,7 @@
 package me.retucio.sputnik.util;
 
 import com.github.retucio.neutrino.EventListener;
+import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.event.TickEvent;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.client.Hud;
@@ -8,10 +9,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
+import org.apache.commons.io.IOUtils;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
+import java.io.*;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
@@ -106,6 +109,26 @@ public class MiscUtil {
             if (!buffer.isEmpty()) {
                 buffer.deleteCharAt(buffer.length() - 1);
             }
+        }
+    }
+
+
+    public static void copy(File from, File to) {
+        try (InputStream in = new FileInputStream(from);
+             OutputStream out = new FileOutputStream(to)) {
+            in.transferTo(out);
+        } catch (IOException e) {
+            Sputnik.LOGGER.error("error copying from file \"{}\" to file \"{}\".", from.getName(), to.getName(), e);
+        }
+    }
+
+    public static void copy(InputStream in, File to) {
+        try (OutputStream out = new FileOutputStream(to)) {
+            in.transferTo(out);
+        } catch (IOException e) {
+            Sputnik.LOGGER.error("error writing to file \"{}\".", to.getName(), e);
+        } finally {
+            IOUtils.closeQuietly(in);
         }
     }
 
