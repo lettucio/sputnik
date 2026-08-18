@@ -6,6 +6,7 @@ import me.retucio.sputnik.module.modules.client.ClientSettingsModule;
 import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import me.retucio.sputnik.util.Colors;
+import me.retucio.sputnik.util.I18nUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class ClientSettingsPanel extends SettingsPanel {
@@ -15,7 +16,7 @@ public class ClientSettingsPanel extends SettingsPanel {
 
     public ClientSettingsPanel(int x, int y, int w, int h) {
         super(clientSettings, x, y, w, h);
-        this.title = "ajustes del mod";
+        setTitle(() -> I18nUtil.orElse("sputnik.ui.clientsettings.title", "ajustes del mod"));
         this.drawHeader = false;   // disable the original header
     }
 
@@ -25,7 +26,7 @@ public class ClientSettingsPanel extends SettingsPanel {
 
         // Draw our own custom header (no close button, with +/-
         gui.fill(x, renderY, x + w, renderY + h, Colors.mainColor.getRGB());
-        gui.text(mc.font, title,
+        gui.text(mc.font, getTitle(),
                 x + 8,
                 renderY + (h / 2) - (mc.font.lineHeight / 2),
                 -1, true);

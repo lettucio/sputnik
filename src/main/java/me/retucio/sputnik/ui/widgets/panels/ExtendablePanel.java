@@ -4,11 +4,12 @@ import me.retucio.sputnik.ui.widgets.Button;
 import me.retucio.sputnik.ui.widgets.Panel;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import java.util.function.Supplier;
 
 public abstract class ExtendablePanel<B extends Button> extends Panel<B> {
     protected boolean extended;
 
-    public ExtendablePanel(String title, int x, int y, int w, int h) {
+    public ExtendablePanel(Supplier<String> title, int x, int y, int w, int h) {
         super(title, x, y, w, h);
         this.extended = true;
     }

@@ -1,7 +1,9 @@
 package me.retucio.sputnik.util.render;
 
 import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -28,12 +30,15 @@ public class Pipelines {
 
     static List<RenderPipeline> PIPELINES = new ArrayList<>();
 
+    // 26.2 usa depth invertido (near = 1), así que el LEQUAL de siempre es GREATER_THAN_OR_EQUAL
+    private static final DepthStencilState NO_DEPTH = new DepthStencilState(CompareOp.ALWAYS_PASS, false);
+    private static final DepthStencilState DEPTH = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
+
     static final RenderPipeline LINES_PIPELINE = add(RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/lines"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
             .withPrimitiveTopology(PrimitiveTopology.LINES)
-//            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-//            .withDepthWrite(false)
+            .withDepthStencilState(NO_DEPTH)
             .withCull(false)
             .build());
 
@@ -41,8 +46,7 @@ public class Pipelines {
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/lines_cull"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
             .withPrimitiveTopology(PrimitiveTopology.LINES)
-//            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-//            .withDepthWrite(false)
+            .withDepthStencilState(DEPTH)
             .withCull(true)
             .build());
 
@@ -50,9 +54,7 @@ public class Pipelines {
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/quads"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-//            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-//            .withBlend(BlendFunction.TRANSLUCENT)
-//            .withDepthWrite(false)
+            .withDepthStencilState(NO_DEPTH)
             .withCull(false)
             .build());
 
@@ -60,9 +62,7 @@ public class Pipelines {
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/quads_cull"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-//            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-//            .withBlend(BlendFunction.TRANSLUCENT)
-//            .withDepthWrite(false)
+            .withDepthStencilState(DEPTH)
             .withCull(false)
             .build());
 
@@ -76,9 +76,7 @@ public class Pipelines {
             // siguen usando uniforms con nombre (u_Texture, u_ProjectionMatrix) y seguramente
             // haya que reescribirlos para que casen con las convenciones nuevas
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-//            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-//            .withDepthWrite(false)
-//            .withBlend(BlendFunction.TRANSLUCENT)
+            .withDepthStencilState(NO_DEPTH)
             .withCull(false)
             .build());
 

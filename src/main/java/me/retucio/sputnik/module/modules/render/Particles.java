@@ -8,7 +8,6 @@ import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.Lists;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -26,9 +25,10 @@ public class Particles extends Module {
             .map(particleType -> (SimpleParticleType) particleType)
             .toList();
 
+    // claves de traducción, no texto traducido (ver Lists#init)
     Map<SimpleParticleType, String> particleNames = Lists.getMapOfLists(particleList,
-            particleList.stream().map(particle -> Component.translatable(
-                    BuiltInRegistries.PARTICLE_TYPE.getKey(particle).toShortLanguageKey()).getString())
+            particleList.stream().map(particle ->
+                    BuiltInRegistries.PARTICLE_TYPE.getKey(particle).toShortLanguageKey())
                     .toList());
 
     private final ListSetting<SimpleParticleType> particles = sgGeneral.add(new ListSetting<>(

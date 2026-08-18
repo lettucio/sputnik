@@ -9,6 +9,7 @@ import me.retucio.sputnik.friend.FriendManager;
 import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.buttons.FriendButton;
 import me.retucio.sputnik.util.Colors;
+import me.retucio.sputnik.util.I18nUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
@@ -20,7 +21,7 @@ public class FriendsPanel extends ExtendablePanel<FriendButton> {
     private int offset;
 
     public FriendsPanel(int x, int y, int w, int h) {
-        super("amigos", x, y, w, h);
+        super(() -> I18nUtil.orElse("sputnik.ui.friends.title", "amigos"), x, y, w, h);
         dragging = false;
 
         Sputnik.EVENT_BUS.subscribe(this);
@@ -34,7 +35,7 @@ public class FriendsPanel extends ExtendablePanel<FriendButton> {
 
     @Override
     protected void updateWidth() {
-        int maxWidth = mc.font.width(title) + mc.font.width("  +");
+        int maxWidth = mc.font.width(getTitle()) + mc.font.width("  +");
         for (FriendButton button : buttons) {
             int textWidth = mc.font.width(button.getFriend().getName());
             maxWidth = Math.max(maxWidth, textWidth);
@@ -47,7 +48,7 @@ public class FriendsPanel extends ExtendablePanel<FriendButton> {
         updateWidth();
         gui.fill(x, renderY, x + w, renderY + h, Colors.mainColor.getRGB());
 
-        gui.text(mc.font, Component.literal(title),
+        gui.text(mc.font, Component.literal(getTitle()),
                 x + 8,
                 renderY + (h / 2) - (mc.font.lineHeight / 2),
                 -1, true);

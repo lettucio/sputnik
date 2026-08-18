@@ -89,6 +89,7 @@ public class ModuleManager {
         add(new AttributeSwapper());
         add(new ChestplateSwitch());
         add(new CrystalAura());
+        add(new HoldAttack());
         add(new MaceKill());
         add(new ProjectileTrajectories());
         add(new SpearKill());

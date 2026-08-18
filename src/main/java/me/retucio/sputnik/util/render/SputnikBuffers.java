@@ -5,23 +5,31 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import me.retucio.sputnik.Sputnik;
 import net.minecraft.client.renderer.StagedVertexBuffer;
+import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 /** emula el antiguo Tesselator + RenderType.draw(MeshData), que 26.2 se cargó
  * <p>
- * ahora los vértices se escriben en un StagedVertexBuffer: se pide un draw, se
- * escriben los vértices, se sube todo a la gpu y se dibuja. el ciclo es
- * appendDraw -> upload -> drawFromBuffer -> endDraw; upload() peta si se llama
- * dos veces sin endDraw() de por medio.
+ * el ciclo del StagedVertexBuffer es appendDraw -> upload -> drawFromBuffer -> endDraw,
+ * y hay que respetarlo entero: los vértices no llegan al Draw hasta que upload() cierra
+ * el BufferBuilder, y appendDraw() peta después de un upload(). de ahí que draw() sólo
+ * encole y sea flush() quien suba y dibuje todo de una.
  * <p>
- * subimos y dibujamos en cada llamada (en vez de agrupar draws) para mantener el
- * mismo orden de dibujado que antes; es menos eficiente pero se comporta igual.
+ * un upload() por caja tampoco vale: cada uno se pilla un buffer de 256 KB del pool que
+ * no vuelve hasta el final del frame.
  */
 public class SputnikBuffers {
 
     private static StagedVertexBuffer buffer;
     private static StagedVertexBuffer.Draw current;
+
+    private static final List<QueuedDraw> queue = new ArrayList<>();
+
+    private record QueuedDraw(PreparedRenderType type, StagedVertexBuffer.Draw draw) {}
 
     // lazy: al cargar la clase todavía puede no haber device
     private static StagedVertexBuffer buffer() {
@@ -32,8 +40,6 @@ public class SputnikBuffers {
     }
 
     public static VertexConsumer begin(VertexFormat format, PrimitiveTopology topology) {
-        if (current != null) buffer().endDraw();  // por si quedó un draw a medias
-
         current = buffer().appendDraw(format, topology);
         return buffer().getVertexBuilder(current);
     }
@@ -41,20 +47,33 @@ public class SputnikBuffers {
     public static void draw(RenderType type) {
         if (current == null) return;
 
-        if (!current.isEmpty()) {
-            buffer().upload();
-            type.prepare().drawFromBuffer(buffer().getExecuteInfo(current));
+        queue.add(new QueuedDraw(type.prepare(), current));
+        current = null;
+    }
+
+    /** sube y dibuja lo encolado; hay que llamarlo antes de que el juego pinte el hud */
+    public static void flush() {
+        if (buffer == null) return;
+
+        current = null;
+        if (queue.isEmpty()) return;
+
+        buffer.upload();
+
+        for (QueuedDraw queued : queue) {
+            StagedVertexBuffer.ExecuteInfo info = buffer.getExecuteInfo(queued.draw());
+            if (info != null) queued.type().drawFromBuffer(info);
         }
 
-        buffer().endDraw();
-        current = null;
+        queue.clear();
+        buffer.endDraw();
     }
 
     // devuelve los buffers al pool; una vez por frame
     public static void endFrame() {
         if (buffer == null) return;
 
-        current = null;
+        flush();
         buffer.endFrame();
     }
 }

@@ -57,6 +57,10 @@ public class NumberSetting extends Setting<Double> {
         return value.byteValue();
     }
 
+    public double getNormalizedValue() {
+        return (value - min ) / (max - min);
+    }
+
     public void setValue(double value) {
         if (this.value == value || this.locked) return;
         double clamped = clamp(value, min, max);

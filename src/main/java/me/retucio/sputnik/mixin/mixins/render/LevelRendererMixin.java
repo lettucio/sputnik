@@ -10,6 +10,7 @@ import me.retucio.sputnik.event.render.Render3DEvent;
 import me.retucio.sputnik.event.render.RenderBlockOutlineEvent;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.camera.Freecam;
+import me.retucio.sputnik.util.render.SputnikBuffers;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -42,6 +43,7 @@ public abstract class LevelRendererMixin {
 
         profiler.push(Sputnik.MOD_ID + "-3d");
         EVENT_BUS.post(new Render3DEvent(matrices, dt, cameraState));
+        SputnikBuffers.flush();  // antes de que empiece el hud
 
         profiler.pop();
         matrices.popPose();

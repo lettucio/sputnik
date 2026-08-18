@@ -177,15 +177,14 @@ public class Freecam extends Module {
         super.onEnable();
     }
 
-    // allChanged() ya no existe; ahora hay que pasarle el estado a mano
     private static void invalidateChunks() {
         if (mc.level == null) return;
-        mc.levelRenderer.invalidateCompiledGeometry(mc.level, mc.options, mc.gameRenderer.mainCamera(), mc.getBlockColors());
+        mc.levelExtractor.allChanged();
     }
 
     @Override
     public void onDisable() {
-        if (reloadChunks.getValue()) mc.execute(Freecam::invalidateChunks);
+        if (reloadChunks.getValue()) invalidateChunks();
 
         mc.options.setCameraType(perspective);
         crouching = false;

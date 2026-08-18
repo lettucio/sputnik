@@ -1,6 +1,6 @@
 package me.retucio.sputnik.config;
 
-import net.minecraft.network.chat.Component;
+import me.retucio.sputnik.util.I18nUtil;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -85,44 +85,59 @@ public class BinarySerializer {
     public static ClientConfig readConfig(File file)
             throws IOException {
         if (!file.exists() || file.length() == 0) {
-            throw new IOException(Component.translatable("sputnik.config.error.empty").getString());
+            throw new IOException(I18nUtil.fmt("sputnik.config.error.empty",
+                    "archivo de config. vacío o inexistente"));
         }
 
         try (DataInputStream in = new DataInputStream(
                 new BufferedInputStream(new FileInputStream(file)))) {
 
             if (file.length() < 8) {
-                throw new IOException(Component.translatable("sputnik.config.error.toosmall").getString());
+                throw new IOException(I18nUtil.fmt("sputnik.config.error.toosmall",
+                        "archivo demasiado pequeño para ser válido"));
             }
 
             // verificar cabezal
             int magic = in.readInt();
             if (magic != MAGIC_NUMBER) {
-                throw new IOException(Component.translatable("sputnik.config.error.invalidformat", magic).getString());
+                throw new IOException(I18nUtil.fmt("sputnik.config.error.invalidformat",
+                        "formato de archivo inválido: %s", magic));
             }
 
             // todo: sustituir por lógica de migración en vez de simplemente no aceptarlo
             int version = in.readInt();
             if (version != VERSION) {
-                throw new IOException(Component.translatable("sputnik.config.error.invalidversion", version).getString());
+                throw new IOException(I18nUtil.fmt("sputnik.config.error.invalidversion",
+                        "versión inválida: %s", version));
             }
 
-            ClientConfig config = new ClientConfig();
-
-            // leer mapas
-            config.moduleStates = readStringBooleanMap(in);
-            config.settings = readSettingsMap(in);
-            config.settingsPanels = readStringIntArrayMap(in);
-            config.extendablePanels = readExtendablePanels(in);
-            config.hudPositions = readStringIntArrayMap(in);
-            config.hudVisibilities = readStringBooleanMap(in);
-            config.hudImagePaths = readStringStringMap(in);
-            config.friends = readStringStringMap(in);
+            // leer mapas. se leen a locales y la ClientConfig se construye al final: su
+            // constructor la suscribe al bus de eventos, así que crearla antes de terminar
+            // de leer dejaba una config. huérfana escuchando si el archivo estaba corrupto
+            Map<String, Boolean> moduleStates = readStringBooleanMap(in);
+            Map<String, Object> settings = readSettingsMap(in);
+            Map<String, int[]> settingsPanels = readStringIntArrayMap(in);
+            Map<String, ClientConfig.PanelData> extendablePanels = readExtendablePanels(in);
+            Map<String, int[]> hudPositions = readStringIntArrayMap(in);
+            Map<String, Boolean> hudVisibilities = readStringBooleanMap(in);
+            Map<String, String> hudImagePaths = readStringStringMap(in);
+            Map<String, String> friends = readStringStringMap(in);
 
             // leer pos. de la barra de búsqueda
-            if (in.readBoolean()) {
-                config.searchBarPosition = new int[]{in.readInt(), in.readInt()};
-            }
+            int[] searchBarPosition = in.readBoolean()
+                    ? new int[]{in.readInt(), in.readInt()}
+                    : null;
+
+            ClientConfig config = new ClientConfig();
+            config.moduleStates = moduleStates;
+            config.settings = settings;
+            config.settingsPanels = settingsPanels;
+            config.extendablePanels = extendablePanels;
+            config.hudPositions = hudPositions;
+            config.hudVisibilities = hudVisibilities;
+            config.hudImagePaths = hudImagePaths;
+            config.friends = friends;
+            if (searchBarPosition != null) config.searchBarPosition = searchBarPosition;
 
             return config;
         }

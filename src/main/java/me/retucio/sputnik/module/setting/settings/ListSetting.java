@@ -1,6 +1,7 @@
 package me.retucio.sputnik.module.setting.settings;
 
 import me.retucio.sputnik.module.setting.Setting;
+import me.retucio.sputnik.util.I18nUtil;
 
 import java.util.*;
 
@@ -62,7 +63,7 @@ public class ListSetting<T> extends Setting<Map<T, Boolean>> {
     public Map<String, Boolean> getConfigValues() {
         Map<String, Boolean> configValues = new HashMap<>();
         for (T option : options) {
-            configValues.put(getDisplayName(option), value.getOrDefault(option, false));
+            configValues.put(getConfigName(option), value.getOrDefault(option, false));
         }
         return configValues;
     }
@@ -103,10 +104,20 @@ public class ListSetting<T> extends Setting<Map<T, Boolean>> {
         return displayNames != null ? new HashMap<>(displayNames) : null;
     }
 
-    public String getDisplayName(T key) {
+    // OJO: nombre interno de la opción. es la clave de la config. (ver
+    // ConfigManager#applyListSetting) y para las listas del juego es la clave de
+    // traducción ("entity.minecraft.zombie"), que no depende del idioma. no traducir
+    public String getConfigName(T key) {
         if (displayNames != null && displayNames.containsKey(key)) {
             return displayNames.get(key);
         }
         return key != null ? key.toString() : "?";
+    }
+
+    // nombre visible: se traduce aquí. antes se mostraba el nombre interno tal cual, o sea
+    // los nombres de vanilla en inglés aunque el juego estuviera en otro idioma
+    public String getDisplayName(T key) {
+        String name = getConfigName(key);
+        return I18nUtil.orElse(name, name);
     }
 }

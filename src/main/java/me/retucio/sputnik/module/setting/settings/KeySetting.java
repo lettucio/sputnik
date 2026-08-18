@@ -1,5 +1,6 @@
 package me.retucio.sputnik.module.setting.settings;
 
+import me.retucio.sputnik.config.ConfigManager;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.setting.Setting;
@@ -32,8 +33,17 @@ public class KeySetting extends Setting<Integer> {
 
         // con "teclas multimódulo" puesto se permite repetir tecla, que es justo lo que
         // dice el ajuste. antes se le quitaba la tecla al otro módulo igualmente, así que
-        // el ajuste sólo servía para las teclas de vanilla
+        // el ajuste sólo servía para las teclas de vanilla.
+        //
+        // mientras se carga la config. no se toca nada: son las teclas que el usuario ya
+        // tenía, y quitárselas aquí se las machacaba (y encima guardaba el -1).
+        //
+        // clientSettings puede ser null: el módulo de ajustes se construye en el
+        // inicializador estático de ClientSettingsPanel, y su propia tecla por defecto pasa
+        // por aquí antes de que el campo esté asignado
         if (ModuleManager.INSTANCE != null
+                && ClientSettingsPanel.clientSettings != null
+                && !ConfigManager.INSTANCE.isApplying()
                 && !ClientSettingsPanel.clientSettings.multipleKeybinds.getValue()) {
             for (Module module : ModuleManager.INSTANCE.getModules())
                 if (module.getKey() == value && value != -1) {

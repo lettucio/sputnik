@@ -1,6 +1,7 @@
 package me.retucio.sputnik.module.setting.settings;
 
 import me.retucio.sputnik.module.setting.Setting;
+import me.retucio.sputnik.util.I18nUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -26,14 +27,19 @@ public class OptionSetting<T> extends Setting<T> {
         if (options.contains(option)) super.setValue(option);
     }
 
+    // por nombre interno, no por el traducido: es lo que se guarda en la config.
     public void setValueByName(String name) {
         for (T opt : options) {
-            if (displayNames != null && !displayNames.isEmpty()) {
-                if (displayNames.get(opt).equals(name)) {
-                    setValue(opt);
-                    return;
-                }
-            } else if (opt.toString().equals(name)) {
+            if (getConfigName(opt).equals(name)) {
+                setValue(opt);
+                return;
+            }
+        }
+
+        // compatibilidad con configs. de antes, cuando se guardaba el nombre ya traducido
+        // (el de vanilla en inglés). si no, la opción guardada se perdía y volvía a la de serie
+        for (T opt : options) {
+            if (I18nUtil.vanillaName(getConfigName(opt)).equals(name)) {
                 setValue(opt);
                 return;
             }
@@ -82,9 +88,22 @@ public class OptionSetting<T> extends Setting<T> {
         return displayNames;
     }
 
+    // OJO: nombre interno de la opción, o sea la clave de la config. (ver ClientConfig
+    // #onUpdateSetting). igual que en ListSetting, para las listas del juego es la clave
+    // de traducción. no traducir
+    public String getConfigName(T key) {
+        if (displayNames != null && displayNames.containsKey(key)) return displayNames.get(key);
+        return key != null ? key.toString() : "?";
+    }
+
+    public String getConfigName() {
+        return getConfigName(value);
+    }
+
+    // nombre visible, traducido
     public String getDisplayName(T key) {
-        if (displayNames != null) return displayNames.get(key);
-        return key.toString();
+        String name = getConfigName(key);
+        return I18nUtil.orElse(name, name);
     }
 
     public String getDisplayName() {

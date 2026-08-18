@@ -4,11 +4,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 
 public abstract class Panel<B extends Button> extends Widget  {
 
-    protected String title;
+    // el título se resuelve al pintarlo, no al construir el marco: los marcos se crean en
+    // la inicialización del mod, cuando el idioma todavía no ha cargado, así que guardar el
+    // texto ya traducido dejaba los títulos en español para siempre (y no cambiaban aunque
+    // se cambiara el idioma del juego en marcha)
+    private Supplier<String> title;
 
     protected final List<B> buttons = new ArrayList<>();
     protected List<B> visibleButtons = new ArrayList<>();
@@ -20,7 +25,19 @@ public abstract class Panel<B extends Button> extends Widget  {
     protected boolean dragging;
 
     public Panel(String title, int x, int y, int w, int h) {
+        this(() -> title, x, y, w, h);
+    }
+
+    public Panel(Supplier<String> title, int x, int y, int w, int h) {
         super(x, y, w, h);
+        this.title = title;
+    }
+
+    public String getTitle() {
+        return title.get();
+    }
+
+    protected void setTitle(Supplier<String> title) {
         this.title = title;
     }
 

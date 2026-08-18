@@ -19,6 +19,7 @@ import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.panels.settings.ClientSettingsPanel;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import me.retucio.sputnik.util.ChatUtil;
+import me.retucio.sputnik.util.I18nUtil;
 import net.minecraft.network.chat.Component;
 
 import java.io.File;
@@ -30,7 +31,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 // se ocupa de guardar, cargar y aplicar ajustes
@@ -42,8 +43,9 @@ public class ConfigManager {
     public static ConfigManager INSTANCE;
 
     private boolean loaded = false;
+    private boolean applying = false;
     private boolean dirty = false;
-    private long lastDirtyTime = 0L;
+    private long lastSaveTime = System.currentTimeMillis();
     private ClientConfig config = null;
 
     private final ExecutorService saveExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -52,7 +54,10 @@ public class ConfigManager {
         return t;
     });
 
-    private final AtomicBoolean saveQueued = new AtomicBoolean(false);
+    // instantánea pendiente de escribir. si llega otra antes de que el hilo de fondo escriba,
+    // sustituye a la anterior en vez de descartarse (que era lo que pasaba con un simple
+    // "ya hay uno en cola": se tiraba justo la más reciente y se perdían esos cambios)
+    private final AtomicReference<byte[]> pending = new AtomicReference<>();
 
 
     // ------------------ MÉTODOS PRINCIPALES ------------------
@@ -60,58 +65,81 @@ public class ConfigManager {
     // guardar configuraciones
     public void save() {
         if (!loaded) return;
-        ensureConfig();
-
-        // serializar a bytes en el hilo principal (snapshot inmediato, evita race conditions)
-        final byte[] snapshot;
-        try {
-            snapshot = BinarySerializer.toBytes(config);
-        } catch (IOException e) {
-            Sputnik.LOGGER.error(Component.translatable("sputnik.config.error.serialization").getString(), e);
-            return;
-        }
-
-        // si ya hay un guardado en cola, no añadir otro
-        if (!saveQueued.compareAndSet(false, true)) return;
-
-        saveExecutor.execute(() -> {
-            try {
-                BinarySerializer.writeBytes(snapshot, CONFIG_FILE);
-                Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.saved").getString());
-            } catch (IOException e) {
-                Sputnik.LOGGER.error(Component.translatable("sputnik.config.error.saving").getString(), e);
-            } finally {
-                saveQueued.set(false);
-            }
-        });
+        writeSnapshot(false);
     }
 
     public void saveOnShutdown() {
-        // esperar a que termine cualquier guardado en curso, luego guardar síncronamente
+        // no aceptar más tareas y esperar a que termine el guardado en curso
         saveExecutor.shutdown();
         try {
             // dar hasta 5 segundos para que termine el guardado en curso
             if (!saveExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
-                Sputnik.LOGGER.warn(Component.translatable("sputnik.config.warn.thread").getString());
+                Sputnik.LOGGER.warn(I18nUtil.fmt("sputnik.config.warn.thread",
+                        "el hilo de guardado no terminó a tiempo"));
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
 
-        // guardado final sincrónico por si había cambios pendientes no guardados
-        if (dirty) save();
+        // el guardado final va en este mismo hilo: el executor ya está cerrado, así que
+        // encolar la escritura lanzaba RejectedExecutionException y no se guardaba NADA al
+        // cerrar el juego. o sea que se perdía todo lo hecho desde el último autoguardado
+        if (!loaded) return;
+        writeSnapshot(true);
+    }
+
+    // serializa en el hilo actual (instantánea inmediata, evita race conditions) y escribe
+    // en el de fondo, salvo que se pida síncrono (al cerrar)
+    private void writeSnapshot(boolean sync) {
+        ensureConfig();
+
+        final byte[] snapshot;
+        try {
+            snapshot = BinarySerializer.toBytes(config);
+        } catch (IOException e) {
+            Sputnik.LOGGER.error(I18nUtil.fmt("sputnik.config.error.serialization",
+                    "error al serializar ajustes"), e);
+            return;
+        }
+
+        dirty = false;
+        lastSaveTime = System.currentTimeMillis();
+
+        if (sync) {
+            writeToDisk(snapshot);
+            return;
+        }
+
+        // si ya había una instantánea esperando, la tarea encolada recogerá ésta
+        if (pending.getAndSet(snapshot) != null) return;
+
+        saveExecutor.execute(() -> {
+            byte[] bytes = pending.getAndSet(null);
+            if (bytes != null) writeToDisk(bytes);
+        });
+    }
+
+    private static void writeToDisk(byte[] bytes) {
+        try {
+            BinarySerializer.writeBytes(bytes, CONFIG_FILE);
+            Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.saved", "ajustes guardados"));
+        } catch (IOException e) {
+            Sputnik.LOGGER.error(I18nUtil.fmt("sputnik.config.error.saving",
+                    "error al guardar ajustes"), e);
+        }
     }
 
     public void load() {
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.loading").getString());
+        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.loading", "cargando ajustes..."));
 
         if (CONFIG_FILE.exists()) {
             try {
-                config = BinarySerializer.readConfig(CONFIG_FILE);
-                Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.loaded").getString());
+                setConfig(BinarySerializer.readConfig(CONFIG_FILE));
+                Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.loaded", "ajustes cargados"));
                 return;
             } catch (IOException e) {
-                Sputnik.LOGGER.error(Component.translatable("sputnik.config.error.loading").getString(), e);
+                Sputnik.LOGGER.error(I18nUtil.fmt("sputnik.config.error.loading",
+                        "error cargando ajustes, intentando json"), e);
             }
         }
 
@@ -119,35 +147,61 @@ public class ConfigManager {
         if (LEGACY_JSON_FILE.exists()) {
             try (FileReader reader = new FileReader(LEGACY_JSON_FILE)) {
                 Gson gson = new GsonBuilder().setPrettyPrinting().create();
-                config = gson.fromJson(reader, ClientConfig.class);
-                Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.json").getString());
+                setConfig(gson.fromJson(reader, ClientConfig.class));
+                Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.json",
+                        "ajustes json cargados (migración)"));
 
-                save();
+                // aquí `loaded` todavía es false (se pone al aplicar), así que save() no
+                // haría nada: la migración se escribe directamente
+                writeSnapshot(true);
                 return;
             } catch (IOException e) {
-                Sputnik.LOGGER.error(Component.translatable("sputnik.config.error.json").getString(), e);
+                Sputnik.LOGGER.error(I18nUtil.fmt("sputnik.config.error.json",
+                        "error cargando json, usando defaults"), e);
             }
         }
 
         // crear nuevo config
         ensureConfig();
-        save();
+        writeSnapshot(true);
     }
 
-    // aplicar configuraciones cargadas
-    public void applyConfig() {
-        if (!shouldApply()) return;
+    // aplicar configuraciones cargadas. devuelve false si todavía no se puede (falta algo por
+    // construir), para que se reintente en el siguiente tick en vez de quedarse sin aplicar
+    public boolean applyConfig() {
+        if (!shouldApply()) return false;
 
-        applyModuleStates();
-        applyModuleSettings();
-        applySettingsPanels();
-        applySearchBarPosition();
-        applyClientSettings();
-        applyExtendablePanels();
-        applyFriends();
+        applying = true;
+        try {
+            // los del mod primero: entre ellos está "teclas multimódulo", que decide si al
+            // asignar una tecla se le quita a los demás módulos. aplicándolos los últimos,
+            // las teclas de los módulos se cargaban con el valor por defecto de ese ajuste
+            applyClientSettings();
+            applyModuleStates();
+            applyModuleSettings();
+            applySettingsPanels();
+            applySearchBarPosition();
+            applyExtendablePanels();
+            applyFriends();
 
-        loaded = true;
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.applied").getString());
+            Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.applied", "ajustes aplicados"));
+        } catch (Exception e) {
+            // si algo peta a medio aplicar no se puede dejar `loaded` en false: save() no
+            // haría nada en toda la sesión y se perdería la config. entera al cerrar
+            Sputnik.LOGGER.error(I18nUtil.fmt("sputnik.config.error.applying",
+                    "error aplicando ajustes"), e);
+        } finally {
+            applying = false;
+            loaded = true;
+        }
+
+        return true;
+    }
+
+    // true mientras se está cargando la config. sobre los ajustes. lo mira KeySetting para no
+    // tratar las teclas guardadas como si el usuario las acabara de asignar
+    public boolean isApplying() {
+        return applying;
     }
 
     // obtener configuración actual
@@ -213,7 +267,8 @@ public class ConfigManager {
             friend.setName(name);
             FriendManager.INSTANCE.add(friend);
         });
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.friends").getString());
+        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.friends",
+                "amigos aplicados"));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -233,8 +288,8 @@ public class ConfigManager {
             case ListSetting listSetting -> applyListSetting(listSetting, value);
             case ColorSetting colorSetting -> applyColorSetting(colorSetting, value);
             case OptionSetting optionSetting -> applyOptionSetting(optionSetting, value);
-            default -> Sputnik.LOGGER.warn(Component.translatable("sputnik.config.warn.unknownsetting",
-                    setting.getClass().getSimpleName()).getString());
+            default -> Sputnik.LOGGER.warn(I18nUtil.fmt("sputnik.config.warn.unknownsetting",
+                    "watafac queseso: %s", setting.getClass().getSimpleName()));
         }
     }
 
@@ -244,14 +299,16 @@ public class ConfigManager {
                 module.setEnabled(config.moduleStates.get(module.getName()));
             }
         });
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.modulestates").getString());
+        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.modulestates",
+                "estados de módulos aplicados"));
     }
 
     private void applyModuleSettings() {
         ModuleManager.INSTANCE.getModules().forEach(module -> {
             module.getSettings().forEach(this::applySetting);
         });
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.modulesettings").getString());
+        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.modulesettings",
+                "ajustes de módulos aplicados"));
     }
 
     private void applySettingsPanels() {
@@ -259,14 +316,16 @@ public class ConfigManager {
             Module module = ModuleManager.INSTANCE.getModuleByName(moduleName);
 
             if (module == null) {
-                Sputnik.LOGGER.warn(Component.translatable("sputnik.config.warn.nullmodule", moduleName).getString());
+                Sputnik.LOGGER.warn(I18nUtil.fmt("sputnik.config.warn.nullmodule",
+                        "\"null\" como módulo (\"%s\")", moduleName));
                 return;
             }
 
             ClickGui.INSTANCE.openSettingsPanel(module, position[0], position[1]);
         });
 
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.settingspanels").getString());
+        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.settingspanels",
+                "estados de marcos de ajustes aplicados"));
     }
 
     private void applySearchBarPosition() {
@@ -274,13 +333,15 @@ public class ConfigManager {
             ClickGui.INSTANCE.getSearchBar().setX(config.searchBarPosition[0]);
             ClickGui.INSTANCE.getSearchBar().setY(config.searchBarPosition[1]);
         }
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.searchbar").getString());
+        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.searchbar",
+                "posición de la barra de búsqueda aplicada"));
     }
 
     private void applyClientSettings() {
         ClientSettingsPanel.clientSettings.setEnabled(true);
         ClientSettingsPanel.clientSettings.getSettings().forEach(this::applySetting);
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.clientsettings").getString());
+        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.clientsettings",
+                "ajustes del cliente aplicados"));
     }
 
     private void applyExtendablePanels() {
@@ -290,7 +351,8 @@ public class ConfigManager {
         applyExtendablePanel(ClickGui.INSTANCE.getClientSettingsPanel());
         applyExtendablePanel(ClickGui.INSTANCE.getFriendsPanel());
 
-        Sputnik.LOGGER.info(Component.translatable("sputnik.config.info.extendablepanels").getString());
+        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.extendablepanels",
+                "posiciones de marcos extendibles aplicadas"));
         ClickGui.INSTANCE.refreshListButtons();
     }
 
@@ -359,8 +421,14 @@ public class ConfigManager {
             Map<T, Boolean> convertedValues = new HashMap<>();
 
             for (T option : setting.getOptions()) {
-                String key = setting.getDisplayName(option);
+                String key = setting.getConfigName(option);
                 Object booleanValue = map.get(key);
+
+                // compatibilidad con configs. de antes, cuando la clave era el nombre ya
+                // traducido (el de vanilla en inglés). sin esto la lista entera se quedaba
+                // en false, o sea que al usuario se le borraba lo que tuviera marcado
+                if (booleanValue == null) booleanValue = map.get(I18nUtil.vanillaName(key));
+
                 convertedValues.put(option, booleanValue instanceof Boolean && (Boolean) booleanValue);
             }
 
@@ -411,12 +479,24 @@ public class ConfigManager {
         return setting.getSg().getModule().getName() + ":" + setting.getTrueName();
     }
 
+    // ClickGui incluida: los marcos y la barra de búsqueda se aplican sobre ella, y se
+    // construye en una tarea aparte. si todavía no está, mejor esperar al siguiente tick
     private boolean shouldApply() {
-        return Sputnik.mc != null && ModuleManager.INSTANCE != null && config != null;
+        return Sputnik.mc != null && ModuleManager.INSTANCE != null
+                && ClickGui.INSTANCE != null && config != null;
     }
 
     private void ensureConfig() {
-        if (config == null) config = new ClientConfig();
+        if (config == null) setConfig(new ClientConfig());
+    }
+
+    // ClientConfig se suscribe al bus en su constructor, así que al reemplazarla hay que
+    // dar de baja a la anterior: si no, la vieja seguía escuchando y escribiendo en un
+    // mapa que ya no era el que se guarda
+    private void setConfig(ClientConfig newConfig) {
+        if (config == newConfig) return;
+        if (config != null) Sputnik.EVENT_BUS.unsubscribe(config);
+        config = newConfig;
     }
 
     public boolean hasLoaded() {
@@ -425,7 +505,6 @@ public class ConfigManager {
 
     public void markDirty() {
         this.dirty = true;
-        this.lastDirtyTime = System.currentTimeMillis();
     }
 
     public boolean isDirty() {
@@ -438,13 +517,14 @@ public class ConfigManager {
         ClientSettingsModule settings = ClientSettingsPanel.clientSettings;
         if (!settings.autosave.getValue()) return;
 
+        // desde el último guardado, no desde el último cambio: contando desde el cambio,
+        // tocando ajustes cada menos del intervalo no se autoguardaba nunca
         long intervalMs = (long) (settings.autosaveInterval.getValue() * 1000);
-        if (System.currentTimeMillis() - lastDirtyTime < intervalMs) return;
+        if (System.currentTimeMillis() - lastSaveTime < intervalMs) return;
 
         HudRenderer.INSTANCE.pushNotification(
                 Component.translatable("sputnik.config.autosaving.title").getString(),
                 Component.translatable("sputnik.config.autosaving.desc").getString());
         save();
-        dirty = false;
     }
 }

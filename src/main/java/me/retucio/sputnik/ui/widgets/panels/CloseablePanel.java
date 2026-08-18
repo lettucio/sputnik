@@ -4,12 +4,13 @@ import me.retucio.sputnik.ui.widgets.Button;
 import me.retucio.sputnik.ui.widgets.Panel;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import java.util.function.Supplier;
 
 public abstract class CloseablePanel<B extends Button> extends Panel<B> {
 
     protected static final int PADDING = 4;
 
-    public CloseablePanel(String title, int x, int y, int w, int h) {
+    public CloseablePanel(Supplier<String> title, int x, int y, int w, int h) {
         super(title, x, y, w, h);
     }
 

@@ -27,7 +27,8 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
     public boolean drawHeader = true;
 
     public SettingsPanel(Module module, int x, int y, int w, int h) {
-        super(I18nUtil.orElse("sputnik.ui.settingsof", "ajustes de " + module.getDisplayName(), module.getDisplayName()), x, y, w, h);
+        super(() -> I18nUtil.orElse("sputnik.ui.settingsof",
+                "ajustes de " + module.getDisplayName(), module.getDisplayName()), x, y, w, h);
 
         this.module = module;
         this.settingGroups = module.getSgs();
@@ -59,7 +60,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
                     : -1;
 
             gui.fill(x, renderY, x + w, renderY + h, headerColor);
-            gui.text(mc.font, title, titleX, titleY, -1, true);
+            gui.text(mc.font, getTitle(), titleX, titleY, -1, true);
             drawCloseButton(gui, mouseX, mouseY, closeButtonColor);
         }
 
@@ -69,7 +70,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
                 .toList();
 
         // descripción
-        List<String> descLines = wrapDescription(module.getDescription(), w - 2 * PADDING);
+        List<String> descLines = wrapDescription(module.getDisplayDescription(), w - 2 * PADDING);
         int lineSpacing = 2;
 
         int descHeight = descLines.size() * mc.font.lineHeight + (descLines.size() - 1) * lineSpacing;
@@ -212,7 +213,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
     @Override
     public void updateWidth() {
         // asegurarse de que todos los botones caben en el marco, haciendo que la anchura se ajuste al texto más largo
-        int maxWidth = mc.font.width(title);
+        int maxWidth = mc.font.width(getTitle());
         for (SettingButton<?> button : buttons) {
             String text = button.getSetting().getName();
 
@@ -246,7 +247,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
 
     public int getGroupHeaderY(int groupIndex) {
         int currentY = renderY + h + PADDING;
-        List<String> descLines = wrapDescription(module.getDescription(), w - 2 * PADDING);
+        List<String> descLines = wrapDescription(module.getDisplayDescription(), w - 2 * PADDING);
         int descHeight = descLines.size() * mc.font.lineHeight + (descLines.size() - 1) * 2;
         currentY += descHeight + 3 * PADDING;  // descBoxBottom + padding
 

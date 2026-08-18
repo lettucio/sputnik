@@ -47,6 +47,21 @@ public class I18nUtil {
         return Language.getInstance().has(key) ? I18n.get(key, args) : fallback;
     }
 
+    // igual que orElse pero rellenando también los %s del texto de reserva.
+    // para lo que se registra durante el arranque (cargar la config., comprobar la versión...):
+    // ahí el idioma todavía no está cargado y Component#translatable escupía la clave pelada
+    public static String fmt(String key, String fallback, Object... args) {
+        if (Language.getInstance().has(key)) return I18n.get(key, args);
+        return args.length == 0 ? fallback : String.format(fallback, args);
+    }
+
+    // texto que daba el en_us de vanilla para una clave. sólo para leer configs. viejas:
+    // las listas guardaban el nombre ya traducido y Language, durante el arranque, es
+    // siempre el en_us de vanilla, así que lo guardado eran los nombres en inglés
+    public static String vanillaName(String key) {
+        return Language.DEFAULT_INSTANCE.getOrDefault(key, key);
+    }
+
     // nombre visible de una constante de enum. los EnumSetting se guardan por índice
     // (ver ConfigManager#applyEnumSetting), así que su toString() es sólo texto y se traduce.
     // la clave se deriva de la clase que la declara, así que dos enums con el mismo nombre

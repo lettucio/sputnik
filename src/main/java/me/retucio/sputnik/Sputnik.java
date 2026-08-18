@@ -135,11 +135,8 @@ public class Sputnik implements ClientModInitializer {
 
     // se ejecuta cada tick, es decir, 20 veces por segundo
     public void onTick() {
-        if (!settingsApplied
-                && ConfigManager.INSTANCE.getConfig() != null
-                && !ConfigManager.INSTANCE.hasLoaded()) {
-            ConfigManager.INSTANCE.applyConfig();
-            settingsApplied = true;
+        if (!settingsApplied && !ConfigManager.INSTANCE.hasLoaded()) {
+            settingsApplied = ConfigManager.INSTANCE.applyConfig();
         }
 
         ModuleManager.INSTANCE.getEnabledModules().forEach(Module::onTick);
@@ -161,7 +158,7 @@ public class Sputnik implements ClientModInitializer {
             if (BindCommand.onKeyPress(key)) return;
             if (action == GLFW.GLFW_PRESS) {
                 handleModuleToggle(key, anyFocused);
-                handleClickGUIKey(key, anyFocused);
+                handleClickGuiKey(key, anyFocused);
                 handleHudEditorKey(key, anyFocused);
             }
             // solo reenviar teclas del teclado
@@ -208,7 +205,7 @@ public class Sputnik implements ClientModInitializer {
     }
 
     // maneja la lógica de apertura de la interfaz
-    private void handleClickGUIKey(int key, boolean anyFocused) {
+    private void handleClickGuiKey(int key, boolean anyFocused) {
         if (key != ClientSettingsPanel.clientSettings.getKey() || anyFocused || isOnTypingScreen())
             return;
 
@@ -221,7 +218,7 @@ public class Sputnik implements ClientModInitializer {
         }
     }
 
-    // manejar la lógica de apertura del editor de elementos del hud, con la misma lógica que handleClickGUIKey()
+    // manejar la lógica de apertura del editor de elementos del hud, con la misma lógica que handleClickGuiKey()
     private void handleHudEditorKey(int key, boolean anyFocused) {
         Hud hud = ModuleManager.INSTANCE.getModuleByClass(Hud.class);
         if (key != hud.editorKey.getValue() || anyFocused || isOnTypingScreen()) return;

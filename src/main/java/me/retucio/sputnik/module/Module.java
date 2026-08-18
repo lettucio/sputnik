@@ -83,10 +83,6 @@ public class Module {
         this.bind.setDefaultValue(key);
 
         // puto marcos
-        // la clave tiene que salir igual que en ConfigManager#getSettingKey, o sea con los
-        // nombres internos: Module#getName ya lo es, pero en los ajustes el traducido es
-        // getName() y el interno getTrueName(). si no cuadran no se encuentra la tecla
-        // guardada y se le pisa al usuario con la de por defecto
         if (ConfigManager.INSTANCE.getConfig().settings
                 .get(this.getName() + ":" + bind.getTrueName()) == null)
             this.bind.setValue(key);

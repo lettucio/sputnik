@@ -3,7 +3,6 @@ package me.retucio.sputnik.util;
 
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
@@ -40,38 +39,36 @@ public class Lists {
     public static final List<Color> colorList = new ArrayList<>();
     public static final List<String> fontList = new ArrayList<>();
 
-    // intentar traducir nombres y fallar miserablemente
+    // estos mapas guardan la CLAVE de traducción, no el texto ya traducido: son los nombres
+    // internos de las opciones y por tanto claves de la config. (ver ListSetting#getConfigName).
+    // antes se resolvía aquí con Component#translatable, pero esto corre en la inicialización
+    // del mod, cuando Language todavía es el en_us de vanilla: salían los nombres en inglés
+    // pasara lo que pasara. ahora se traducen al mostrarlos (ListSetting#getDisplayName)
     public static void init() {
         entityNames = getMapOfLists(entityList,
-                entityList.stream().map(entity -> Component.translatable(
-                        entity.getDescriptionId()
-                ).getString()).toList());
+                entityList.stream().map(EntityType::getDescriptionId).toList());
 
         particleNames = getMapOfLists(particleList,
-                particleList.stream().map(particle -> Component.translatable(
+                particleList.stream().map(particle ->
                         BuiltInRegistries.PARTICLE_TYPE.getKey(particle).toLanguageKey()
-                ).getString()).toList());
+                ).toList());
 
         itemNames = getMapOfLists(itemList,
-                itemList.stream().map(item -> Component.translatable(
-                        item.getDescriptionId()
-                ).getString()).toList());
+                itemList.stream().map(Item::getDescriptionId).toList());
 
         blockNames = getMapOfLists(blockList,
-                blockList.stream().map(block -> Component.translatable(
-                        block.getDescriptionId()
-                ).getString()).toList());
+                blockList.stream().map(Block::getDescriptionId).toList());
 
         soundNames = getMapOfLists(soundList,
-                soundList.stream().map(sound -> Component.translatable(
+                soundList.stream().map(sound ->
                         sound.location().toShortLanguageKey()
-                ).getString()).toList());
+                ).toList());
         soundNames.replace(SoundEvents.EMPTY, "NINGUNO");
 
         screenNames = getMapOfLists(screenList,
-                screenList.stream().map(screen -> Component.translatable(
+                screenList.stream().map(screen ->
                         BuiltInRegistries.MENU.getKey(screen).toLanguageKey()
-                ).getString()).toList());
+                ).toList());
 
         colorList.addAll(Arrays.asList(
                 RED, ORANGE, YELLOW, LIME, GREEN, CYAN,
