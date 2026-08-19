@@ -11,7 +11,7 @@ import me.retucio.sputnik.module.setting.settings.ColorSetting;
 import me.retucio.sputnik.module.setting.settings.EnumSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.ChatUtil;
-import me.retucio.sputnik.util.EntityUtil;
+import me.retucio.sputnik.util.RotationUtil;
 import me.retucio.sputnik.util.render.RenderUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -278,14 +278,18 @@ public class PacketMine extends Module {
                 return false;
             }
 
-            rotate();
+            Runnable mine = () -> {
+                mc.gameMode.startPrediction(mc.level, sequence ->
+                        new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, dir, sequence));
+                mc.gameMode.startPrediction(mc.level, sequence ->
+                        new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, pos, dir, sequence));
+            };
 
-            mc.gameMode.startPrediction(mc.level, sequence ->
-                    new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, dir, sequence));
+            RotationUtil.Mode rotation = getRotationMode();
+            if (rotation == null) mine.run();
+            else RotationUtil.lookAt(RotationUtil.NORMAL, Vec3.atLowerCornerOf(pos), 0, rotation, mine);
+
             mining = true;
-            mc.gameMode.startPrediction(mc.level, sequence ->
-                    new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, pos, dir, sequence));
-
             return true;
         }
 
@@ -303,13 +307,12 @@ public class PacketMine extends Module {
             );
         }
 
-        private void rotate() {
-            Vec3 pos = Vec3.atLowerCornerOf(this.pos);
-            switch (rotate.getValue()) {
-                case CLIENT -> EntityUtil.lookAtClient(pos);
-                case SERVER -> EntityUtil.lookAtServer(pos);
-                case BOTH -> EntityUtil.lookAt(pos);
-            }
+        private RotationUtil.Mode getRotationMode() {
+            return switch (rotate.getValue()) {
+                case CLIENT, BOTH -> RotationUtil.Mode.CLIENT;
+                case SERVER -> RotationUtil.Mode.SILENT;
+                case NONE -> null;
+            };
         }
 
         public boolean shouldRetry() {

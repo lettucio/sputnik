@@ -3,7 +3,6 @@ package me.retucio.sputnik.util;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -87,25 +86,6 @@ public class EntityUtil {
         double diffXZ = Math.sqrt(diffX * diffX + diffZ * diffZ);
 
         return mc.player.getXRot() + Mth.wrapDegrees((float) -Math.toDegrees(Math.atan2(diffY, diffXZ)) - mc.player.getXRot());
-    }
-
-    public static void lookAt(Vec3 pos) {
-        lookAtClient(pos);
-        lookAtServer(pos);
-    }
-
-    public static void lookAtClient(Vec3 pos) {
-        mc.player.setYRot((float) getYaw(pos));
-        mc.player.setXRot((float) getPitch(pos));
-    }
-
-    public static void lookAtServer(Vec3 pos) {
-        mc.getConnection().send(new ServerboundMovePlayerPacket.Rot(
-                (float) getYaw(pos),
-                (float) getPitch(pos),
-                mc.player.onGround(),
-                mc.player.horizontalCollision
-        ));
     }
 
     public static Vec3 getHorizontalVelocity(double bps) {

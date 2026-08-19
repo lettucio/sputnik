@@ -7,6 +7,8 @@ import me.retucio.sputnik.command.CommandManager;
 import me.retucio.sputnik.command.commands.BindCommand;
 
 import me.retucio.sputnik.config.ConfigManager;
+import me.retucio.sputnik.config.ProfileManager;
+import me.retucio.sputnik.macro.MacroManager;
 
 import me.retucio.sputnik.event.ShutdownEvent;
 import me.retucio.sputnik.event.interact.OpenScreenEvent;
@@ -17,6 +19,7 @@ import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.client.Hud;
 
+import me.retucio.sputnik.ui.hud.HudEditor;
 import me.retucio.sputnik.ui.hud.HudRenderer;
 import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.hud.HudEditorScreen;
@@ -99,12 +102,17 @@ public class Sputnik implements ClientModInitializer {
         EVENT_BUS.subscribe(MiscUtil.class);
         EVENT_BUS.subscribe(NetworkUtil.class);
         EVENT_BUS.subscribe(RenderUtil.class);
+        EVENT_BUS.subscribe(RotationUtil.class);
 
         EVENT_BUS.subscribe(BlockIterator.class);
 
         Lists.init();
 
         HudRenderer.INSTANCE = new HudRenderer();
+        HudEditor.INSTANCE = new HudEditor();
+
+        MacroManager.INSTANCE = new MacroManager();
+        ProfileManager.INSTANCE = new ProfileManager();
 
         CapeManager.INSTANCE = new CapeManager();
         EVENT_BUS.post(new LoadCapeManagerEvent());
@@ -151,11 +159,12 @@ public class Sputnik implements ClientModInitializer {
         // prevenir interrumpir combos de F3
         if (key == GLFW.GLFW_KEY_F3) return;
 
-        boolean anyFocused = isAnySettingButtonFocused() || ClickGui.INSTANCE.getSearchBar().isFocused();
+        boolean anyFocused = isAnySettingButtonFocused() || ClickGui.INSTANCE.isCapturingInput();
         ClickGui.INSTANCE.setAnyFocused(anyFocused);
 
         if (action != GLFW.GLFW_RELEASE) {
             if (BindCommand.onKeyPress(key)) return;
+            if (action == GLFW.GLFW_PRESS && MacroManager.INSTANCE.onKeyPress(key)) return;
             if (action == GLFW.GLFW_PRESS) {
                 handleModuleToggle(key, anyFocused);
                 handleClickGuiKey(key, anyFocused);

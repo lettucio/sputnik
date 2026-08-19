@@ -120,8 +120,6 @@ public class PacketDelay extends Module {
 
     @EventListener
     private void onJoinWorld(JoinWorldEvent event) {
-        // el aviso iba sin condición, así que el módulo se apagaba solo al entrar
-        // a cualquier mundo, servidores incluidos
         if (!MiscUtil.isSingleplayer()) return;
 
         ChatUtil.error(Component.translatable("sputnik.module.packetdelay.singleplayer"));

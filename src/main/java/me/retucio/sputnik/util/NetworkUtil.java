@@ -107,9 +107,9 @@ public class NetworkUtil {
         mc.player.setShiftKeyDown(wasSneaking);
     }
 
-    // colocar un bloque
+    // colocar un bloque, con rotate a null para no rotar
     public static boolean placeBlock(BlockPos blockPos, InteractionHand hand, int slot,
-                                     boolean rotateClient, boolean rotateServer, boolean swingHand,
+                                     RotationUtil.Mode rotate, int rotationPriority, boolean swingHand,
                                      boolean checkEntities, boolean swapBack)
     {
         if (slot < 0 || slot > 8 || mc.player == null) return false;
@@ -135,17 +135,19 @@ public class NetworkUtil {
         BlockHitResult bhr = new BlockHitResult(hitPos, side.getOpposite(), neighbour, false);
         int prevSlot = mc.player.getInventory().getSelectedSlot();
 
-        if (rotateClient) EntityUtil.lookAtClient(hitPos);
-        if (rotateServer) EntityUtil.lookAtServer(hitPos);
+        Runnable place = () -> {
+            mc.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
 
-        mc.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+            interactBlock(bhr, hand, swingHand);
 
-        interactBlock(bhr, hand, swingHand);
+            if (swapBack) {
+                mc.player.getInventory().setSelectedSlot(prevSlot);
+                mc.getConnection().send(new ServerboundSetCarriedItemPacket(prevSlot));
+            }
+        };
 
-        if (swapBack) {
-            mc.player.getInventory().setSelectedSlot(prevSlot);
-            mc.getConnection().send(new ServerboundSetCarriedItemPacket(prevSlot));
-        }
+        if (rotate == null) place.run();
+        else RotationUtil.lookAt(rotationPriority, hitPos, 0, rotate, place);
 
         return true;
     }

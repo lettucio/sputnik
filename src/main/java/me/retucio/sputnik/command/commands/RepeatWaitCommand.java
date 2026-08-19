@@ -6,7 +6,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -14,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 public class RepeatWaitCommand extends Command {
 
     public RepeatWaitCommand() {
-        super("repesperar", Component.translatable("sputnik.commands.repeatwait.desc").getString(), "repeatwait");
+        super("repesperar", "sputnik.commands.repeatwait.desc", "repeatwait");
     }
 
     @Override

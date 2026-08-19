@@ -6,6 +6,7 @@ import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
+import me.retucio.sputnik.util.RotationUtil;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 
 /**
@@ -30,8 +31,7 @@ public class Rotations extends Module {
     public void onTick() {
         if (mc.player == null) return;
 
-        mc.player.setYRot(yaw.getFloatValue());
-        mc.player.setXRot(pitch.getFloatValue());
+        RotationUtil.request(RotationUtil.HIGHEST, yaw.getFloatValue(), pitch.getFloatValue(), RotationUtil.Mode.CLIENT);
 
         if (serverSide.getValue())
             mc.player.connection.send(

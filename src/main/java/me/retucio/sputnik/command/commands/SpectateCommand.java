@@ -7,7 +7,6 @@ import me.retucio.sputnik.command.args.EntityArgumentType;
 import me.retucio.sputnik.event.input.KeyEvent;
 import me.retucio.sputnik.util.EntityUtil;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import org.lwjgl.glfw.GLFW;
 
@@ -16,7 +15,7 @@ import java.awt.*;
 public class SpectateCommand extends Command {
 
     public SpectateCommand() {
-        super("espectar", Component.translatable("sputnik.commands.spectate.desc").getString(), "spectate", "spec");
+        super("espectar", "sputnik.commands.spectate.desc", "spectate", "spec");
     }
 
     @Override

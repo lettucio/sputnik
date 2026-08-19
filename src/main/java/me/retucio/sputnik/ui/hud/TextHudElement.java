@@ -37,7 +37,7 @@ public abstract class TextHudElement extends HudElement {
 
     protected void drawEditorBackground(GuiGraphicsExtractor gui) {
         int bgColor = visible ? Colors.visibleHudElementColor.getRGB() : Colors.disabledHudElementColor.getRGB();
-        int outlineColor = HudEditorScreen.INSTANCE != null && HudEditorScreen.INSTANCE.isSelected(this)
+        int outlineColor = HudEditor.INSTANCE != null && HudEditor.INSTANCE.isSelected(this)
                 ? Colors.selectedHudElementOutlineColor.getRGB()
                 : Colors.unselectedHudElementOutlineColor.getRGB();
 

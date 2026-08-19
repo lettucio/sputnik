@@ -158,6 +158,7 @@ public class Module {
     // onDisable no miraba notify.getValue(), así que avisaba aunque estuviera desactivado
     private void notifyToggle(boolean on) {
         if (!notify.getValue()) return;
+        if (ConfigManager.INSTANCE != null && ConfigManager.INSTANCE.isApplying()) return;
 
         String key = on ? "sputnik.module.toggled.on" : "sputnik.module.toggled.off";
         Component message = Component.translatable(key, getDisplayName());

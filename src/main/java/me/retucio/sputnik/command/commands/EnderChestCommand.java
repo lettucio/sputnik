@@ -16,7 +16,7 @@ public class EnderChestCommand extends Command {
     private boolean shouldOpenEchest = false;
 
     public EnderChestCommand() {
-        super("echest", Component.translatable("sputnik.commands.echest.desc").getString(), "ec", "enderchest");
+        super("echest", "sputnik.commands.echest.desc", "ec", "enderchest");
     }
 
     @Override

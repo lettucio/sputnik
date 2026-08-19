@@ -5,6 +5,7 @@ import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
+import me.retucio.sputnik.util.RotationUtil;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -73,13 +74,11 @@ public class SpearKill extends Module {
             float yaw = (float) (Math.toDegrees(Math.atan2(toTarget.z, toTarget.x)) - 90.0);
             float pitch = (float) -Math.toDegrees(Math.asin(toTarget.y));
 
-            mc.player.setYRot(yaw);
-            mc.player.setYHeadRot(yaw);
-            mc.player.setXRot(pitch);
+            RotationUtil.request(RotationUtil.HIGH, yaw, pitch, RotationUtil.Mode.CLIENT);
 
             if (heldTicks >= 10) {
                 double lungeSpeed = speed.getValue();
-                Vec3 viewDir = Vec3.directionFromRotation(mc.player.getXRot(), mc.player.getYRot());
+                Vec3 viewDir = Vec3.directionFromRotation(pitch, yaw);
                 mc.player.setSprinting(true);
                 mc.player.setDeltaMovement(viewDir.scale(lungeSpeed));
             }

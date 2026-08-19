@@ -47,19 +47,31 @@ public class ClientConfig {
     // amigos: uuid -> nombre
     public Map<String, String> friends = new HashMap<>();
 
+    public List<MacroData> macros = new ArrayList<>();
+
+    // perfil cargado actualmente, vacío si es la config. suelta
+    public String currentProfile = "";
+
     public ClientConfig() {
         EVENT_BUS.subscribe(this);
     }
 
+    // mientras se aplica una config. los cambios vienen de ella, así que reescribirla es
+    // como poco redundante, y al cambiar de perfil pisaba lo que aún no se había aplicado
+    private static boolean isApplying() {
+        return ConfigManager.INSTANCE != null && ConfigManager.INSTANCE.isApplying();
+    }
+
     @EventListener
     public void onToggleModule(ToggleModuleEvent event) {
+        if (isApplying()) return;
         ConfigManager.INSTANCE.setModuleState(event.getModule());
     }
 
     @SuppressWarnings("rawtypes")
     @EventListener
     public void onUpdateSetting(UpdateSettingEvent event) {
-        if (mc == null || !event.shouldSave()) return;
+        if (mc == null || !event.shouldSave() || isApplying()) return;
 
         // guardar ajustes con su respectivo tipo de valor, en formato "nombreMódulo:nombreAjuste"
         Object value = null;
@@ -153,6 +165,7 @@ public class ClientConfig {
 
     @EventListener
     public void onAddFriend(FriendEvent.Add event) {
+        if (isApplying()) return;
         String uuid = event.getFriend().getUuid().toString();
         String name = event.getFriend().getName();
         if (!friends.containsKey(uuid)) {
@@ -163,11 +176,16 @@ public class ClientConfig {
 
     @EventListener
     public void onRemoveFriend(FriendEvent.Remove event) {
+        if (isApplying()) return;
         friends.remove(event.getFriend().getUuid().toString());
         ConfigManager.INSTANCE.markDirty();
     }
 
     public record PanelData(int x, int y, boolean extended) implements Serializable {
+        @Serial private static final long serialVersionUID = 1L;
+    }
+
+    public record MacroData(String name, int key, List<String> lines) implements Serializable {
         @Serial private static final long serialVersionUID = 1L;
     }
 }

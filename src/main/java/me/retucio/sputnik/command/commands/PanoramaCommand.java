@@ -57,7 +57,7 @@ public class PanoramaCommand extends Command {
     @Nullable Path dir = null;
 
     public PanoramaCommand() {
-        super("panorama", Component.translatable("sputnik.commands.panorama.desc").getString());
+        super("panorama", "sputnik.commands.panorama.desc");
     }
 
     private void takeScreenshot() {

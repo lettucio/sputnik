@@ -1,12 +1,10 @@
 package me.retucio.sputnik.module.modules.camera;
 
-import com.github.retucio.neutrino.EventListener;
-import me.retucio.sputnik.event.network.PacketEvent;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.EnumSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
-import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import me.retucio.sputnik.util.RotationUtil;
 
 
 /**
@@ -47,18 +45,7 @@ public class Autism extends Module {
         if (direction.is(RotationDirection.COUNTERCLOCKWISE))
             yaw -= interval.getFloatValue();
 
-        mc.getConnection().send(new ServerboundMovePlayerPacket.Rot(
-                yaw,
-                mc.player.getXRot(),
-                mc.player.onGround(),
-                mc.player.horizontalCollision
-        ));
-    }
-
-    @EventListener
-    private void onPacketSend(PacketEvent.Send event) {
-        if (event.getPacket() instanceof ServerboundMovePlayerPacket.Rot packet
-                && packet.getYRot(yaw) != yaw) event.cancel();
+        RotationUtil.requestYaw(RotationUtil.HIGHEST, yaw, RotationUtil.Mode.SILENT);
     }
 
     private enum RotationDirection {

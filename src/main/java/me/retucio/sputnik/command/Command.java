@@ -9,6 +9,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
@@ -20,12 +21,14 @@ public abstract class Command {
 
     protected static final Minecraft mc = Minecraft.getInstance();
 
-    private final String name, description;
+    private final String name, descriptionKey;
     private final List<String> aliases;
 
-    public Command(String name, String description, String... aliases) {
+    // la descripción se guarda como clave de traducción, no como texto ya resuelto: los comandos
+    // se construyen antes de que se cargue el idioma, así que hay que traducirla al mostrarla
+    public Command(String name, String descriptionKey, String... aliases) {
         this.name = name;
-        this.description = description;
+        this.descriptionKey = descriptionKey;
         this.aliases = List.of(aliases);
     }
 
@@ -56,8 +59,12 @@ public abstract class Command {
         return name;
     }
 
-    public String getDescription() {
-        return description;
+    public String getDescriptionKey() {
+        return descriptionKey;
+    }
+
+    public Component getDescription() {
+        return Component.translatable(descriptionKey);
     }
 
     public List<String> getAliases() {

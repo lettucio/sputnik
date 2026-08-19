@@ -6,7 +6,6 @@ import me.retucio.sputnik.command.args.PlayerArgumentType;
 import me.retucio.sputnik.util.MiscUtil;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 
 import java.awt.*;
 
@@ -14,7 +13,7 @@ import java.awt.*;
 public class PeekCommand extends Command {
 
     public PeekCommand() {
-        super("inventario", Component.translatable("sputnik.commands.peek.desc").getString(), "invsee", "peek", "inv");
+        super("inventario", "sputnik.commands.peek.desc", "invsee", "peek", "inv");
     }
 
     @Override

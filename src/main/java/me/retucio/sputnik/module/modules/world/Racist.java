@@ -3,6 +3,7 @@ package me.retucio.sputnik.module.modules.world;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.util.EntityUtil;
+import me.retucio.sputnik.util.RotationUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.EnderMan;
 
@@ -52,10 +53,6 @@ public class Racist extends Module {
     }
 
     private void lookAtEnderman(EnderMan enderman) {
-        double yaw = EntityUtil.getYaw(enderman);
-        double pitch = EntityUtil.getPitch(enderman, EntityUtil.Target.HEAD);
-
-        mc.player.setYRot((float) yaw);
-        mc.player.setXRot((float) pitch);
+        RotationUtil.lookAt(RotationUtil.LOW, enderman, EntityUtil.Target.HEAD, 0, RotationUtil.Mode.CLIENT);
     }
 }

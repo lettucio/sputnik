@@ -4,6 +4,7 @@ import me.retucio.sputnik.config.ConfigManager;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.client.Hud;
 import me.retucio.sputnik.ui.hud.elements.*;
+import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.misc.NotificationWidget;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -49,7 +50,7 @@ public class HudRenderer {
         addElement(new TotemsElement(), positions, visibilities);
         addElement(new ArmorElement(), positions, visibilities);
 
-        HudEditorScreen.INSTANCE.setElements(elements);
+        HudEditor.INSTANCE.setElements(elements);
     }
 
     private void addElement(HudElement element, Map<String, int[]> positions, Map<String, Boolean> visibilities) {
@@ -130,7 +131,8 @@ public class HudRenderer {
                 || !hud.isEnabled()
                 || (mc.debugEntries.isOverlayVisible() && !hud.showOnF3.getValue())
                 || (mc.gui.screen() instanceof ChatScreen && !hud.showOnChat.getValue())
-                || mc.gui.screen() instanceof HudEditorScreen;
+                || mc.gui.screen() instanceof HudEditorScreen
+                || (ClickGui.INSTANCE != null && mc.gui.screen() == ClickGui.INSTANCE && ClickGui.INSTANCE.isOnHudTab());
     }
 
     public void pushNotification(String title, String desc) {

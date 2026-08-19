@@ -5,6 +5,7 @@ import me.retucio.sputnik.event.interact.UseItemEvent;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
+import me.retucio.sputnik.util.RotationUtil;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -99,7 +100,7 @@ public class InfiniteElytra extends Module {
             }
         }
 
-        mc.player.setXRot(pitch);
+        RotationUtil.requestPitch(RotationUtil.NORMAL, pitch, RotationUtil.Mode.CLIENT);
     }
 
     @EventListener
@@ -107,7 +108,7 @@ public class InfiniteElytra extends Module {
         if (mc.player == null) return;
         if (mc.player.getItemInHand(event.getHand()).getItem() == Items.FIREWORK_ROCKET && !mc.player.isSpectator() && mc.player.isFallFlying()) {
             pitch = pitchUp.getFloatValue();
-            mc.player.setXRot(pitch);
+            RotationUtil.requestPitch(RotationUtil.NORMAL, pitch, RotationUtil.Mode.CLIENT);
             state = FlyState.PITCHING_DOWN;
             lowestY = mc.player.getY();
         }

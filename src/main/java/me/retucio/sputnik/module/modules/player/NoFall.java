@@ -11,6 +11,7 @@ import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.InventoryUtil;
 import me.retucio.sputnik.util.Lists;
+import me.retucio.sputnik.util.RotationUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -136,23 +137,23 @@ public class NoFall extends Module {
                     return;
                 }
 
-                // mirar abajo
-                mc.player.setXRot(180);
-
                 int slot = mc.player.getInventory().findSlotMatchingItem(mlgItem);
                 mc.player.getInventory().setSelectedSlot(slot);
 
                 // usar bloque
                 if (mlgItem.getItem() instanceof BlockItem) {
+                    RotationUtil.requestPitch(RotationUtil.HIGH, 90, RotationUtil.Mode.CLIENT);
                     shouldUse = true;
                     placed = true;
                     return;
                 }
 
-                // usar ítem
-                InteractionResult didPlace = mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
-                if (didPlace.consumesAction())
-                    placed = true;
+                // mirar abajo y usar el ítem cuando el servidor lo vea
+                RotationUtil.request(RotationUtil.HIGH, Float.NaN, 90, 0, RotationUtil.Mode.CLIENT, () -> {
+                    InteractionResult didPlace = mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+                    if (didPlace.consumesAction())
+                        placed = true;
+                });
             }
         }
     }

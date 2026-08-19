@@ -24,8 +24,13 @@ import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import me.retucio.sputnik.ui.widgets.Button;
 import me.retucio.sputnik.ui.widgets.Panel;
 import me.retucio.sputnik.ui.widgets.Widget;
+import me.retucio.sputnik.ui.hud.HudEditor;
+import me.retucio.sputnik.ui.screen.tabs.MacrosTab;
+import me.retucio.sputnik.ui.screen.tabs.ProfilesTab;
 import me.retucio.sputnik.ui.widgets.misc.ScrollBarWidget;
 import me.retucio.sputnik.ui.widgets.misc.SearchBarWidget;
+import me.retucio.sputnik.ui.widgets.misc.TabBarWidget;
+import me.retucio.sputnik.util.Colors;
 import me.retucio.sputnik.ui.widgets.panels.settings.FriendSettingsPanel;
 import me.retucio.sputnik.util.KeyUtil;
 
@@ -70,6 +75,10 @@ public class ClickGui extends Screen {
     private final SearchBarWidget searchBar = new SearchBarWidget(320, 10, 320, 20);
     private final List<Widget> miscWidgets = List.of(scrollBar, searchBar);
 
+    private final TabBarWidget tabBar = new TabBarWidget(this::onTabLeft);
+    private final ProfilesTab profilesTab = new ProfilesTab();
+    private final MacrosTab macrosTab = new MacrosTab();
+
     public ClickGui() {
         super(Component.translatable("sputnik.ui.clickgui.title"));
         Sputnik.EVENT_BUS.subscribe(this);
@@ -83,6 +92,27 @@ public class ClickGui extends Screen {
 
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+        switch (tabBar.getSelected()) {
+            case MODULES -> renderModules(gui, mouseX, mouseY, delta);
+            case HUD -> renderHud(gui, mouseX, mouseY);
+            case PROFILES -> profilesTab.render(gui, mouseX, mouseY, delta);
+            case MACROS -> macrosTab.render(gui, mouseX, mouseY, delta);
+        }
+
+        tabBar.render(gui, mouseX, mouseY, delta);
+
+        super.extractRenderState(gui, mouseX, mouseY, delta);
+    }
+
+    private void renderHud(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+        gui.fill(0, 0, this.width, this.height, Colors.hudEditorScreenBackgroundColor.getRGB());
+        gui.centeredText(mc.font, Component.translatable("sputnik.hud.editor.instructions"),
+                this.width / 2, this.height / 2, Colors.instructionsTextColor.getRGB());
+
+        HudEditor.INSTANCE.render(gui, mouseX, mouseY);
+    }
+
+    private void renderModules(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
         scrollBar.setWindowHeight(mc.getWindow().getGuiScaledHeight());
         scrollBar.setContentHeight(calculateContentHeight());
         scrollBar.render(gui, mouseX, mouseY, delta);
@@ -128,8 +158,6 @@ public class ClickGui extends Screen {
         filterSearchResults();
 
         renderBottomGradient(gui, scrollOffset);
-
-        super.extractRenderState(gui, mouseX, mouseY, delta);
     }
 
     // renderizar un gradiente negro leve en la parte inferior de la pantalla si el contenido excede el límite inferior de la pantalla, para indicarlo visualmente
@@ -179,18 +207,24 @@ public class ClickGui extends Screen {
         int x = (int) click.x();
         int y = (int) click.y();
 
-        miscWidgets.forEach(w -> w.mouseClicked(
-                x, y, click.button()
-        ));
+        if (tabBar.handleClick(x, y, click.button())) return super.mouseClicked(click, doubled);
 
-        // detectar clics sobre los paneles
-        friendsPanel.mouseClicked(x, y, click.button());
-        clientSettingsPanel.mouseClicked(x, y, click.button());
-        for (ModulePanel mp : modulePanels.reversed()) {
-            mp.mouseClicked(x, y, click.button());
-        }
-        for (SettingsPanel sp : new ArrayList<>(settingsPanels)) {
-            sp.mouseClicked(x, y, click.button());
+        switch (tabBar.getSelected()) {
+            case MODULES -> {
+                miscWidgets.forEach(w -> w.mouseClicked(x, y, click.button()));
+
+                friendsPanel.mouseClicked(x, y, click.button());
+                clientSettingsPanel.mouseClicked(x, y, click.button());
+                for (ModulePanel mp : modulePanels.reversed()) {
+                    mp.mouseClicked(x, y, click.button());
+                }
+                for (SettingsPanel sp : new ArrayList<>(settingsPanels)) {
+                    sp.mouseClicked(x, y, click.button());
+                }
+            }
+            case HUD -> HudEditor.INSTANCE.mouseClicked(x, y, click.button());
+            case PROFILES -> profilesTab.mouseClicked(x, y, click.button());
+            case MACROS -> macrosTab.mouseClicked(x, y, click.button());
         }
 
         return super.mouseClicked(click, doubled);
@@ -200,6 +234,13 @@ public class ClickGui extends Screen {
     public boolean mouseReleased(MouseButtonEvent click) {
         int x = (int) click.x();
         int y = (int) click.y();
+
+        if (tabBar.getSelected() == Tab.HUD) {
+            HudEditor.INSTANCE.mouseReleased(click.button());
+            return super.mouseReleased(click);
+        }
+
+        if (tabBar.getSelected() != Tab.MODULES) return super.mouseReleased(click);
 
         miscWidgets.forEach(w -> w.mouseReleased(
                 x, y, click.button()));
@@ -219,6 +260,13 @@ public class ClickGui extends Screen {
 
     @Override
     public boolean mouseDragged(@NonNull MouseButtonEvent click, double deltaX, double deltaY) {
+        if (tabBar.getSelected() == Tab.HUD) {
+            HudEditor.INSTANCE.mouseDragged((int) click.x(), (int) click.y(), click.button());
+            return super.mouseDragged(click, deltaX, deltaY);
+        }
+
+        if (tabBar.getSelected() != Tab.MODULES) return super.mouseDragged(click, deltaX, deltaY);
+
         miscWidgets.forEach(w -> w.mouseDragged(
                 (int) click.x(),
                 (int) click.y()));
@@ -233,11 +281,21 @@ public class ClickGui extends Screen {
 
     @EventListener
     public void onKey(KeyEvent event) {
-        searchBar.onKey(event.getKey(), event.getAction());
+        if (mc.gui.screen() != this) return;
+
+        switch (tabBar.getSelected()) {
+            case MODULES -> searchBar.onKey(event.getKey(), event.getAction());
+            case HUD -> {
+                if (event.getAction() != GLFW.GLFW_RELEASE) HudEditor.INSTANCE.onKey(event.getKey());
+            }
+            case PROFILES -> profilesTab.onKey(event.getKey(), event.getAction());
+            case MACROS -> macrosTab.onKey(event.getKey(), event.getAction());
+        }
     }
 
     @EventListener
     public void onMouseScroll(MouseScrollEvent event) {
+        if (tabBar.getSelected() != Tab.MODULES) return;
         miscWidgets.forEach(w -> w.mouseScrolled(
                 event.getVertical() * clientSettings.scrollSens.getValue()));
     }
@@ -477,12 +535,43 @@ public class ClickGui extends Screen {
 
     // métodos del súper
 
+    private void onTabLeft(Tab previous) {
+        if (previous == Tab.HUD) {
+            HudEditor.INSTANCE.saveAll();
+            HudEditor.INSTANCE.unselect();
+        }
+        unselect(selected);
+    }
+
+    // lo miran Sputnik#onInput y el editor del hud para no tratar las teclas que se están
+    // escribiendo como atajos de módulos
+    public boolean isCapturingInput() {
+        return searchBar.isFocused() || profilesTab.isCapturingInput() || macrosTab.isCapturingInput();
+    }
+
+    public boolean isOnHudTab() {
+        return tabBar.getSelected() == Tab.HUD;
+    }
+
+    public void closeAllSettingsPanels() {
+        for (SettingsPanel sp : new ArrayList<>(settingsPanels)) {
+            Sputnik.EVENT_BUS.post(new SettingsPanelEvent.Close(sp));
+            unselect(sp);
+        }
+        settingsPanels.clear();
+    }
+
     @Override
     public void onClose() {  // evitar que al reabrir la interfaz sin previamente haber soltado el clic, se sigan arrastrando objetos
         modulePanels.forEach(mp -> mp.mouseReleased(0, 0, 0));
         settingsPanels.forEach(sp -> sp.mouseReleased(0, 0, 0));
         scrollBar.mouseReleased(0, 0, 0);
         searchBar.mouseReleased(0, 0, 0);
+
+        if (isOnHudTab()) {
+            HudEditor.INSTANCE.saveAll();
+            HudEditor.INSTANCE.unselect();
+        }
 
         unselect(selected);
         super.onClose();
@@ -512,6 +601,7 @@ public class ClickGui extends Screen {
     public ClientSettingsPanel getClientSettingsPanel() { return clientSettingsPanel; }
     public FriendsPanel getFriendsPanel() { return friendsPanel; }
     public SearchBarWidget getSearchBar() { return searchBar; }
+    public TabBarWidget getTabBar() { return tabBar; }
     public ScrollBarWidget getScrollBar() { return scrollBar; }
 
     public void setAnyFocused(boolean anyFocused) {

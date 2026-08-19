@@ -334,8 +334,8 @@ public class Scaffold extends Module {
         if (NetworkUtil.placeBlock(
                 pos, InteractionHand.MAIN_HAND,
                 slot,
-                rotate.getValue(),
-                rotate.getValue(),
+                rotate.getValue() ? RotationUtil.Mode.CLIENT : null,
+                RotationUtil.NORMAL,
                 swingHand.getValue(),
                 true,
                 true

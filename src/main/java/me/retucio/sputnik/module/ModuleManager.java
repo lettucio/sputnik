@@ -142,6 +142,7 @@ public class ModuleManager {
     private void addNetwork() {
         add(new BungeecordSpoofer());
         add(new LogoutSpots());
+        add(new PacketCanceller());
         add(new PacketDelay());
         add(new PacketMine());
         add(new Reconnect());

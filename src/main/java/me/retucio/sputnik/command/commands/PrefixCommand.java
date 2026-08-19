@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 public class PrefixCommand extends Command {
 
     public PrefixCommand() {
-        super("prefijo", Component.translatable("sputnik.commands.prefix.desc").getString(), "prefix");
+        super("prefijo", "sputnik.commands.prefix.desc", "prefix");
     }
 
     @Override

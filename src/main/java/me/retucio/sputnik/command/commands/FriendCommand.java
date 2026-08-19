@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 public class FriendCommand extends Command {
 
     public FriendCommand() {
-        super("friend", Component.translatable("sputnik.commands.friend.desc").getString(), "amigo", "f");
+        super("friend", "sputnik.commands.friend.desc", "amigo", "f");
     }
 
     @Override

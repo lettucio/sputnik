@@ -7,7 +7,6 @@ import me.retucio.sputnik.util.interfaces.IChatComponent;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 
 import java.awt.*;
 import java.util.List;
@@ -15,7 +14,7 @@ import java.util.List;
 public class PurgeCommand extends Command {
 
     public PurgeCommand() {
-        super("purgar", Component.translatable("sputnik.commands.purge.desc").getString(), "purge");
+        super("purgar", "sputnik.commands.purge.desc", "purge");
     }
 
     @Override

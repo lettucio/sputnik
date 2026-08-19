@@ -9,12 +9,12 @@ import net.minecraft.network.chat.Component;
 public class GarbageCleanerCommand extends Command {
 
     public GarbageCleanerCommand() {
-        super("gc", Component.translatable("sputnik.commands.gc.desc").getString(), "garbagecollect");
+        super("gc", "sputnik.commands.gc.desc", "garbagecollect");
     }
 
     @Override
     public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
-        builder.executes(context -> {
+        builder.executes(ctx -> {
             System.gc();
             ChatUtil.info(Component.translatable("sputnik.commands.gc.collected"));
             return SUCCESS;

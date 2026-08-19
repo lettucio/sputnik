@@ -38,10 +38,13 @@ public class CommandManager {
         addCommand(new EnderChestCommand());
         addCommand(new FriendCommand());
         addCommand(new GarbageCleanerCommand());
+        addCommand(new HelpCommand());
+        addCommand(new MacroCommand());
         addCommand(new PanoramaCommand());
         addCommand(new PeekCommand());
         addCommand(new PluginsCommand());
         addCommand(new PrefixCommand());
+        addCommand(new ProfileCommand());
         addCommand(new PurgeCommand());
         addCommand(new RepeatCommand());
         addCommand(new RepeatWaitCommand());

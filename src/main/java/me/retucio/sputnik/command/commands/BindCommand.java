@@ -24,7 +24,7 @@ public class BindCommand extends Command {
     private static Module listeningModule = null;
 
     public BindCommand() {
-        super("bind",  Component.translatable("sputnik.commands.bind.desc").getString(), "keybind", "kb", "tecla");
+        super("bind",  "sputnik.commands.bind.desc", "keybind", "kb", "tecla");
     }
 
     @Override

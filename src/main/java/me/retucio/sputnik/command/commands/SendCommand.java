@@ -6,7 +6,6 @@ import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.mixin.accessors.ClientPacketListenerAccessor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.LastSeenMessagesTracker;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.SignedMessageBody;
@@ -19,7 +18,7 @@ import java.time.Instant;
 public class SendCommand extends Command {
 
     public SendCommand() {
-        super("enviar", Component.translatable("sputnik.commands.send.desc").getString(), "send");
+        super("enviar", "sputnik.commands.send.desc", "send");
     }
 
     @Override

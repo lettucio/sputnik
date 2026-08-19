@@ -8,8 +8,11 @@ import me.retucio.sputnik.friend.FriendManager;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.client.ClientSettingsModule;
+import me.retucio.sputnik.macro.Macro;
+import me.retucio.sputnik.macro.MacroManager;
 import me.retucio.sputnik.module.setting.*;
 import me.retucio.sputnik.module.setting.settings.*;
+import me.retucio.sputnik.ui.hud.HudElement;
 import me.retucio.sputnik.ui.hud.HudRenderer;
 import me.retucio.sputnik.ui.widgets.Panel;
 import me.retucio.sputnik.ui.widgets.panels.ExtendablePanel;
@@ -25,7 +28,9 @@ import net.minecraft.network.chat.Component;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -183,6 +188,8 @@ public class ConfigManager {
             applySearchBarPosition();
             applyExtendablePanels();
             applyFriends();
+            applyMacros();
+            applyHudElements();
 
             Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.applied", "ajustes aplicados"));
         } catch (Exception e) {
@@ -199,9 +206,42 @@ public class ConfigManager {
     }
 
     // true mientras se está cargando la config. sobre los ajustes. lo mira KeySetting para no
-    // tratar las teclas guardadas como si el usuario las acabara de asignar
+    // tratar las teclas guardadas como si el usuario las acabara de asignar, y ClientConfig
+    // para no reescribir en la config. lo que se le está aplicando
     public boolean isApplying() {
         return applying;
+    }
+
+    // sustituye la config. viva por otra y la vuelca sobre el estado actual del cliente
+    public void replaceConfig(ClientConfig newConfig) {
+        applying = true;
+        try {
+            resetLiveState();
+        } finally {
+            applying = false;
+        }
+
+        setConfig(newConfig);
+        loaded = false;
+        applyConfig();
+        save();
+    }
+
+    // lo que no venga en la config. nueva tiene que quedarse en su valor por defecto, no en
+    // el que tuviera el perfil anterior
+    private void resetLiveState() {
+        if (ClickGui.INSTANCE != null) ClickGui.INSTANCE.closeAllSettingsPanels();
+
+        for (Module module : ModuleManager.INSTANCE.getModules()) {
+            module.setEnabled(false);
+            module.getSettings().forEach(Setting::reset);
+        }
+        ClientSettingsPanel.clientSettings.getSettings().forEach(Setting::reset);
+
+        for (Friend friend : new ArrayList<>(FriendManager.INSTANCE.getFriends()))
+            FriendManager.INSTANCE.remove(friend);
+
+        MacroManager.INSTANCE.setMacros(List.of());
     }
 
     // obtener configuración actual
@@ -258,6 +298,20 @@ public class ConfigManager {
         markDirty();
     }
 
+    public void setMacros(List<Macro> macros) {
+        ensureConfig();
+        config.macros = macros.stream()
+                .map(macro -> new ClientConfig.MacroData(macro.getName(), macro.getKey(), List.copyOf(macro.getLines())))
+                .toList();
+        markDirty();
+    }
+
+    public void setCurrentProfile(String name) {
+        ensureConfig();
+        config.currentProfile = name;
+        markDirty();
+    }
+
 
     // ------------------ APLICAR AJUSTES ------------------
 
@@ -269,6 +323,26 @@ public class ConfigManager {
         });
         Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.friends",
                 "amigos aplicados"));
+    }
+
+    public void applyMacros() {
+        MacroManager.INSTANCE.setMacros(config.macros.stream()
+                .map(data -> new Macro(data.name(), data.key(), data.lines()))
+                .toList());
+    }
+
+    // el HudRenderer coloca sus elementos al construirse, pero al cambiar de perfil ya existen
+    public void applyHudElements() {
+        if (HudRenderer.INSTANCE == null) return;
+
+        for (HudElement element : HudRenderer.INSTANCE.getElements()) {
+            int[] position = config.hudPositions.get(element.getId());
+            if (position != null && position.length == 2) element.setPosition(position[0], position[1]);
+            else element.resetPosition();
+
+            Boolean visible = config.hudVisibilities.get(element.getId());
+            element.setVisible(visible == null || visible);
+        }
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

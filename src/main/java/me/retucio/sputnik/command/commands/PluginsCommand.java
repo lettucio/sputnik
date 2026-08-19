@@ -24,7 +24,7 @@ public class PluginsCommand extends Command {
     private boolean scanning = false;
 
     public PluginsCommand() {
-        super("plugins", Component.translatable("sputnik.commands.plugins.desc").getString(), "pl", "serverplugins");
+        super("plugins", "sputnik.commands.plugins.desc", "pl", "serverplugins");
         Sputnik.EVENT_BUS.subscribe(this);
     }
 

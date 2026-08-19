@@ -3,16 +3,26 @@ package me.retucio.sputnik.util;
 
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.ProtocolInfo;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
+import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
+import net.minecraft.network.protocol.game.GameProtocols;
+import net.minecraft.network.protocol.handshake.HandshakeProtocols;
+import net.minecraft.network.protocol.login.LoginProtocols;
+import net.minecraft.network.protocol.status.StatusProtocols;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import org.jspecify.annotations.NonNull;
 
 import java.awt.*;
 import java.util.*;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static me.retucio.sputnik.util.Colors.*;
 
@@ -36,14 +46,14 @@ public class Lists {
     public static final List<MenuType<?>> screenList = BuiltInRegistries.MENU.stream().toList();
     public static Map<MenuType<?>, String> screenNames;
 
+    public static List<PacketType<? extends @NonNull Packet<?>>> c2sPacketList = new ArrayList<>();
+    public static Map<PacketType<? extends @NonNull Packet<?>>, String> c2sPacketNames = new HashMap<>();
+    public static List<PacketType<? extends @NonNull Packet<?>>> s2cPacketList = new ArrayList<>();
+    public static Map<PacketType<? extends @NonNull Packet<?>>, String> s2cPacketNames = new HashMap<>();
+
     public static final List<Color> colorList = new ArrayList<>();
     public static final List<String> fontList = new ArrayList<>();
 
-    // estos mapas guardan la CLAVE de traducción, no el texto ya traducido: son los nombres
-    // internos de las opciones y por tanto claves de la config. (ver ListSetting#getConfigName).
-    // antes se resolvía aquí con Component#translatable, pero esto corre en la inicialización
-    // del mod, cuando Language todavía es el en_us de vanilla: salían los nombres en inglés
-    // pasara lo que pasara. ahora se traducen al mostrarlos (ListSetting#getDisplayName)
     public static void init() {
         entityNames = getMapOfLists(entityList,
                 entityList.stream().map(EntityType::getDescriptionId).toList());
@@ -81,6 +91,31 @@ public class Lists {
                 "deja-vu-sans-mono", "new-times-roman", "roboto", "segoe-ui",
                 "ubuntu"
         ));
+
+        Stream.of(
+                        StatusProtocols.CLIENTBOUND_TEMPLATE,
+                        LoginProtocols.CLIENTBOUND_TEMPLATE,
+                        ConfigurationProtocols.CLIENTBOUND_TEMPLATE,
+                        GameProtocols.CLIENTBOUND_TEMPLATE
+                )
+                .map(ProtocolInfo.DetailsProvider::details)
+                .forEach(details -> details.listPackets((type, _) -> {
+                    s2cPacketList.add(type);
+                    s2cPacketNames.put(type, type.id().toShortString());
+                }));
+
+        Stream.of(
+                        HandshakeProtocols.SERVERBOUND_TEMPLATE,
+                        StatusProtocols.SERVERBOUND_TEMPLATE,
+                        LoginProtocols.SERVERBOUND_TEMPLATE,
+                        ConfigurationProtocols.SERVERBOUND_TEMPLATE,
+                        GameProtocols.SERVERBOUND_TEMPLATE
+                )
+                .map(ProtocolInfo.DetailsProvider::details)
+                .forEach(details -> details.listPackets((type, _) -> {
+                    c2sPacketList.add(type);
+                    c2sPacketNames.put(type, type.id().toShortString());
+                }));
     }
 
     public static <T> Map<T, Boolean> allTrue(List<T> options) {

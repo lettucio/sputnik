@@ -1,5 +1,6 @@
 package me.retucio.sputnik.util;
 
+import com.github.retucio.neutrino.EventListener;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.command.CommandManager;
@@ -15,6 +16,7 @@ public class ChatUtil {
     private static final Minecraft mc = Minecraft.getInstance();
     private static String prefix = getDefaultPrefix();
 
+    @EventListener
     public static void onLoadModuleManager(LoadModuleManagerEvent event) {
         prefix = Colors.getFormatting(Colors.mainColor) + "[" + ClientSettingsPanel.clientSettings.chatName.getValue() + "] ";
     }

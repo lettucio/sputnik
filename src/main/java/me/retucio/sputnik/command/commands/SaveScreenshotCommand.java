@@ -14,7 +14,7 @@ import java.io.IOException;
 public class SaveScreenshotCommand extends Command {
 
     public SaveScreenshotCommand() {
-        super("guardarcaptura", Component.translatable("sputnik.commands.savescreenshot.desc").getString(), "savescreenshot");
+        super("guardarcaptura", "sputnik.commands.savescreenshot.desc", "savescreenshot");
     }
 
     @Override

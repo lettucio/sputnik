@@ -234,11 +234,22 @@ public class CrystalAura extends Module {
 
     private void doBreak() {
         if (breakTimer > 0) return;
+
+        List<Entity> crystals = new ArrayList<>();
         for (Entity entity : mc.level.getEntities().getAll()) {
             if (!(entity instanceof EndCrystal) || entity.distanceTo(mc.player) > mc.player.entityInteractionRange()) continue;
-            if (rotateToBreak.getValue()) EntityUtil.lookAt(entity.getEyePosition());
-            mc.gameMode.attack(mc.player, entity);
+            crystals.add(entity);
         }
+
+        if (!crystals.isEmpty()) {
+            Runnable attack = () -> crystals.forEach(crystal -> mc.gameMode.attack(mc.player, crystal));
+
+            // solo se puede apuntar a uno, así que se rompen todos rotando solo al primero
+            if (rotateToBreak.getValue())
+                RotationUtil.lookAt(RotationUtil.HIGH, crystals.getFirst().getEyePosition(), attack);
+            else attack.run();
+        }
+
         breakTimer = breakDelay.getIntValue();
     }
 
@@ -254,8 +265,11 @@ public class CrystalAura extends Module {
             return;
         }
 
-        if (rotateToPlace.getValue()) EntityUtil.lookAt(Vec3.atCenterOf(result.getBlockPos()));
-        mc.gameMode.startPrediction(mc.level, (sequence) -> new ServerboundUseItemOnPacket(hand, result, sequence));
+        Runnable place = () -> mc.gameMode.startPrediction(mc.level, (sequence) -> new ServerboundUseItemOnPacket(hand, result, sequence));
+
+        if (rotateToPlace.getValue())
+            RotationUtil.lookAt(RotationUtil.HIGH, Vec3.atCenterOf(result.getBlockPos()), place);
+        else place.run();
     }
 
     private void placeObby(BlockPos pos) {
@@ -273,8 +287,11 @@ public class CrystalAura extends Module {
         BlockPos supportPos = pos.below();
         BlockHitResult result = new BlockHitResult(Vec3.atCenterOf(supportPos), Direction.UP, supportPos, false);
 
-        if (rotateToPlace.getValue()) EntityUtil.lookAt(Vec3.atCenterOf(pos));
-        mc.gameMode.startPrediction(mc.level, (sequence) -> new ServerboundUseItemOnPacket(hand, result, sequence));
+        Runnable place = () -> mc.gameMode.startPrediction(mc.level, (sequence) -> new ServerboundUseItemOnPacket(hand, result, sequence));
+
+        if (rotateToPlace.getValue())
+            RotationUtil.lookAt(RotationUtil.HIGH, Vec3.atCenterOf(pos), place);
+        else place.run();
     }
 
     private void doAutoSelect(Item item) {

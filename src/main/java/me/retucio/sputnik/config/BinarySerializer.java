@@ -14,7 +14,8 @@ import java.util.Map;
 public class BinarySerializer {
 
     private static final int MAGIC_NUMBER = 0x53505554;  // "SPUT"
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
+    private static final int MIN_VERSION = 2;
 
     private static final byte TYPE_NULL = 0;
     private static final byte TYPE_BOOLEAN = 1;
@@ -72,6 +73,8 @@ public class BinarySerializer {
         writeStringBooleanMap(out, config.hudVisibilities);
         writeStringStringMap(out, config.hudImagePaths);
         writeStringStringMap(out, config.friends);
+        writeMacros(out, config.macros);
+        writeString(out, config.currentProfile);
 
         if (config.searchBarPosition != null) {
             out.writeBoolean(true);
@@ -104,9 +107,8 @@ public class BinarySerializer {
                         "formato de archivo inválido: %s", magic));
             }
 
-            // todo: sustituir por lógica de migración en vez de simplemente no aceptarlo
             int version = in.readInt();
-            if (version != VERSION) {
+            if (version < MIN_VERSION || version > VERSION) {
                 throw new IOException(I18nUtil.fmt("sputnik.config.error.invalidversion",
                         "versión inválida: %s", version));
             }
@@ -123,6 +125,9 @@ public class BinarySerializer {
             Map<String, String> hudImagePaths = readStringStringMap(in);
             Map<String, String> friends = readStringStringMap(in);
 
+            List<ClientConfig.MacroData> macros = version >= 3 ? readMacros(in) : new ArrayList<>();
+            String currentProfile = version >= 3 ? readString(in) : "";
+
             // leer pos. de la barra de búsqueda
             int[] searchBarPosition = in.readBoolean()
                     ? new int[]{in.readInt(), in.readInt()}
@@ -137,6 +142,8 @@ public class BinarySerializer {
             config.hudVisibilities = hudVisibilities;
             config.hudImagePaths = hudImagePaths;
             config.friends = friends;
+            config.macros = macros;
+            config.currentProfile = currentProfile == null ? "" : currentProfile;
             if (searchBarPosition != null) config.searchBarPosition = searchBarPosition;
 
             return config;
@@ -384,6 +391,35 @@ public class BinarySerializer {
             map.put(key, value);
         }
         return map;
+    }
+
+    private static void writeMacros(DataOutputStream out, List<ClientConfig.MacroData> macros)
+            throws IOException {
+        if (macros == null) {
+            out.writeInt(0);
+            return;
+        }
+        out.writeInt(macros.size());
+        for (ClientConfig.MacroData macro : macros) {
+            writeString(out, macro.name());
+            out.writeInt(macro.key());
+            out.writeInt(macro.lines().size());
+            for (String line : macro.lines()) writeString(out, line);
+        }
+    }
+
+    private static List<ClientConfig.MacroData> readMacros(DataInputStream in) throws IOException {
+        int size = in.readInt();
+        List<ClientConfig.MacroData> macros = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            String name = readString(in);
+            int key = in.readInt();
+            int lineCount = in.readInt();
+            List<String> lines = new ArrayList<>(lineCount);
+            for (int j = 0; j < lineCount; j++) lines.add(readString(in));
+            macros.add(new ClientConfig.MacroData(name, key, lines));
+        }
+        return macros;
     }
 
     private static void writeString(DataOutputStream out, String str) throws IOException {
