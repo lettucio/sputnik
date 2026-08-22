@@ -221,6 +221,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
                 case SliderButton sliderButton -> text += ": " + sliderButton.df.format((sliderButton.getSetting()).getValue());
                 case CycleButton<?> cycleButton -> text += ": " + cycleButton.getSetting().getValue();
                 case BindButton bindButton -> text += ": " + bindButton.getSetting().getKeyName();
+                case FileButton fileButton -> text += ": " + fileButton.getSetting().getValue() + " ...";
                 case TextButton textButton -> text += ": " + textButton.getSetting().getValue();
                 case ColorButton colorButton -> text += colorButton.getSetting().getTooltipText();
                 default -> {}
@@ -307,6 +308,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
             case BooleanSetting b -> new ToggleButton(b, this, offset);
             case NumberSetting n -> new SliderButton(n, this, offset);
             case EnumSetting<?> e -> new CycleButton<>(e, this, offset);
+            case FileSetting f -> new FileButton(f, this, offset);
             case KeySetting k -> new BindButton(k, this, offset);
             case StringSetting s -> new TextButton(s, this, offset);
             case ListSetting<?> l -> new ListButton<>(l, this, offset);

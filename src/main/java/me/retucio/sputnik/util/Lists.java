@@ -46,6 +46,8 @@ public class Lists {
     public static final List<MenuType<?>> screenList = BuiltInRegistries.MENU.stream().toList();
     public static Map<MenuType<?>, String> screenNames;
 
+    public static List<PacketType<? extends Packet<?>>> packetList = new ArrayList<>();
+    public static Map<PacketType<? extends @NonNull Packet<?>>, String> packetNames = new HashMap<>();
     public static List<PacketType<? extends @NonNull Packet<?>>> c2sPacketList = new ArrayList<>();
     public static Map<PacketType<? extends @NonNull Packet<?>>, String> c2sPacketNames = new HashMap<>();
     public static List<PacketType<? extends @NonNull Packet<?>>> s2cPacketList = new ArrayList<>();
@@ -116,6 +118,11 @@ public class Lists {
                     c2sPacketList.add(type);
                     c2sPacketNames.put(type, type.id().toShortString());
                 }));
+
+        packetList.addAll(c2sPacketList);
+        packetList.addAll(s2cPacketList);
+        packetNames.putAll(c2sPacketNames);
+        packetNames.putAll(s2cPacketNames);
     }
 
     public static <T> Map<T, Boolean> allTrue(List<T> options) {

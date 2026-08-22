@@ -7,10 +7,6 @@ uniform sampler2D InSampler;
 in vec2 texCoord;
 out vec4 fragColor;
 
-// 26.2 pasó los samplers con nombre a bind groups; los uniforms van en un bloque std140
-// que rellena LsdPostProcessor cada frame. el tiempo se lleva aquí en vez de leerlo de
-// Globals.GameTime porque ese es una fracción del día (se reinicia cada 24000 ticks) y
-// animaría la distorsión lentísimo con un salto cada 20 minutos
 layout(std140) uniform LsdConfig {
     float strength;
     float seed;
