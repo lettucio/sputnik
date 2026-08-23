@@ -25,6 +25,7 @@
     "mixins.network.ServerConnectorMixin",
     "mixins.network.YggdrasilUserApiServiceMixin",
     "mixins.player.InputMixin",
+    "mixins.player.InventoryMixin",
     "mixins.player.PlayerInventoryMixin",
     "mixins.player.PlayerMixin",
     "mixins.world.BlockCollisionsMixin"

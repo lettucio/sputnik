@@ -1,20 +1,19 @@
-# v5.8
+# v5.9
 
 ## novedades
-
-nuevo tipo de ajuste: archivo seleccionable
 
 ### adiciones
 
 #### módulos nuevos:
 
-- puto gordo: come al tener hambre automáticamente
-- logger de paquetes: loguea los paquetes seleccionados
+- killaura: ataca a todo dios
+- imán de items: recoge items distantes rápidamente mediante paquetes de movimiento
 
 #### comandos nuevos:
 
 ### arreglos / mejoras
 
+- agregado las claves de traducción restantes
 
 ## problemas reconocidos
 

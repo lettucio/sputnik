@@ -91,6 +91,7 @@ public class ModuleManager {
         add(new ChestplateSwitch());
         add(new CrystalAura());
         add(new HoldAttack());
+        add(new KillAura());
         add(new MaceKill());
         add(new ProjectileTrajectories());
         add(new SpearKill());
@@ -129,6 +130,7 @@ public class ModuleManager {
         add(new Headhitters());
         add(new HitboxDesync());
         add(new InfiniteElytra());
+        add(new ItemMagnet());
         add(new Jesus());
         add(new Parkour());
         add(new ReverseStep());

@@ -53,7 +53,7 @@ public class PacketLogger extends Module {
     private final FileSetting file = sgGeneral.add(new FileSetting(
             "archivo", "archivo donde loguear los paquetes",
             "sputnik/packets.log"
-    ));
+    )).visibility(() -> mode.is(LogMode.FILE));
 
     private final BlockingQueue<String> queue = new ArrayBlockingQueue<>(QUEUE_CAPACITY);
     private final AtomicInteger dropped = new AtomicInteger();
