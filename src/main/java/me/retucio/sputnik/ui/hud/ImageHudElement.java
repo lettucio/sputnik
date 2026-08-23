@@ -3,6 +3,7 @@ package me.retucio.sputnik.ui.hud;
 import com.mojang.blaze3d.platform.NativeImage;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.module.modules.client.Hud;
+import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.Colors;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -35,7 +36,9 @@ public abstract class ImageHudElement extends HudElement {
     public void reloadTexture() {
         textureLoaded = false;
         String imagePath = getImagePath();
-        if (imagePath == null || imagePath.isEmpty()) return;
+        if (imagePath == null || imagePath.isEmpty()) {
+            return;
+        }
 
         try {
             // cargar
@@ -65,12 +68,18 @@ public abstract class ImageHudElement extends HudElement {
             }
         } catch (Exception e) {
             Sputnik.LOGGER.error(Component.translatable("sputnik.hud.error.texture", getId(), e.getMessage()).getString());
+            e.printStackTrace();
         }
     }
 
     @Override
     public void renderInGame(GuiGraphicsExtractor gui, float delta, Hud hud) {
-        if (!textureLoaded || !isVisible()) return;
+        if (getImagePath() == null || getImagePath().isEmpty()) {
+            return;
+        }
+        if (!textureLoaded || !isVisible()) {
+            return;
+        }
 
         gui.blit(
                 RenderPipelines.GUI_TEXTURED,

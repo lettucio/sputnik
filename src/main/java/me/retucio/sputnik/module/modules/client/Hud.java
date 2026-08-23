@@ -7,6 +7,7 @@ import me.retucio.sputnik.module.setting.settings.*;
 import me.retucio.sputnik.ui.hud.HudElement;
 import me.retucio.sputnik.ui.hud.HudRenderer;
 import me.retucio.sputnik.ui.hud.HudEditorScreen;
+import me.retucio.sputnik.ui.hud.elements.CustomImageElement;
 import me.retucio.sputnik.ui.hud.elements.DynoElement;
 import org.lwjgl.glfw.GLFW;
 
@@ -126,6 +127,12 @@ public class Hud extends Module {
             Dynosaurs.class, Dynosaurs.SPINOSAURUS
     ));
 
+    public FileSetting customImagePath = sgElements.add(new FileSetting(
+            "ruta de imagen",
+            "ruta de la imagen a renderizar en el elemento de imagen custom",
+            ""
+    ));
+
     public Hud() {
         super("HUD",
                 "superposición de la pantalla con info. adicional",
@@ -135,6 +142,11 @@ public class Hud extends Module {
 
         dyno.onUpdate(v -> {
             DynoElement element = (DynoElement) HudRenderer.INSTANCE.getElement(DynoElement.class);
+            if (element != null) element.reloadTexture();
+        });
+
+        customImagePath.onUpdate(v -> {
+            CustomImageElement element = (CustomImageElement) HudRenderer.INSTANCE.getElement(CustomImageElement.class);
             if (element != null) element.reloadTexture();
         });
     }

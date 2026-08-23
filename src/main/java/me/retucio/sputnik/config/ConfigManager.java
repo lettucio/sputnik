@@ -362,6 +362,7 @@ public class ConfigManager {
             case ListSetting listSetting -> applyListSetting(listSetting, value);
             case ColorSetting colorSetting -> applyColorSetting(colorSetting, value);
             case OptionSetting optionSetting -> applyOptionSetting(optionSetting, value);
+            case FileSetting fileSetting -> applyFileSetting(fileSetting, value);
             default -> Sputnik.LOGGER.warn(I18nUtil.fmt("sputnik.config.warn.unknownsetting",
                     "watafac queseso: %s", setting.getClass().getSimpleName()));
         }
@@ -477,8 +478,8 @@ public class ConfigManager {
     }
 
     private static void applyStringSetting(StringSetting setting, Object value) {
-        if (value instanceof String) {
-            setting.setValue((String) value);
+        if (value instanceof String v) {
+            setting.setValue(v);
         }
     }
 
@@ -536,6 +537,12 @@ public class ConfigManager {
     private static <T> void applyOptionSetting(OptionSetting<T> setting, Object value) {
         if (value instanceof String name) {
             setting.setValueByName(name);
+        }
+    }
+
+    private static void applyFileSetting(FileSetting setting, Object value) {
+        if (value instanceof String v) {
+            setting.setValue(v);
         }
     }
 

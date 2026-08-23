@@ -143,7 +143,8 @@ public abstract class Setting<T> {
 
     public void fireUpdateEvent() {
         Sputnik.EVENT_BUS.post(
-                new UpdateSettingEvent(this, getModule().shouldSaveSettings()));
+                new UpdateSettingEvent(this, getModule().shouldSaveSettings())
+        );
     }
 
     public void onUpdate(Consumer<T> listener) {

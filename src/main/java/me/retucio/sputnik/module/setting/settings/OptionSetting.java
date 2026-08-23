@@ -88,9 +88,7 @@ public class OptionSetting<T> extends Setting<T> {
         return displayNames;
     }
 
-    // OJO: nombre interno de la opción, o sea la clave de la config. (ver ClientConfig
-    // #onUpdateSetting). igual que en ListSetting, para las listas del juego es la clave
-    // de traducción. no traducir
+    // no traducir.
     public String getConfigName(T key) {
         if (displayNames != null && displayNames.containsKey(key)) return displayNames.get(key);
         return key != null ? key.toString() : "?";

@@ -1,4 +1,4 @@
-# v5.9
+# v6.0
 
 ## novedades
 
@@ -6,14 +6,15 @@
 
 #### módulos nuevos:
 
-- killaura: ataca a todo dios
-- imán de items: recoge items distantes rápidamente mediante paquetes de movimiento
-
 #### comandos nuevos:
+
+#### elementos del HUD nuevos:
+
+- imagen custom: imagen custom.
 
 ### arreglos / mejoras
 
-- agregado las claves de traducción restantes
+- ahora se guardan correctamente los ajustes de archivo
 
 ## problemas reconocidos
 

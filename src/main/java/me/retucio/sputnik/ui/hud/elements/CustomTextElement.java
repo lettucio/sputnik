@@ -23,8 +23,9 @@ public class CustomTextElement extends TextHudElement {
     @Override
     public String getPreviewText() {
         Hud hud = ModuleManager.INSTANCE.getModuleByClass(Hud.class);
-        if (hud != null && hud.customText != null && !hud.customText.getValue().isEmpty())
+        if (hud != null && hud.customText != null && !hud.customText.getValue().isEmpty()) {
             return hud.customText.getValue();
+        }
 
         return "texto custom";
     }

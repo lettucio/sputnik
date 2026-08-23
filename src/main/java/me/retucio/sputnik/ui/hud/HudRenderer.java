@@ -49,6 +49,7 @@ public class HudRenderer {
         addElement(new EchestElement(), positions, visibilities);
         addElement(new TotemsElement(), positions, visibilities);
         addElement(new ArmorElement(), positions, visibilities);
+        addElement(new CustomImageElement(), positions, visibilities);
 
         HudEditor.INSTANCE.setElements(elements);
     }
