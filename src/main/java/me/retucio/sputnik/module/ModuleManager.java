@@ -177,6 +177,7 @@ public class ModuleManager {
         add(new Fonts());
         add(new GlintPlus());
         add(new Hitboxes());
+        add(new ItemPhysics());
         add(new Lsd());
         add(new Nametags());
         add(new NoRender());

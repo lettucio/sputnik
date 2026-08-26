@@ -1,6 +1,6 @@
 /* code by meteorclient dev team */
 
-package me.retucio.sputnik.util.interfaces;
+package me.retucio.sputnik.mixinterfaces;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;

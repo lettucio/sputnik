@@ -2,7 +2,7 @@ package me.retucio.sputnik.mixin.mixins.screen;
 
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.network.RPackBypass;
-import me.retucio.sputnik.util.interfaces.IConfirmScreen;
+import me.retucio.sputnik.mixinterfaces.IConfirmScreen;
 
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LinearLayout;

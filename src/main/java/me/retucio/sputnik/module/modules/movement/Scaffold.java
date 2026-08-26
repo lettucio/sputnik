@@ -228,8 +228,12 @@ public class Scaffold extends Module {
 
         // seleccionar nivel Y
         double y;
-        if (mjBridge.getValue() && mjY != null && isMoving()) {
-            y = mjY;
+        if (mjBridge.getValue()) {
+            if (mjY == null || !isMoving()) {
+                // no moving (or not yet initialized): keep mjY synced to the real ground level
+                mjY = (int) Math.floor(pos.y - 0.5);
+            }
+            y = isMoving() ? mjY : (pos.y - 0.5);
         } else {
             y = pos.y - 0.5;
         }
@@ -291,14 +295,6 @@ public class Scaffold extends Module {
                         : outlineColor.getValue();
                 RenderUtil.drawBlockOutline(event.getMatrices(), block.pos, oc, lineWidth.getFloatValue(), false);
             }
-        }
-    }
-
-    @EventListener
-    private void onPlaceBlock(PlaceBlockEvent event) {
-        // guardar último valor Y para el mj bridge
-        if (mjBridge.getValue()) {
-            mjY = event.getResult().getBlockPos().getY();
         }
     }
 
@@ -377,7 +373,7 @@ public class Scaffold extends Module {
     }
 
     private boolean isMoving() {
-        return mc.player.zza  != 0
+        return mc.player.zza != 0
             || mc.player.xxa != 0;
     }
 

@@ -44,6 +44,7 @@ public class HudRenderer {
         addElement(new RotationElement(), positions, visibilities);
         addElement(new TimeElement(), positions, visibilities);
         addElement(new UptimeElement(), positions, visibilities);
+        addElement(new SpeedElement(), positions, visibilities);
 
         addElement(new DynoElement(), positions, visibilities);
         addElement(new EchestElement(), positions, visibilities);

@@ -5,7 +5,7 @@ mod para Minecraft Fabric 26.2 que añade algunas cosas QOL, mayormente relacion
 ## instalación
 
 ### para gente normal:
-1. ir a [lanzamientos](https://github.com/retuci0/sputnik/releases)
+1. ir a [lanzamientos](https://codeberg.org/retucio/sputnik/releases)
 2. selecionar la versión más reciente
 3. descargar el .jar
 4. moverlo a tu directorio de mods (probablemente `%appdata%/.minecraft/mods`)

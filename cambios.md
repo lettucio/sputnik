@@ -1,4 +1,4 @@
-# v6.0
+# v6.1
 
 ## novedades
 
@@ -6,15 +6,17 @@
 
 #### módulos nuevos:
 
-#### comandos nuevos:
+- físicas de items: aplica físicas "realistas" a los items del suelo
 
 #### elementos del HUD nuevos:
 
-- imagen custom: imagen custom.
+- velocidad: velocidad del jugador
 
 ### arreglos / mejoras
 
-- ahora se guardan correctamente los ajustes de archivo
+- killaura ya no te echa por exceder el límite de paquetes
+- el mj bridge de andamios ya funciona correctamente al no usarse en el aire
+- ahora no hace falta volver a clicar cada vez que quieras cambiar de herramienta en `auto herramienta`, con el modo `cada tick`
 
 ## problemas reconocidos
 

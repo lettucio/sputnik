@@ -5,10 +5,10 @@ import me.retucio.sputnik.event.network.ReceiveMessageEvent;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.misc.ChatPlus;
 
-import me.retucio.sputnik.util.interfaces.IChatComponent;
-import me.retucio.sputnik.util.interfaces.IGuiMessage;
-import me.retucio.sputnik.util.interfaces.IGuiMessageLine;
-import me.retucio.sputnik.util.interfaces.IChatListener;
+import me.retucio.sputnik.mixinterfaces.IChatComponent;
+import me.retucio.sputnik.mixinterfaces.IGuiMessage;
+import me.retucio.sputnik.mixinterfaces.IGuiMessageLine;
+import me.retucio.sputnik.mixinterfaces.IChatListener;
 
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;

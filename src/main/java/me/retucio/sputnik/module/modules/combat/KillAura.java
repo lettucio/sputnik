@@ -61,26 +61,42 @@ public class KillAura extends Module {
     public void onTick() {
         if (mc.player == null || mc.level == null) return;
 
-        for (Entity entity : mc.level.getEntities().getAll()) {
-            if (shouldAttack(entity)) {
-                attack(entity);
-            }
+        Entity target = findClosestTarget();
+        if (target != null) {
+            attack(target);
         }
     }
 
+    private Entity findClosestTarget() {
+        Entity closest = null;
+        double closestDistSq = reach.getValue() * reach.getValue();
+
+        for (Entity entity : mc.level.getEntities().getAll()) {
+            if (!shouldAttack(entity)) continue;
+
+            double distSq = entity.distanceToSqr(mc.player);
+            if (distSq > closestDistSq) continue;
+
+            closest = entity;
+            closestDistSq = distSq;
+        }
+        return closest;
+    }
+
     private void attack(Entity entity) {
+        if (mc.player.getAttackStrengthScale(0) < cooldownPercentage.getNormalizedValue()
+                && attackMode.is(AttackMode.TIMED)
+        ) {
+            return;
+        }
+
+        if (!mc.level.isTickingEntity(entity)) return;
+
         if (swingHand.getValue()) {
             mc.player.swing(InteractionHand.MAIN_HAND);
         }
 
-        if (attackMode.is(AttackMode.TIMED)) {
-            if (mc.player.getAttackStrengthScale(0) < cooldownPercentage.getNormalizedValue()) {
-                return;
-            }
-        }
-        if (mc.level.isTickingEntity(entity)) {
-            mc.gameMode.attack(mc.player, entity);
-        }
+        mc.gameMode.attack(mc.player, entity);
     }
 
     private boolean shouldAttack(Entity entity) {

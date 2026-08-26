@@ -1,4 +1,4 @@
-package me.retucio.sputnik.util.interfaces;
+package me.retucio.sputnik.mixinterfaces;
 
 public interface IGuiMessageLine extends IGuiMessage {
 

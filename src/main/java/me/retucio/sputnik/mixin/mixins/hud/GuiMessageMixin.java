@@ -1,7 +1,7 @@
 package me.retucio.sputnik.mixin.mixins.hud;
 
 import com.mojang.authlib.GameProfile;
-import me.retucio.sputnik.util.interfaces.IGuiMessage;
+import me.retucio.sputnik.mixinterfaces.IGuiMessage;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;

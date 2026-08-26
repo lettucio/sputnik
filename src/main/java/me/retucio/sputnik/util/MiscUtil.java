@@ -49,6 +49,7 @@ public class MiscUtil {
     }
 
     public static <T extends Number> T getHighest(List<T> list) {
+        if (list.isEmpty()) return null;
         if (list.getFirst() == null) return null;
         T maxValue = list.getFirst();
         for (T t : list) {

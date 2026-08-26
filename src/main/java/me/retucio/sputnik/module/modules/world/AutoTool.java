@@ -6,12 +6,14 @@ import me.retucio.sputnik.event.input.MouseClickEvent;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
+import me.retucio.sputnik.module.setting.settings.EnumSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.InventoryUtil;
 import me.retucio.sputnik.util.KeyUtil;
 import me.retucio.sputnik.util.MiscUtil;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,6 +27,11 @@ import java.util.Map;
 
 
 public class AutoTool extends Module {
+
+    private final EnumSetting<AutoToolMode> mode = sgGeneral.add(new EnumSetting<>(
+            "modo", "de qué manera ejecutar el módulo",
+            AutoToolMode.class, AutoToolMode.ON_CLICK
+    ));
 
     private final NumberSetting delaySetting = sgGeneral.add(new NumberSetting(
             "delay",
@@ -86,6 +93,11 @@ public class AutoTool extends Module {
     @Override
     public void onTick() {
         if (mc.player == null) return;
+        if (mc.gui.screen() != null) return;
+
+        if (mode.is(AutoToolMode.ON_TICK) && mc.options.keyAttack.isDown()) {
+            handle(KeyUtil.getKey(mc.options.keyAttack), GLFW.GLFW_PRESS);
+        }
 
         if (startedMining && delaySetting.getIntValue() > 0) {
             delay++;
@@ -165,10 +177,12 @@ public class AutoTool extends Module {
         BlockState state = mc.level.getBlockState(bhr.getBlockPos());
 
         List<ItemStack> tools = InventoryUtil.findAllStacks(stack -> stack.has(DataComponents.TOOL));
-        if (tools.isEmpty()) return;
 
         Map<Float, ItemStack> speeds = new HashMap<>();
         for (ItemStack tool : tools) {
+            int slot = mc.player.getInventory().findSlotMatchingItem(tool);
+            if (!Inventory.isHotbarSlot(slot)) continue;  // skip anything outside the hotbar
+
             Tool toolComponent = tool.get(DataComponents.TOOL);
             if (toolComponent != null) {
                 speeds.put(toolComponent.getMiningSpeed(state), tool);
@@ -192,5 +206,14 @@ public class AutoTool extends Module {
         prevSlot = -1;
         finishedMining = false;
         switchBackDelay = 0;
+    }
+
+    private enum AutoToolMode {
+        ON_TICK("cada tick"),
+        ON_CLICK("cada click");
+
+        private final String name;
+        AutoToolMode(String name) { this.name = name; }
+        @Override public String toString() { return name; }
     }
 }
