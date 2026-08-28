@@ -223,7 +223,7 @@ public class ColorSetting extends Setting<Color> {
         return defaultRainbowSpeed;
     }
 
-    public int getRGB() {
+    public int getRgb() {
         return getValue().getRGB();
     }
 

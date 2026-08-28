@@ -36,40 +36,46 @@ public class HudRenderer {
         Map<String, int[]> positions = ConfigManager.INSTANCE.getConfig().hudPositions;
         Map<String, Boolean> visibilities = ConfigManager.INSTANCE.getConfig().hudVisibilities;
 
-        addElement(new CoordsElement(), positions, visibilities);
-        addElement(new FpsElement(), positions, visibilities);
-        addElement(new TpsElement(), positions, visibilities);
-        addElement(new CustomTextElement(), positions, visibilities);
-        addElement(new PingElement(), positions, visibilities);
-        addElement(new RotationElement(), positions, visibilities);
-        addElement(new TimeElement(), positions, visibilities);
-        addElement(new UptimeElement(), positions, visibilities);
-        addElement(new SpeedElement(), positions, visibilities);
+        addElement(new CoordsElement(), positions, visibilities, true);
+        addElement(new FpsElement(), positions, visibilities, true);
+        addElement(new TpsElement(), positions, visibilities, false);
+        addElement(new CustomTextElement(), positions, visibilities, false);
+        addElement(new PingElement(), positions, visibilities, true);
+        addElement(new RotationElement(), positions, visibilities, false);
+        addElement(new TimeElement(), positions, visibilities, true);
+        addElement(new UptimeElement(), positions, visibilities, false);
+        addElement(new SpeedElement(), positions, visibilities, false);
+        addElement(new ArrayListElement(), positions, visibilities, true);
 
-        addElement(new DynoElement(), positions, visibilities);
-        addElement(new EchestElement(), positions, visibilities);
-        addElement(new TotemsElement(), positions, visibilities);
-        addElement(new ArmorElement(), positions, visibilities);
-        addElement(new CustomImageElement(), positions, visibilities);
+        addElement(new DynoElement(), positions, visibilities, false);
+        addElement(new EchestElement(), positions, visibilities, false);
+        addElement(new TotemsElement(), positions, visibilities, true);
+        addElement(new ArmorElement(), positions, visibilities, true);
+        addElement(new CustomImageElement(), positions, visibilities, false);
 
         HudEditor.INSTANCE.setElements(elements);
     }
 
-    private void addElement(HudElement element, Map<String, int[]> positions, Map<String, Boolean> visibilities) {
+    private void addElement(HudElement element, Map<String, int[]> positions, Map<String, Boolean> visibilities, boolean defVisible) {
         int[] savedPos;
 
-        if (positions.get(element.getId()) == null)
+        if (positions.get(element.getId()) == null) {
             savedPos = new int[] {element.defaultX, element.defaultY};
-        else
+        } else {
             savedPos = positions.get(element.getId());
+        }
 
         Boolean savedVisibility = visibilities.get(element.getId());
 
-        if (savedPos != null)
+        if (savedPos != null) {
             element.setPosition(savedPos[0], savedPos[1]);
+        }
 
-        if (savedVisibility != null)
+        if (savedVisibility != null) {
             element.setVisible(savedVisibility);
+        } else {
+            element.setVisible(defVisible);
+        }
 
         elements.add(element);
     }

@@ -82,6 +82,15 @@ public class Scaffold extends Module {
             0.1
     )).visibility(extend::getValue);
 
+    private final NumberSetting bridgeWidth = sgBridge.add(new NumberSetting(
+            "ancho del puente",
+            "número de bloques de ancho del puente",
+            1,
+            1,
+            5,
+            1
+    ));
+
 
     /* torre */
 
@@ -160,7 +169,7 @@ public class Scaffold extends Module {
 
     private final ColorSetting fillingColor = sgRender.add(new ColorSetting(
             "color del relleno",
-            "color a uisar al renderizar el relleno",
+            "color a usar al renderizar el relleno",
             Colors.withAlpha(Colors.mainColor, 60),
             false
     )).visibility(fillings::getValue);
@@ -247,7 +256,24 @@ public class Scaffold extends Module {
 
         // colocar bloque
         bp.set(pos.x, y, pos.z);
-        place(bp);
+        BlockPos center = bp.immutable();
+
+        int width = bridgeWidth.getIntValue();
+        if (width > 1) {
+            Vec3 right = Vec3.directionFromRotation(0, mc.player.getYRot() + 90).normalize();
+            int leftOff = (width - 1) / 2;
+            int rightOff = width / 2;
+            for (int i = -leftOff; i <= rightOff; i++) {
+                BlockPos offsetPos = new BlockPos(
+                        (int) Math.round(center.getX() + right.x * i),
+                        center.getY(),
+                        (int) Math.round(center.getZ() + right.z * i)
+                );
+                place(offsetPos);
+            }
+        } else {
+            place(center);
+        }
 
         // colocar bloque encima de la cabeza
         if (headhitter.getValue() && mc.options.keyJump.isDown() && !mc.options.keyShift.isDown()) {

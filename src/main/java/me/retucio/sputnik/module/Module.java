@@ -6,16 +6,19 @@ import me.retucio.sputnik.config.ConfigManager;
 import me.retucio.sputnik.event.sputnik.ToggleModuleEvent;
 import me.retucio.sputnik.module.setting.SettingGroup;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
+import me.retucio.sputnik.module.setting.settings.ColorSetting;
 import me.retucio.sputnik.module.setting.settings.EnumSetting;
 import me.retucio.sputnik.module.setting.settings.KeySetting;
 import me.retucio.sputnik.module.setting.Setting;
 import me.retucio.sputnik.ui.hud.HudRenderer;
 import me.retucio.sputnik.util.ChatUtil;
+import me.retucio.sputnik.util.Colors;
 import me.retucio.sputnik.util.I18nUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
+import java.awt.*;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,8 +38,6 @@ public class Module {
 
     // ajustes que están en todos los módulos
 
-    // estos cuatro están en los 93 módulos, así que comparten clave en vez de derivar una por módulo
-
     protected KeySetting bind = new KeySetting(
             "tecla",
             "tecla asignada al módulo, ESC para desactivar",
@@ -44,7 +45,7 @@ public class Module {
     ).translationKey("sputnik.setting.common.bind");
 
     // dejar al usuario elegir si el módulo debería apagarse tras soltar su tecla asignada, o si la tecla debería alternar su estado
-    protected EnumSetting<KeyMode> keyMode = new EnumSetting<KeyMode>(
+    protected EnumSetting<KeyMode> keyMode = new EnumSetting<>(
             "modo de tecla",
             "cómo interpretar la tecla configurada",
             KeyMode.class, KeyMode.TOGGLE
@@ -56,11 +57,25 @@ public class Module {
             true
     ).translationKey("sputnik.setting.common.notify");
 
-    protected EnumSetting<NotifyMode> notifyMode = new EnumSetting<NotifyMode>(
+    protected EnumSetting<NotifyMode> notifyMode = new EnumSetting<>(
             "modo de notificación",
             "cómo notificar cuando se activa / desactiva",
             NotifyMode.class, NotifyMode.WIDGET
     ).translationKey("sputnik.setting.common.notifymode");
+
+    protected BooleanSetting displayed = new BooleanSetting(
+            "visible",
+            "mostrar en el arraylist del HUD",
+            true
+    ).translationKey("sputnik.setting.common.displayed");;
+
+    protected ColorSetting arraylistColor = new ColorSetting(
+            "color del arraylist",
+            "color a usar en el arraylist para el nombre del módulo",
+            new Color(Colors.red, Colors.green, Colors.blue, Colors.alpha),
+            true
+    ).translationKey("sputnik.setting.common.arraylistcolor")
+     .visibility(displayed::getValue);
 
     protected final List<SettingGroup> sgs = new ArrayList<>();
     protected final SettingGroup sgModule = addSg(new SettingGroup("módulo", false, "sputnik.group.common.module"));
@@ -72,14 +87,11 @@ public class Module {
         this.name = name;
         this.description = description;
         this.category =  category;
-        sgModule.addAll(bind, keyMode, notify, notifyMode);
+        sgModule.addAll(bind, keyMode, notify, notifyMode, displayed, arraylistColor);
     }
 
     public Module(String name, String description, Category category, int key) {
-        this.name = name;
-        this.description = description;
-        this.category = category;
-        sgModule.addAll(bind, keyMode, notify, notifyMode);
+        this(name, description, category);
         this.bind.setDefaultValue(key);
 
         // puto marcos
@@ -155,7 +167,6 @@ public class Module {
         }
     }
 
-    // onDisable no miraba notify.getValue(), así que avisaba aunque estuviera desactivado
     private void notifyToggle(boolean on) {
         if (!notify.getValue()) return;
         if (ConfigManager.INSTANCE != null && ConfigManager.INSTANCE.isApplying()) return;
@@ -249,6 +260,10 @@ public class Module {
     public KeySetting getBind() {
         return bind;
     }
+
+    public boolean isVisible() { return displayed.getValue(); }
+
+    public Color getArraylistColor() { return arraylistColor.getValue(); }
 
     public boolean isSearchMatch() {
         return searchMatch;

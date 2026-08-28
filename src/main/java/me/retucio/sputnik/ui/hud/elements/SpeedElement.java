@@ -18,10 +18,21 @@ public class SpeedElement extends TextHudElement {
     @Override
     public String getText(float delta, Hud hud) {
         if (mc.player == null) return getPreviewText();
-        return String.format("%.2f b/s", Mth.sqrt(
+
+        String unit = hud.speedUnit.getValue().getSymbol();
+
+        // solo velocidad horizontal
+        float speed = Mth.sqrt(
                 (float) (mc.player.getDeltaMovement().x() * mc.player.getDeltaMovement().x())
                 + (float) (mc.player.getDeltaMovement().z() * mc.player.getDeltaMovement().z())
-        ));
+        );
+        if (hud.speedUnit.is(Hud.SpeedUnits.BPS)) {
+            speed = speed * 20;
+        } else if (hud.speedUnit.is(Hud.SpeedUnits.KBPH)) {
+            speed = speed * 20 * 3600 / 1000;
+        }
+
+        return String.format("%.2f %s", speed, unit);
     }
 
     @Override
@@ -32,8 +43,8 @@ public class SpeedElement extends TextHudElement {
     @Override
     public List<Component> getTooltip() {
         return List.of(
-                Component.translatable("sputnik.hud.element.speed.name"),
-                Component.translatable("sputnik.hud.element.speed.desc")
+                Component.translatable("sputnik.hud.elementos.velocidad.name"),
+                Component.translatable("sputnik.hud.elementos.velocidad.desc")
         );
     }
 }

@@ -46,30 +46,30 @@ public class GlintPlus extends Module {
     }
 
     public RenderType getGlint() {
-        int color = getColor();
+        int color = getGlintColor();
         if (!isEnabled() || !items.getValue()) return RenderTypes.glint();
         return GlintRenderType.glintColor.get(color);
     }
 
     public RenderType getGlintTranslucent() {
-        int color = getColor();
+        int color = getGlintColor();
         if (!isEnabled() || !items.getValue()) return RenderTypes.glintTranslucent();
         return GlintRenderType.glintTranslucentColor.get(color);
     }
 
     public RenderType getEntityGlint() {
-        int color = getColor();
+        int color = getGlintColor();
         if (!isEnabled() || !items.getValue()) return RenderTypes.entityGlint();
         return GlintRenderType.entityGlintColor.get(color);
     }
 
     public RenderType getArmorEntityGlint() {
-        int color = getColor();
+        int color = getGlintColor();
         if (!isEnabled() || !armor.getValue()) return RenderTypes.armorEntityGlint();
         return GlintRenderType.armorEntityGlintColor.get(color);
     }
 
-    public int getColor() {
+    public int getGlintColor() {
         String colorName = glintColor.getValue().getRealName().toLowerCase();
 
         switch (colorName) {

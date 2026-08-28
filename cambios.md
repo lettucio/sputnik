@@ -1,22 +1,17 @@
-# v6.1
+# v6.2
 
 ## novedades
 
 ### adiciones
 
-#### módulos nuevos:
-
-- físicas de items: aplica físicas "realistas" a los items del suelo
-
 #### elementos del HUD nuevos:
 
-- velocidad: velocidad del jugador
+- arraylist: lista de los módulos activados
 
 ### arreglos / mejoras
 
-- killaura ya no te echa por exceder el límite de paquetes
-- el mj bridge de andamios ya funciona correctamente al no usarse en el aire
-- ahora no hace falta volver a clicar cada vez que quieras cambiar de herramienta en `auto herramienta`, con el modo `cada tick`
+- ahora puedes hacer puentes de varios bloques de ancho con `andamios`
+- unidades distintas para el elemento del HUD `velocidad`
 
 ## problemas reconocidos
 

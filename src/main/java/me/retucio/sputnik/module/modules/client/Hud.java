@@ -133,6 +133,13 @@ public class Hud extends Module {
             ""
     ));
 
+    public EnumSetting<SpeedUnits> speedUnit = sgElements.add(new EnumSetting<>(
+            "velocidad",
+            "unidad a usar para la velocidad",
+            SpeedUnits.class,
+            SpeedUnits.BPS
+    ));
+
     public Hud() {
         super("HUD",
                 "superposición de la pantalla con info. adicional",
@@ -182,5 +189,22 @@ public class Hud extends Module {
         Dynosaurs(String name) { this.name = name; }
         @Override public String toString() { return name; }
         public String toRealString() { return super.toString(); }
+    }
+
+    public enum SpeedUnits {
+        BPT("bloques/tick", "b/t"),
+        BPS("bloques/segundo", "b/s"),
+        KBPH("kilobloques/hora", "kb/h");
+
+        private final String name;
+        private final String symbol;
+
+        SpeedUnits(String name, String symbol) {
+            this.name = name;
+            this.symbol = symbol;
+        }
+
+        @Override public String toString() { return name; }
+        public String getSymbol() { return symbol; }
     }
 }

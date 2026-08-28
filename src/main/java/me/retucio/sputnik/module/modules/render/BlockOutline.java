@@ -39,7 +39,7 @@ public class BlockOutline extends Module {
 
     @EventListener
     private void onRenderBlockOutline(RenderBlockOutlineEvent event) {
-        event.setColor(color.getRGB());
+        event.setColor(color.getRgb());
         event.setLineWidth(lineWidth.getFloatValue());
     }
 }

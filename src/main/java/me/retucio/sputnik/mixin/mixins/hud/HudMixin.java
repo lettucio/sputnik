@@ -84,7 +84,7 @@ public abstract class HudMixin {
         // dangerous abbreviation
         CrosshairPlus cp = ModuleManager.INSTANCE.getModuleByClass(CrosshairPlus.class);
 
-        int color = cp.isEnabled() ? cp.color.getRGB() : -1;
+        int color = cp.isEnabled() ? cp.color.getRgb() : -1;
         int w = cp.isEnabled() ? cp.width.getIntValue() : width;
         int h = cp.isEnabled() ? cp.height.getIntValue() : height;
 

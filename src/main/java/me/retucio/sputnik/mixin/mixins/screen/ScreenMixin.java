@@ -33,7 +33,7 @@ public class ScreenMixin {
         if (watermark == null || watermark.isEmpty()) return;
         gui.text(mc.font, watermark,
                 mc.getWindow().getGuiScaledWidth() - mc.font.width(watermark) - 2, 2,
-                ClientSettingsPanel.clientSettings.color.getRGB(), false
+                ClientSettingsPanel.clientSettings.color.getRgb(), false
         );
     }
 }

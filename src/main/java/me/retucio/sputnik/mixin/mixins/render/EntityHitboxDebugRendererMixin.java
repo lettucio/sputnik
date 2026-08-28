@@ -15,7 +15,7 @@ public abstract class EntityHitboxDebugRendererMixin {
     @ModifyVariable(method = "showHitboxes", at = @At("STORE"), name = "mainColor")
     private int modifyHitboxColor(int original) {
         Hitboxes hitboxes = ModuleManager.INSTANCE.getModuleByClass(Hitboxes.class);
-        if (hitboxes.isEnabled()) return hitboxes.color.getRGB();
+        if (hitboxes.isEnabled()) return hitboxes.color.getRgb();
         return original;
     }
 
