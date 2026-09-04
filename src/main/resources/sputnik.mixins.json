@@ -18,6 +18,7 @@
     "mixins.item.ItemMixin",
     "mixins.item.ItemStackMixin",
     "mixins.item.TridentItemMixin",
+    "mixins.misc.ReferenceMixin",
     "mixins.misc.StringUtilMixin",
     "mixins.misc.Vec3Mixin",
     "mixins.network.ClientIntentionPacketMixin",

@@ -34,8 +34,10 @@ public class ScreenshotPlus extends Module {
 
     private final SettingGroup sgButtons = addSg(new SettingGroup("botones", true));
 
-    public final EnumSetting<ScreenshotActions> defaultAction = sgGeneral.add(new EnumSetting<>("por defecto", "qué acción tomar por defecto",
-            ScreenshotActions.class, ScreenshotActions.NONE));
+    public final EnumSetting<ScreenshotActions> defaultAction = sgGeneral.add(new EnumSetting<>(
+            "por defecto", "qué acción tomar por defecto",
+            ScreenshotActions.class, ScreenshotActions.NONE)
+    );
 
     private final BooleanSetting saveButton = sgButtons.add(new BooleanSetting("botón de guardar", "mostrar botón para guardar la captura localmente", true));
     private final BooleanSetting copyButton = sgButtons.add(new BooleanSetting("botón de copiar", "mostrar botón para copiar la captura al portapapeles", true));

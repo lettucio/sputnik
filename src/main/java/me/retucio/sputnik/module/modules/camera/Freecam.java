@@ -358,8 +358,9 @@ public class Freecam extends Module {
         if (mc.player == null) return;  // el jugador probablemente nunca sea nulo bajo estas circunstancias pero quién sabe
 
         if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket packet) {
-            if (mc.player.getId() == packet.playerId())
+            if (mc.player.getId() == packet.playerId()) {
                 toggle();
+            }
         } else if (event.getPacket() instanceof ClientboundSetHealthPacket packet) {
             if (mc.player.getHealth() - packet.getHealth() > 0 && toggleOnDamage.getValue()) {
                 ChatUtil.info(Component.translatable("sputnik.module.freecam.damagedisable"));

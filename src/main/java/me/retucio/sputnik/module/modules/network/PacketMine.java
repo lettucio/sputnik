@@ -54,8 +54,6 @@ public class PacketMine extends Module {
             ClickAction.ADD_PRIORITY
     ));
 
-    // el espacio del final es a propósito: compartía clave de config. con retryTime ("delay"),
-    // así que se pisaban el valor. se muestra igual porque getName() hace strip()
     private final NumberSetting selectionDelay = sgGeneral.add(new NumberSetting(
             "delay ",
             "delay entre selecciones de bloques",

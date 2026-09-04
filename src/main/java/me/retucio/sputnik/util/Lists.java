@@ -1,6 +1,8 @@
 package me.retucio.sputnik.util;
 
 
+import me.retucio.sputnik.Sputnik;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.ProtocolInfo;
@@ -16,12 +18,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.NonNull;
 
 import java.awt.*;
 import java.util.*;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static me.retucio.sputnik.util.Colors.*;
@@ -45,6 +50,9 @@ public class Lists {
 
     public static final List<MenuType<?>> screenList = BuiltInRegistries.MENU.stream().toList();
     public static Map<MenuType<?>, String> screenNames;
+
+    public static List<Item> foodList = new ArrayList<>();
+    public static Map<Item, String> foodNames = new HashMap<>();
 
     public static List<PacketType<? extends Packet<?>>> packetList = new ArrayList<>();
     public static Map<PacketType<? extends @NonNull Packet<?>>, String> packetNames = new HashMap<>();
@@ -133,8 +141,14 @@ public class Lists {
 
     @SafeVarargs
     public static <T> Map<T, Boolean> allTrueExcept(List<T> options, T... exceptions) {
-        Map<T, Boolean> map = allFalse(options);
+        Map<T, Boolean> map = allTrue(options);
         for (T exception : exceptions) map.replace(exception, false);
+        return map;
+    }
+
+    public static <T> Map<T, Boolean> allTrueExcept(List<T> options, Predicate<T> not) {
+        Map<T, Boolean> map = allTrue(options);
+        map.keySet().forEach(t -> { if (not.test(t)) map.put(t, false); });
         return map;
     }
 
@@ -151,14 +165,21 @@ public class Lists {
         return map;
     }
 
+    public static <T> Map<T, Boolean> allFalseExcept(List<T> options, Predicate<T> not) {
+        Map<T, Boolean> map = allFalse(options);
+        map.keySet().forEach(t -> { if (not.test(t)) map.put(t, true); });
+        return map;
+    }
+
     public static <T> Map<T, String> getMapOfLists(List<T> options, List<String> names) {
         Map<T, String> result = new HashMap<>();
 
         // no exceder los límites de ninguna de las dos listas
         int size = Math.min(options.size(), names.size());
 
-        for (int i = 0; i < size; i++)
+        for (int i = 0; i < size; i++) {
             result.put(options.get(i), names.get(i));
+        }
 
         return result;
     }

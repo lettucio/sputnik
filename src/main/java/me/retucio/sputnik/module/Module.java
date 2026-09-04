@@ -185,8 +185,6 @@ public class Module {
 
     // getters y setters
 
-    // OJO: nombre interno. es la clave de la config. (moduleStates, getSettingKey, settingsPanels)
-    // y no se traduce nunca. para mostrarlo al usuario usar getDisplayName()
     public String getName() {
         return name;
     }

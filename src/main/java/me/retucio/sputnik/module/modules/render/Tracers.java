@@ -4,6 +4,8 @@ import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.render.Render3DEvent;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
+import me.retucio.sputnik.module.ModuleManager;
+import me.retucio.sputnik.module.modules.camera.Freecam;
 import me.retucio.sputnik.module.setting.SettingGroup;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.ColorSetting;
@@ -46,7 +48,7 @@ public class Tracers extends Module {
 
     private final BooleanSetting self = sgGeneral.add(new BooleanSetting(
             "uno mismo",
-            "apuntarse a uno mismo en cámara libre o así",
+            "apuntarse a uno mismo en cámara libre",
             true
     ));
 
@@ -105,6 +107,7 @@ public class Tracers extends Module {
     private Color getColor(Entity entity) {
         if (!entities.isEnabled(entity.getType())) return null;
         if (!self.getValue() && mc.player == entity) return null;
+        if (self.getValue() && mc.player == entity && !ModuleManager.INSTANCE.getModuleByClass(Freecam.class).isEnabled()) return null;
         if (entity instanceof Player) return playerColor.getValue();
 
         return switch (entity.getType().getCategory()) {
