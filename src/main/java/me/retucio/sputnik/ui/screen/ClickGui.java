@@ -79,6 +79,8 @@ public class ClickGui extends Screen {
     private final ProfilesTab profilesTab = new ProfilesTab();
     private final MacrosTab macrosTab = new MacrosTab();
 
+    private static final int PLACEMENT_SEARCH_STEP = 8;
+
     public ClickGui() {
         super(Component.translatable("sputnik.ui.clickgui.title"));
         Sputnik.EVENT_BUS.subscribe(this);
@@ -200,6 +202,49 @@ public class ClickGui extends Screen {
         bottom = Math.max(bottom, clientBottom);
 
         return bottom + 20;  // padding
+    }
+
+    private int[] findEmptyPosition(int w, int h, int preferredX, int preferredY) {
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int maxX = Math.max(0, screenWidth - w);
+        int startX = Math.clamp(preferredX, 0, maxX);
+        int startY = Math.max(preferredY, 0);
+
+        int searchBottom = calculateContentHeight() + h;
+
+        for (int y = startY; y <= searchBottom; y += PLACEMENT_SEARCH_STEP) {
+            for (int candidateX = 0; candidateX <= maxX; candidateX += PLACEMENT_SEARCH_STEP) {
+                if (!overlapsAnything(candidateX, y, w, h)) {
+                    return new int[]{candidateX, y};
+                }
+            }
+        }
+
+        // no hay hueco: colocarlo debajo de todo lo demás, para llegar a él haciendo scroll
+        return new int[]{startX, calculateContentHeight()};
+    }
+
+    private boolean overlapsAnything(int x, int y, int w, int h) {
+        for (ModulePanel mp : modulePanels) {
+            int mpHeight = mp.getH() + (mp.isExtended() ? mp.getTotalHeight() : 0);
+            if (rectsOverlap(x, y, w, h, mp.getX(), mp.getY(), mp.getW(), mpHeight)) return true;
+        }
+
+        for (SettingsPanel sp : settingsPanels) {
+            int spHeight = sp.getH() + sp.getTotalHeight();
+            if (rectsOverlap(x, y, w, h, sp.getX(), sp.getY(), sp.getW(), spHeight)) return true;
+        }
+
+        int friendsHeight = friendsPanel.getH() + (friendsPanel.isExtended() ? friendsPanel.getTotalHeight() : 0);
+        if (rectsOverlap(x, y, w, h, friendsPanel.getX(), friendsPanel.getY(), friendsPanel.getW(), friendsHeight)) return true;
+
+        int clientHeight = clientSettingsPanel.getH() + (clientSettingsPanel.isExtended() ? clientSettingsPanel.getTotalHeight() : 0);
+        return rectsOverlap(x, y, w, h, clientSettingsPanel.getX(), clientSettingsPanel.getY(), clientSettingsPanel.getW(), clientHeight);
+    }
+
+    private boolean rectsOverlap(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh) {
+        return ax < bx + bw && ax + aw > bx
+                && ay < by + bh && ay + ah > by;
     }
 
     @Override
@@ -433,12 +478,18 @@ public class ClickGui extends Screen {
         );
     }
 
-    // abrir un marco donde se encuentran los ajustes del módulo deseado
+    // abrir un marco donde se encuentran los ajustes del módulo deseado, buscando un
+    // hueco libre cerca de (x, y) para que no se solape con otros paneles ya abiertos
     public void openSettingsPanel(Module module, int x, int y) {
-        // asegurarse de que no se sale de la pantalla
-        x = Math.clamp(x, 0, mc.getWindow().getGuiScaledWidth() - 80);
+        SettingsPanel panel = new SettingsPanel(module, 0, 0, 100, 20);
+        panel.updateTotalHeight();  // altura real disponible ya tras el constructor
 
-        SettingsPanel panel = new SettingsPanel(module, x, y, 100, 20);
+        int panelHeight = panel.getH() + panel.getTotalHeight();
+        int[] position = findEmptyPosition(panel.getW(), panelHeight, x, y);
+
+        panel.setX(position[0]);
+        panel.setY(position[1]);
+
         settingsPanels.add(panel);
 
         Sputnik.EVENT_BUS.post(new SettingsPanelEvent.Open(panel));

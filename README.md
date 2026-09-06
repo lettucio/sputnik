@@ -1,6 +1,11 @@
+<p align="center">
+  <a href="README.md"><img src="https://img.shields.io/badge/lang-Español-yellow.svg" alt="español"></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/lang-English-blue.svg" alt="english"></a>
+</p>
+
 # jenny's mod 2 100% real
 
-mod para Minecraft Fabric 26.2 que añade algunas cosas QOL, mayormente relacionadas a la cámara.
+> mod para Minecraft Fabric 26.2 que añade algunas cosas "QOL", mayormente relacionadas a la cámara.
 
 ## instalación
 
@@ -14,10 +19,10 @@ asegúrate de tener una version de Minecraft y Fabric compatibles con el mod (MC
 es posible que haya problemas al usarlo junto a otros mods, especialmente junto a otros clientes, pues pueden conflictar entre ellos.
 
 ### para frikis de 200 de iq
-1. clona el respositorio (`git clone https://github.com/retuci0/sputnik`)
+1. clona el respositorio (`git clone https://codeberg.org/retucio/sputnik`)
 2. entra al directorio del repositorio (`cd sputnik`)
-3. `gradlew build` para Windows o `chmod +x gradlew` + `./gradlew build` para Linux (Mac es Linux)
-4. el resultado estará en `/build/libs/sputnik-X.X.jar` (el que no lleva "sources" en el nombre)
+3. `gradlew build` para Windows (ew) o `chmod +x gradlew` + `./gradlew build` para Unix-likes (Linux & Mac)
+4. el resultado estará en `/build/libs/sputnik-X.X.jar`
 
 ## uso
 
@@ -33,28 +38,25 @@ algunos módulos tienen teclas asignadas por defecto, asígnales `ESC` para desa
 
 - clic izquierdo para activar / desactivar módulos
 - clic derecho para abrir sus ajustes
-- clic izquierdo + arrastrar para mover marcos
+- clic izquierdo + arrastrar para mover paneles
 - clic derecho en la cabeza del marco para expandirlo / contraerlo o para cerrarlo
 - clic izquierdo sobre ajustes para modificarlos
 - shift + clic derecho sobre ajustes para restablecerlos
 - posiciona el puntero del ratón sobre un módulo o ajuste para leer su descripción
 
-### protips
-- shift mientras pasas el puntero por encima de un ajuste de modos para ver los modos disponibles
-- clic derecho para ciclar hacia atrás en ajustes de modo
-- usa la rueda del ratón para mover la interfaz verticalmente
-- shift + rueda del ratón para mover todos los marcos a un rango visible en la pantalla
-
 ## capturas
 
-<img src="screenshots/ui.png" alt="interfaz">
-<img src="screenshots/nametags.png" alt="nametags mostrando daño de un tridente">
-<img src="screenshots/chatplus.png" alt="chatplus y capturas en uso">
-<img src="screenshots/crits.png" alt="críticos">
-<img src="screenshots/fullbright.png" alt="fullbright en modo gamma cambiando el color de los shaders">
-<img src="screenshots/hud.png" alt="HUD">
+<img src="screenshots/automine.png" alt="auto minado">
+<img src="screenshots/blockesp.png" alt="resaltado de bloques + superposición de luz">
+<img src="screenshots/camtweaks.png" alt="perspectiva plus">
+<img src="screenshots/chatplus.png" alt="chatplus + nametags + capturas">
+<img src="screenshots/clickgui.png" alt="interfaz">
+<img src="screenshots/freecam.png" alt="cámara libre + trazos">
 <img src="screenshots/hudeditor.png" alt="editor de HUD">
-<img src="screenshots/colorpicker.png" alt="selector de colores">
+<img src="screenshots/itemphysics.png" alt="físicas de items">
+<img src="screenshots/lsd.png" alt="LSD">
+<img src="screenshots/macros.png" alt="macros">
+<img src="screenshots/trajectories.png" alt="trayectorias">
 
 ## contribuciones
 
@@ -62,26 +64,16 @@ sí por favor
 
 ## licencia
 
-no sé, haz lo que quieras con esto, es puta basura xd
-
-aunque estaría guay que acreditases
-
-pero bueno
+[licencia CC0](LICENSE)
 
 ## descargo de responsabilidad
 
 me importa una puta mierda lo que pase al usar este mod en servers donde es baneable y así.
 
-## mods recomendados
+## dependencias
 
-> mods que recomiendo usar junto a este:
+- [fabric api](https://modrinth.com/mod/fabric-api/)
 
-- [fabric api (necesario)](https://modrinth.com/mod/fabric-api/): necesario para el mod
-- [sodium](https://modrinth.com/mod/sodium): mejora el rendimiento general del juego
-- [viafabricplus](https://modrinth.com/mod/viafabricplus): te permite conectarte a servidores que tengan una versión distinta a la de tu cliente
-- [xaero's world map](https://modrinth.com/mod/xaeros-world-map/) y [xaero's minimap](https://modrinth.com/mod/xaeros-minimap/): mapa chulo
-- [mod menu](https://modrinth.com/mod/modmenu): lista de los mods instalados, y sus ajustes
-- [iris](https://modrinth.com/mod/iris): shaders
-- [lambdynamiclights](https://modrinth.com/mod/lambdynamiclights): iluminación dinámica
-- [appleskin](https://modrinth.com/mod/appleskin/): información relacionada con la comida
-- [baritone (desactualizado)](https://github.com/cabaletta/baritone): google maps para juego de cubos
+## notas
+
+este mod tiene MUCHOS bugs. empecé este proyecto cuando tenía 14 años y no sabía una mierda de programar. el código es un puto desastre y me niego a arreglarlo. puede que en un futuro reescriba el mod o algo. no sé.

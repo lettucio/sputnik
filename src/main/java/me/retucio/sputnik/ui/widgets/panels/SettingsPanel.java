@@ -8,7 +8,6 @@ import me.retucio.sputnik.module.setting.settings.*;
 import me.retucio.sputnik.ui.widgets.buttons.settings.*;
 import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.buttons.*;
-import me.retucio.sputnik.ui.widgets.Panel;
 import me.retucio.sputnik.util.Colors;
 import me.retucio.sputnik.util.I18nUtil;
 
@@ -43,6 +42,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
     @Override
     public void render(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
         updateWidth();
+        updateTotalHeight();
 
         int centerX = x + w / 2;
         int centerY = renderY + h / 2;
@@ -77,30 +77,7 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
         int descBoxTop = renderY + h + PADDING;
         int descBoxBottom = descBoxTop + descHeight + PADDING * 2;
 
-        totalHeight = descHeight + 3 * PADDING;
         int currentY;
-
-        // obtener valores de altura y tal
-        for (SettingGroup group : settingGroups) {
-            if (hasVisibleSettingsInGroup(group)) {
-                totalHeight += h + PADDING;
-
-                if (group.isExtended()) {
-                    List<SettingButton<?>> groupButtons = getButtonsForGroup(group);
-                    for (int j = 0; j < groupButtons.size(); j++) {
-                        SettingButton<?> sb = groupButtons.get(j);
-                        if (sb.getSetting().isVisible() && sb.getSetting().isSearchMatch()) {
-                            if (j < groupButtons.size() - 1) {
-                                totalHeight += (h - h / 4) + PADDING;
-                            } else {
-                                totalHeight += (h - h / 4);
-                            }
-                        }
-                    }
-                    totalHeight += PADDING;
-                }
-            }
-        }
 
         // fondo del marco
         gui.fill(x, descBoxTop - PADDING + 1, x + w, descBoxTop + totalHeight, Colors.panelBgColor.getRGB());
@@ -112,10 +89,9 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
         currentY = descBoxBottom + PADDING;
 
         // dibujar botones y cabezales
-        for (int i = 0; i < settingGroups.size(); i++) {
-            SettingGroup group = settingGroups.get(i);
+        for (SettingGroup group : settingGroups) {
             if (hasVisibleSettingsInGroup(group)) {
-                int groupHeaderColor = isGroupHeaderHovered(mouseX, mouseY, i)
+                int groupHeaderColor = isGroupHeaderHovered(mouseX, mouseY, group)
                         ? Colors.buttonColor.brighter().getRGB()
                         : Colors.buttonColor.getRGB();
 
@@ -176,9 +152,8 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
             }
         }
 
-        for (int i = 0; i < settingGroups.size(); i++) {
-            SettingGroup group = settingGroups.get(i);
-            if (hasVisibleSettingsInGroup(group) && isGroupHeaderHovered(mouseX, mouseY, i)) {
+        for (SettingGroup group : settingGroups) {
+            if (hasVisibleSettingsInGroup(group) && isGroupHeaderHovered(mouseX, mouseY, group)) {
                 group.setExtended(!group.isExtended());
                 updateVisibleButtonsForGroup(group);
                 return;
@@ -239,6 +214,36 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
         this.w = maxWidth + 30;
     }
 
+    public void updateTotalHeight() {
+        List<String> descLines = wrapDescription(module.getDisplayDescription(), w - 2 * PADDING);
+        int descHeight = descLines.size() * mc.font.lineHeight + (descLines.size() - 1) * 2;
+
+        int height = descHeight + 3 * PADDING;
+
+        for (SettingGroup group : settingGroups) {
+            if (!hasVisibleSettingsInGroup(group)) continue;
+
+            height += h + PADDING;
+
+            if (group.isExtended()) {
+                List<SettingButton<?>> groupButtons = getButtonsForGroup(group);
+                for (int j = 0; j < groupButtons.size(); j++) {
+                    SettingButton<?> sb = groupButtons.get(j);
+                    if (sb.getSetting().isVisible() && sb.getSetting().isSearchMatch()) {
+                        if (j < groupButtons.size() - 1) {
+                            height += (h - h / 4) + PADDING;
+                        } else {
+                            height += (h - h / 4);
+                        }
+                    }
+                }
+                height += PADDING;
+            }
+        }
+
+        totalHeight = height;
+    }
+
     public void updatePosition(double mouseX, double mouseY) {
         if (dragging) {
             x = (int) (mouseX - dragX);
@@ -246,44 +251,40 @@ public class SettingsPanel extends CloseablePanel<SettingButton<? extends Settin
         }
     }
 
-    public int getGroupHeaderY(int groupIndex) {
+    public int getGroupHeaderY(SettingGroup targetGroup) {
         int currentY = renderY + h + PADDING;
         List<String> descLines = wrapDescription(module.getDisplayDescription(), w - 2 * PADDING);
         int descHeight = descLines.size() * mc.font.lineHeight + (descLines.size() - 1) * 2;
         currentY += descHeight + 3 * PADDING;  // descBoxBottom + padding
 
-        // iterar hasta llegar al grupo deseado
-        int currentIndex = 0;
         for (SettingGroup group : settingGroups) {
-            if (hasVisibleSettingsInGroup(group)) {
-                if (currentIndex == groupIndex) {
-                    return currentY;
-                }
+            if (!hasVisibleSettingsInGroup(group)) continue;
+            if (group == targetGroup) {
+                return currentY;
+            }
 
-                currentY += h + PADDING;
+            currentY += h + PADDING;
 
-                if (group.isExtended()) {
-                    List<SettingButton<?>> groupButtons = getButtonsForGroup(group);
-                    for (int j = 0; j < groupButtons.size(); j++) {
-                        SettingButton<?> sb = groupButtons.get(j);
-                        if (sb.getSetting().isVisible() && sb.getSetting().isSearchMatch()) {
-                            if (j < groupButtons.size() - 1) {
-                                currentY += (h - h / 4) + PADDING;
-                            } else {
-                                currentY += (h - h / 4);
-                            }
+            if (group.isExtended()) {
+                List<SettingButton<?>> groupButtons = getButtonsForGroup(group);
+                for (int j = 0; j < groupButtons.size(); j++) {
+                    SettingButton<?> sb = groupButtons.get(j);
+                    if (sb.getSetting().isVisible() && sb.getSetting().isSearchMatch()) {
+                        if (j < groupButtons.size() - 1) {
+                            currentY += (h - h / 4) + PADDING;
+                        } else {
+                            currentY += (h - h / 4);
                         }
                     }
-                    currentY += PADDING;
                 }
-                currentIndex++;
+                currentY += PADDING;
             }
         }  // fallback
         return currentY;
     }
 
-    public boolean isGroupHeaderHovered(int mouseX, int mouseY, int groupIndex) {
-        int headerY = getGroupHeaderY(groupIndex);
+    public boolean isGroupHeaderHovered(int mouseX, int mouseY, SettingGroup group) {
+        int headerY = getGroupHeaderY(group);
 
         return mouseX > x + PADDING && mouseX < x + w - PADDING &&
                 mouseY > headerY && mouseY < headerY + h;

@@ -3,6 +3,7 @@ package me.retucio.sputnik.module.modules.render;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import me.retucio.sputnik.Sputnik;
+import me.retucio.sputnik.config.ConfigManager;
 import me.retucio.sputnik.mixin.mixins.entity.EntityMixin;
 import me.retucio.sputnik.mixin.mixins.entity.ItemEntityMixin;
 import me.retucio.sputnik.mixin.mixins.player.PlayerMixin;
@@ -90,7 +91,7 @@ public class Nametags extends Module {
         defaultEntities.replace(EntityTypes.TNT, true);
         entities.setDefaultValue(defaultEntities);
 
-        health.onUpdate(v -> healthMode.visibility(v));
+        health.onUpdate(healthMode::visibility);
 
         entities.onUpdate(entities -> {
             items.visibility(entities.get(EntityTypes.ITEM));
@@ -131,7 +132,7 @@ public class Nametags extends Module {
     @SuppressWarnings("deprecation")
     public String getOwnerName(EntityReference<LivingEntity> owner) {
         // si el dueño está en línea (de manera segura)
-        if (mc.level instanceof UniquelyIdentifyable queriableWorld) {  // UUIDLookup<?> ??
+        if (mc.level instanceof UniquelyIdentifyable queriableWorld) {
             LivingEntity ownerEntity = owner.resolve(queriableWorld, LivingEntity.class);
             if (ownerEntity instanceof Player playerEntity) return playerEntity.getName().getString();
         }

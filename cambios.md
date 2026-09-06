@@ -1,22 +1,20 @@
-# v6.3
+# v6.4
 
 ## novedades
 
-- actualizado a Gradle 9.7.1
+- README en inglés
+- capturas actualizadas (las de los README)
 
 ### adiciones
 
 #### módulos nuevos:
 
-- autominado: mina automáticamente los bloques seleccionados, con distintos modos de selección
-- estiloso: haz truquitos con el ítem que tienes en la mano
-
 ### arreglos / mejoras
 
-- mejoras varias a `puto gordo`
-- ahora `trazos` con `uno mismo` solo te apunta en cámara libre
-- nuevo ajuste de distancia máxima de renderizado para `nametags`
+- ahora la detección de clics sobre cabezales de grupos de ajustes funciona correctamente
 
 ## problemas reconocidos
 
+- `reponer` no funciona
+- `copiar` tras sacar una captura con `capturas` no funciona correctamente 
 - lo de siempre.

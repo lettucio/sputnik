@@ -9,10 +9,6 @@ import java.util.function.Supplier;
 
 public abstract class Panel<B extends Button> extends Widget  {
 
-    // el título se resuelve al pintarlo, no al construir el marco: los marcos se crean en
-    // la inicialización del mod, cuando el idioma todavía no ha cargado, así que guardar el
-    // texto ya traducido dejaba los títulos en español para siempre (y no cambiaban aunque
-    // se cambiara el idioma del juego en marcha)
     private Supplier<String> title;
 
     protected final List<B> buttons = new ArrayList<>();
