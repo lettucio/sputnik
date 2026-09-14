@@ -8,7 +8,8 @@ public enum Tab {
     MODULES("módulos"),
     HUD("hud"),
     PROFILES("perfiles"),
-    MACROS("macros");
+    MACROS("macros"),
+    FRIENDS("amigos");
 
     private final String name;
 

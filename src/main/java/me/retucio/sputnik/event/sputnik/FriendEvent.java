@@ -3,7 +3,8 @@ package me.retucio.sputnik.event.sputnik;
 import com.github.retucio.neutrino.Event;
 import me.retucio.sputnik.friend.Friend;
 
-// evento lanzado cuando se agrega o se elimina un amigo
+
+// evento lanzado cuando se agrega, elimina o renombra un amigo
 public class FriendEvent extends Event {
 
     private final Friend friend;
@@ -22,5 +23,9 @@ public class FriendEvent extends Event {
 
     public static class Remove extends FriendEvent {
         public Remove(Friend friend) { super(friend); }
+    }
+
+    public static class Rename extends FriendEvent {
+        public Rename(Friend friend) { super(friend); }
     }
 }

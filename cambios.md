@@ -1,20 +1,16 @@
-# v6.4
+# v6.5
 
 ## novedades
 
-- README en inglés
-- capturas actualizadas (las de los README)
-
 ### adiciones
-
-#### módulos nuevos:
 
 ### arreglos / mejoras
 
-- ahora la detección de clics sobre cabezales de grupos de ajustes funciona correctamente
+- opción para cancelar la animación original para `progreso de minado`
+- ahora los amigos se muestran en una pestaña separada en la interfaz
 
 ## problemas reconocidos
 
 - `reponer` no funciona
 - `copiar` tras sacar una captura con `capturas` no funciona correctamente 
-- lo de siempre.
+- \+ lo de siempre.

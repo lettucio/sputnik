@@ -16,12 +16,10 @@ import me.retucio.sputnik.ui.hud.HudElement;
 import me.retucio.sputnik.ui.hud.HudRenderer;
 import me.retucio.sputnik.ui.widgets.Panel;
 import me.retucio.sputnik.ui.widgets.panels.ExtendablePanel;
-import me.retucio.sputnik.ui.widgets.panels.FriendsPanel;
 import me.retucio.sputnik.ui.widgets.panels.ModulePanel;
 import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.panels.settings.ClientSettingsPanel;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
-import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.I18nUtil;
 import net.minecraft.network.chat.Component;
 
@@ -316,15 +314,15 @@ public class ConfigManager {
     // ------------------ APLICAR AJUSTES ------------------
 
     public void applyFriends() {
-        config.friends.forEach((uuid, name) -> {
-            Friend friend = new Friend(UUID.fromString(uuid));
-            friend.setName(name);
+        config.friends.forEach((uuid, data) -> {
+            Friend friend = new Friend(UUID.fromString(uuid), data.befriendedAt());
+            friend.setName(data.name());
+            friend.setNick(data.nick());
             FriendManager.INSTANCE.add(friend);
         });
         Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.friends",
                 "amigos aplicados"));
     }
-
     public void applyMacros() {
         MacroManager.INSTANCE.setMacros(config.macros.stream()
                 .map(data -> new Macro(data.name(), data.key(), data.lines()))
@@ -424,7 +422,6 @@ public class ConfigManager {
             applyExtendablePanel(panel);
         }
         applyExtendablePanel(ClickGui.INSTANCE.getClientSettingsPanel());
-        applyExtendablePanel(ClickGui.INSTANCE.getFriendsPanel());
 
         Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.extendablepanels",
                 "posiciones de marcos extendibles aplicadas"));
@@ -439,9 +436,6 @@ public class ConfigManager {
         }
         if (panel instanceof ClientSettingsPanel) {
             panelData = config.extendablePanels.get("ajustes");
-        }
-        if (panel instanceof FriendsPanel) {
-            panelData = config.extendablePanels.get("amigos");
         }
 
         if (panelData != null) {

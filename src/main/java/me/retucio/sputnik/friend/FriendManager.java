@@ -29,6 +29,7 @@ public class FriendManager {
     public void add(UUID uuid) {
         Friend friend = new Friend(uuid);
         friend.setName(friend.getPlayer().getName().getString());
+        friend.setNick(friend.getName());
         add(friend);
     }
 
@@ -59,6 +60,11 @@ public class FriendManager {
 
         remove(entity.getUUID());
         return Friend.Status.SUCCESS;
+    }
+
+    public void rename(Friend friend, String nick) {
+        friend.setNick(nick);
+        Sputnik.EVENT_BUS.post(new FriendEvent.Rename(friend));
     }
 
     public Friend get(UUID uuid) {

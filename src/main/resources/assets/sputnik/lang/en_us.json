@@ -1665,5 +1665,10 @@
   "sputnik.version.info.dev": "mod in a development state: v%s",
   "sputnik.version.info.uptodate": "the mod is up to date: v%s",
   "sputnik.version.warn.check": "could not check whether the mod is up to date: %s",
-  "sputnik.version.warn.metadata": "could not build gradle.properties from the metadata"
+  "sputnik.version.warn.metadata": "could not build gradle.properties from the metadata",
+  "sputnik.ui.friends.nickplaceholder": "nickname...",
+  "sputnik.ui.friends.befriendedon": "friends since %s",
+  "sputnik.ui.friends.removed": "you now hate %s",
+  "sputnik.ui.friends.empty": "you don't have any friends loser",
+  "sputnik.ui.friends.uuid": "UUID: %s"
 }

@@ -26,6 +26,12 @@ public class BreakingProgress extends Module {
     private final EnumSetting<BreakMode> breakMode = sgGeneral.add(new EnumSetting<>("modo de minado", "elige si el cubo se encoge o se dilata",
             BreakMode.class, BreakMode.INWARDS));
 
+    public final BooleanSetting cancelAnim = sgGeneral.add(new BooleanSetting(
+            "cancelar animación",
+            "no renderizar la anim. original",
+            true
+    ));
+
     private final BooleanSetting outlines = sgOutlines.add(new BooleanSetting("contorno", "renderizar contorno", true));
     private final ColorSetting outlineColor = sgOutlines.add(new ColorSetting("color del contorno", "color del contorno",
             new Color(0, 255, 0, 200), false));

@@ -12,11 +12,10 @@ import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.Setting;
 import me.retucio.sputnik.module.setting.settings.ColorSetting;
-import me.retucio.sputnik.ui.widgets.buttons.FriendButton;
+import me.retucio.sputnik.ui.screen.tabs.FriendsTab;
 import me.retucio.sputnik.ui.widgets.buttons.settings.ListButton;
 import me.retucio.sputnik.ui.widgets.buttons.ModuleButton;
 import me.retucio.sputnik.ui.widgets.buttons.SettingButton;
-import me.retucio.sputnik.ui.widgets.panels.FriendsPanel;
 import me.retucio.sputnik.ui.widgets.panels.settings.ClientSettingsPanel;
 import me.retucio.sputnik.ui.widgets.panels.settings.ColorPickerPanel;
 import me.retucio.sputnik.ui.widgets.panels.ModulePanel;
@@ -31,7 +30,6 @@ import me.retucio.sputnik.ui.widgets.misc.ScrollBarWidget;
 import me.retucio.sputnik.ui.widgets.misc.SearchBarWidget;
 import me.retucio.sputnik.ui.widgets.misc.TabBarWidget;
 import me.retucio.sputnik.util.Colors;
-import me.retucio.sputnik.ui.widgets.panels.settings.FriendSettingsPanel;
 import me.retucio.sputnik.util.KeyUtil;
 
 import me.retucio.sputnik.util.MiscUtil;
@@ -69,7 +67,6 @@ public class ClickGui extends Screen {
     private final List<ModulePanel> modulePanels = new ArrayList<>();
     private final List<SettingsPanel> settingsPanels = new ArrayList<>();
     private final ClientSettingsPanel clientSettingsPanel = new ClientSettingsPanel(620, 280, 100, 20);
-    private final FriendsPanel friendsPanel = new FriendsPanel(40, 280, 100, 20);
 
     private final ScrollBarWidget scrollBar = new ScrollBarWidget();
     private final SearchBarWidget searchBar = new SearchBarWidget(320, 10, 320, 20);
@@ -78,6 +75,7 @@ public class ClickGui extends Screen {
     private final TabBarWidget tabBar = new TabBarWidget(this::onTabLeft);
     private final ProfilesTab profilesTab = new ProfilesTab();
     private final MacrosTab macrosTab = new MacrosTab();
+    private final FriendsTab friendsTab = new FriendsTab();
 
     private static final int PLACEMENT_SEARCH_STEP = 8;
 
@@ -99,6 +97,7 @@ public class ClickGui extends Screen {
             case HUD -> renderHud(gui, mouseX, mouseY);
             case PROFILES -> profilesTab.render(gui, mouseX, mouseY, delta);
             case MACROS -> macrosTab.render(gui, mouseX, mouseY, delta);
+            case FRIENDS -> friendsTab.render(gui, mouseX, mouseY, delta);
         }
 
         tabBar.render(gui, mouseX, mouseY, delta);
@@ -126,7 +125,6 @@ public class ClickGui extends Screen {
         searchBar.updatePosition(mouseX, mouseY);
 
         // actualizar la posición de renderizado vertical de los paneles cada tick
-        friendsPanel.updateRenderY(scrollOffset);
         clientSettingsPanel.updateRenderY(scrollOffset);
         for (ModulePanel mp : modulePanels) {
             mp.updateRenderY(scrollOffset);
@@ -150,9 +148,6 @@ public class ClickGui extends Screen {
         for (SettingsPanel sp : settingsPanels) {
             sp.drawTooltips(gui, mouseX, mouseY);
         }
-
-        friendsPanel.render(gui, mouseX, mouseY, delta);
-        friendsPanel.updatePosition(mouseX, mouseY);
 
         clientSettingsPanel.render(gui, mouseX, mouseY, delta);
         clientSettingsPanel.updatePosition(mouseX, mouseY);
@@ -193,10 +188,6 @@ public class ClickGui extends Screen {
             bottom = Math.max(bottom, sp.getY() + sp.getH() + sp.getTotalHeight());
         }
 
-        int friendsBottom = friendsPanel.getY() + friendsPanel.getH()
-                + (friendsPanel.isExtended() ? friendsPanel.getTotalHeight() : 0);
-        bottom = Math.max(bottom, friendsBottom);
-
         int clientBottom = clientSettingsPanel.getY() + clientSettingsPanel.getH()
                 + (clientSettingsPanel.isExtended() ? clientSettingsPanel.getTotalHeight() : 0);
         bottom = Math.max(bottom, clientBottom);
@@ -235,9 +226,6 @@ public class ClickGui extends Screen {
             if (rectsOverlap(x, y, w, h, sp.getX(), sp.getY(), sp.getW(), spHeight)) return true;
         }
 
-        int friendsHeight = friendsPanel.getH() + (friendsPanel.isExtended() ? friendsPanel.getTotalHeight() : 0);
-        if (rectsOverlap(x, y, w, h, friendsPanel.getX(), friendsPanel.getY(), friendsPanel.getW(), friendsHeight)) return true;
-
         int clientHeight = clientSettingsPanel.getH() + (clientSettingsPanel.isExtended() ? clientSettingsPanel.getTotalHeight() : 0);
         return rectsOverlap(x, y, w, h, clientSettingsPanel.getX(), clientSettingsPanel.getY(), clientSettingsPanel.getW(), clientHeight);
     }
@@ -257,8 +245,6 @@ public class ClickGui extends Screen {
         switch (tabBar.getSelected()) {
             case MODULES -> {
                 miscWidgets.forEach(w -> w.mouseClicked(x, y, click.button()));
-
-                friendsPanel.mouseClicked(x, y, click.button());
                 clientSettingsPanel.mouseClicked(x, y, click.button());
                 for (ModulePanel mp : modulePanels.reversed()) {
                     mp.mouseClicked(x, y, click.button());
@@ -270,6 +256,7 @@ public class ClickGui extends Screen {
             case HUD -> HudEditor.INSTANCE.mouseClicked(x, y, click.button());
             case PROFILES -> profilesTab.mouseClicked(x, y, click.button());
             case MACROS -> macrosTab.mouseClicked(x, y, click.button());
+            case FRIENDS -> friendsTab.mouseClicked(x, y, click.button());
         }
 
         return super.mouseClicked(click, doubled);
@@ -291,7 +278,6 @@ public class ClickGui extends Screen {
                 x, y, click.button()));
 
         // registrar cuándo se suelta el clic, en cada panel respectivamente
-        friendsPanel.mouseReleased(x, y, click.button());
         clientSettingsPanel.mouseReleased(x, y, click.button());
         for (ModulePanel mp : modulePanels.reversed()) {
             mp.mouseReleased(x, y, click.button());
@@ -335,6 +321,7 @@ public class ClickGui extends Screen {
             }
             case PROFILES -> profilesTab.onKey(event.getKey(), event.getAction());
             case MACROS -> macrosTab.onKey(event.getKey(), event.getAction());
+            case FRIENDS -> friendsTab.onKey(event.getKey(), event.getAction());
         }
     }
 
@@ -358,7 +345,6 @@ public class ClickGui extends Screen {
         if (correction != 0) {
             modulePanels.forEach(mp -> mp.setY(mp.getY() + correction));
             settingsPanels.forEach(sp -> sp.setY(sp.getY() + correction));
-            friendsPanel.setY(friendsPanel.getY() + correction);
             clientSettingsPanel.setY(clientSettingsPanel.getY() + correction);
         }
     }
@@ -425,26 +411,6 @@ public class ClickGui extends Screen {
 
                 setting.setSearchMatch(name.contains(searchInput) || description.contains(searchInput) || sgName.contains(searchInput));
             }
-        }
-
-        for (Button b : friendsPanel.getButtons()) {
-            if (!(b instanceof FriendButton fb)) continue;
-            Friend friend = fb.getFriend();
-
-            if (searchInput.isEmpty()) {
-                friend.setSearchMatch(true);
-                continue;
-            }
-
-            String name = MiscUtil.removeAccentMarks(friend.getName());
-            String uuid = MiscUtil.removeAccentMarks(friend.getUuid().toString());
-
-            if (!clientSettings.matchCase.getValue()) {
-                name = name.toLowerCase();
-                uuid = uuid.toLowerCase();
-            }
-
-            friend.setSearchMatch(name.contains(searchInput) || uuid.contains(searchInput));
         }
 
         for (Button b : clientSettingsPanel.getButtons()) {
@@ -550,33 +516,6 @@ public class ClickGui extends Screen {
         }
     }
 
-    public boolean isFriendSettingsPanelOpen(Friend friend) {
-        for (SettingsPanel sp : getSettingsPanels()) {
-            if (sp instanceof FriendSettingsPanel fsp) {
-                if (fsp.getFriend().getUuid().equals(friend.getUuid())) return true;
-            }
-        }
-        return false;
-    }
-
-    public void openFriendSettingsPanel(Friend friend, int x, int y) {
-        FriendSettingsPanel panel = new FriendSettingsPanel(friend, x + 80, y + 5, 153, 20);
-        if (isFriendSettingsPanelOpen(friend)) {
-            closeFriendSettingsPanel(friend);
-            return;
-        }
-        settingsPanels.add(panel);
-    }
-
-    public void closeFriendSettingsPanel(Friend friend) {
-        for (SettingsPanel sp : getSettingsPanels()) {
-            if (sp instanceof FriendSettingsPanel fsp && fsp.getFriend().getUuid().equals(friend.getUuid())) {
-                settingsPanels.remove(fsp);
-                break;
-            }
-        }
-    }
-
     public void refreshListButtons() {
         for (SettingsPanel panel : settingsPanels)
             for (Button button : panel.getButtons())
@@ -597,7 +536,8 @@ public class ClickGui extends Screen {
     // lo miran Sputnik#onInput y el editor del hud para no tratar las teclas que se están
     // escribiendo como atajos de módulos
     public boolean isCapturingInput() {
-        return searchBar.isFocused() || profilesTab.isCapturingInput() || macrosTab.isCapturingInput();
+        return searchBar.isFocused() || profilesTab.isCapturingInput()
+            || macrosTab.isCapturingInput() || friendsTab.isCapturingInput();
     }
 
     public boolean isOnHudTab() {
@@ -650,7 +590,6 @@ public class ClickGui extends Screen {
     public List<ModulePanel> getModulePanels() { return modulePanels; }
     public List<SettingsPanel> getSettingsPanels() { return settingsPanels; }
     public ClientSettingsPanel getClientSettingsPanel() { return clientSettingsPanel; }
-    public FriendsPanel getFriendsPanel() { return friendsPanel; }
     public SearchBarWidget getSearchBar() { return searchBar; }
     public TabBarWidget getTabBar() { return tabBar; }
     public ScrollBarWidget getScrollBar() { return scrollBar; }

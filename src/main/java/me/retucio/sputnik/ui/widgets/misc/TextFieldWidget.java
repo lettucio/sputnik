@@ -111,6 +111,11 @@ public class TextFieldWidget extends Widget {
     }
 
     public String getText() { return buffer.toString(); }
+    public void setText(String text) {
+        buffer.setLength(0);
+        buffer.append(text.length() > maxLength ? text.substring(0, maxLength) : text);
+    }
+
     public void clear() { buffer.setLength(0); }
 
     public boolean isFocused() { return focused; }

@@ -1665,5 +1665,10 @@
   "sputnik.version.info.dev": "mod en estado de desarrollo: v%s",
   "sputnik.version.info.uptodate": "el mod está al día: v%s",
   "sputnik.version.warn.check": "no se pudo comprobar si el mod está actualizado: %s",
-  "sputnik.version.warn.metadata": "no se pudo construir gradle.properties desde la metadata"
+  "sputnik.version.warn.metadata": "no se pudo construir gradle.properties desde la metadata",
+  "sputnik.ui.friends.nickplaceholder": "apodo...",
+  "sputnik.ui.friends.befriendedon": "amigos desde %s",
+  "sputnik.ui.friends.removed": "%s ya no es tu amigo",
+  "sputnik.ui.friends.empty": "no tienes amigos jajsjsjs",
+  "sputnik.ui.friends.uuid": "UUID: %s"
 }
