@@ -34,7 +34,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.util.ArrayDeque;
@@ -204,8 +204,8 @@ public class AutoMine extends Module {
     private void onClick(MouseClickEvent event) {
         if (mc.gui.screen() != null) return;
         if (mc.level == null || mc.hitResult == null) return;
-        if (event.getAction() != GLFW.GLFW_PRESS) return;
-        if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_1) return;
+        if (event.getAction() != InputConstants.PRESS) return;
+        if (event.getButton() != InputConstants.MOUSE_BUTTON_LEFT) return;
         BlockHitResult bhr;
         if (mc.hitResult.getType() == HitResult.Type.BLOCK) {
             bhr = (BlockHitResult) mc.hitResult;

@@ -1,6 +1,7 @@
 package me.retucio.sputnik.mixin.accessors;
 
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -11,4 +12,7 @@ public interface LayerRenderStateAccessor {
 
     @Accessor("itemTransform")
     ItemTransform sputnik$getTransform();
+
+    @Accessor("quads")
+    ItemQuads sputnik$getQuads();
 }

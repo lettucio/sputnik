@@ -11,7 +11,7 @@ import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 
 public class Friends extends Module {
@@ -34,8 +34,8 @@ public class Friends extends Module {
 
     @EventListener
     public void onMouseClick(MouseClickEvent event) {
-        if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE
-                && event.getAction() == GLFW.GLFW_PRESS
+        if (event.getButton() == InputConstants.MOUSE_BUTTON_MIDDLE
+                && event.getAction() == InputConstants.PRESS
                 && middleClick.getValue())
         {
             Entity target = mc.crosshairPickEntity;

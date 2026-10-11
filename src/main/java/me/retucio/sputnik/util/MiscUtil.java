@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.apache.commons.io.IOUtils;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.io.*;
 import java.time.Instant;
@@ -100,7 +100,7 @@ public class MiscUtil {
     }
 
     public static void backspace(StringBuilder buffer) {
-        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL)) {
+        if (KeyUtil.isKeyDown(InputConstants.KEY_LCONTROL)) {
             for (int i = buffer.length() - 1; i >= 0; i--) {
                 char c = buffer.charAt(i);
                 buffer.deleteCharAt(i);

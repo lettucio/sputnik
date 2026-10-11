@@ -50,7 +50,7 @@ public class ItemPhysics extends Module {
         var accessor = (ItemStackRenderStateAccessor) event.renderState.item;
         for (int i = 0; i < accessor.getActiveLayerCount(); i++) {
             ItemStackRenderState.LayerRenderState layer = accessor.getLayers()[i];
-            ModelInfo info = getInfo(layer.prepareQuadList());
+            ModelInfo info = getInfo(((LayerRenderStateAccessor) layer).sputnik$getQuads().all());
 
             matrices.pushPose();
             applyTransformation(matrices, ((LayerRenderStateAccessor) layer).sputnik$getTransform());
@@ -58,7 +58,7 @@ public class ItemPhysics extends Module {
             offsetInWater(matrices, event.itemEntity);
 
             if (info.flat) {
-                matrices.mulPose(Axis.XP.rotationDegrees(90));
+                matrices.rotate(Axis.XP.rotationDegrees(90));
                 matrices.translate(0, 0, info.offsetZ);
             }
 
@@ -73,7 +73,7 @@ public class ItemPhysics extends Module {
 
                 float degrees = (random.nextFloat() * 2 - 1) * 90;
                 matrices.translate(x, y, z);
-                matrices.mulPose(axis.rotationDegrees(degrees));
+                matrices.rotate(axis.rotationDegrees(degrees));
                 matrices.translate(-x, -y, -z);
             }
 

@@ -5,7 +5,7 @@
 
 # jenny's mod 2 (100% real)
 
-> Minecraft Fabric 26.2 mod that adds some "QOL" features, mostly related to the camera.
+> Minecraft Fabric 26.3 mod that adds some "QOL" features, mostly related to the camera.
 
 ## installation
 
@@ -16,7 +16,7 @@
 4. move it to your mods dir (prolly `%appdata%/.minecraft/mods`)
 
 
-make sure to have a Minecraft and Fabric version compatible with the mod (MC `26.2`; Fabric `0.19.3`)
+make sure to have a Minecraft and Fabric version compatible with the mod (MC `26.3`; Fabric `0.19.5`)
 
 issues could arise when using it with other mods, especially other clients, since they could conflict
 

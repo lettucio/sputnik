@@ -13,8 +13,9 @@ import net.minecraft.client.resources.language.I18n;
 
 import org.jetbrains.annotations.Nullable;
 
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.awt.FileDialog;
+import java.awt.Frame;
 
 import java.awt.*;
 import java.nio.file.Path;
@@ -75,23 +76,23 @@ public class FileButton extends SettingButton<FileSetting> {
 
     @Override
     public void onKey(int key, int action) {
-        if (!typing || action == GLFW.GLFW_RELEASE) return;
+        if (!typing || action == InputConstants.RELEASE) return;
 
         // pegar con ctrl + v
-        if (key == GLFW.GLFW_KEY_V && KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL)) {
+        if (key == InputConstants.KEY_V && KeyUtil.isKeyDown(InputConstants.KEY_LCONTROL)) {
             paste();
             return;
         }
 
         switch (key) {  // casos para teclas especiales como enter, escape o borrar
-            case GLFW.GLFW_KEY_ENTER -> {
+            case InputConstants.KEY_RETURN -> {
                 setting.setValue(buffer.toString());
                 typing = false;
-            } case GLFW.GLFW_KEY_BACKSPACE -> {
+            } case InputConstants.KEY_BACKSPACE -> {
                 onBackspace();
-            } case GLFW.GLFW_KEY_ESCAPE -> {
+            } case InputConstants.KEY_ESCAPE -> {
                 typing = false;
-            } case GLFW.GLFW_KEY_SPACE -> {
+            } case InputConstants.KEY_SPACE -> {
                 charTyped(' ');
             } default -> {
                 String c = KeyUtil.getKeyName(key);
@@ -139,14 +140,14 @@ public class FileButton extends SettingButton<FileSetting> {
 
     @Nullable
     public Path pickFile() {
-            String result = TinyFileDialogs.tinyfd_openFileDialog(
-                    I18n.get("sputnik.filesetting.choose"),
-                    setting.isDirectory()
-                            ? setting.getValue()
-                            : setting.getPath().getParent().toString(),
-                    null,
-                    I18n.get("sputnik.filesetting.supportedfiles"),
-                    false);
-            return result == null ? null : Path.of(result);
+        FileDialog dialog = new FileDialog((Frame) null,
+                I18n.get("sputnik.filesetting.choose"), FileDialog.LOAD);
+        String initial = setting.isDirectory()
+                ? setting.getValue()
+                : setting.getPath().getParent().toString();
+        dialog.setDirectory(initial);
+        dialog.setVisible(true);
+        String file = dialog.getFile();
+        return file == null ? null : Path.of(dialog.getDirectory(), file);
     }
 }

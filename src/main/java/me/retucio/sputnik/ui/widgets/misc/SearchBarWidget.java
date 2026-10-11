@@ -17,7 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.Color;
 import java.util.List;
@@ -99,25 +99,25 @@ public class SearchBarWidget extends Widget {
     @Override
     public void onKey(int key, int action) {
         if (!ClientSettingsPanel.clientSettings.searchBar.getValue()) return;
-        if (!focused || action == GLFW.GLFW_RELEASE) return;
+        if (!focused || action == InputConstants.RELEASE) return;
 
-        if (key == GLFW.GLFW_KEY_V && KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL)) {
+        if (key == InputConstants.KEY_V && KeyUtil.isKeyDown(InputConstants.KEY_LCONTROL)) {
             paste();
             return;
         }
 
         switch (key) {
-            case GLFW.GLFW_KEY_ENTER -> focused = false;
-            case GLFW.GLFW_KEY_ESCAPE -> {
+            case InputConstants.KEY_RETURN -> focused = false;
+            case InputConstants.KEY_ESCAPE -> {
                 buffer.setLength(0);
                 focused = false;
             }
-            case GLFW.GLFW_KEY_SPACE -> charTyped(' ');
-            case GLFW.GLFW_KEY_BACKSPACE -> onBackspace();
+            case InputConstants.KEY_SPACE -> charTyped(' ');
+            case InputConstants.KEY_BACKSPACE -> onBackspace();
             default -> {
                 String c = KeyUtil.getKeyName(key);
                 if (c.length() == 1) {
-                    if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT) || KeyUtil.isKeyDown(GLFW.GLFW_KEY_RIGHT_SHIFT))
+                    if (KeyUtil.isKeyDown(InputConstants.KEY_LSHIFT) || KeyUtil.isKeyDown(InputConstants.KEY_RSHIFT))
                         charTyped(KeyUtil.shiftKey(c).charAt(0));
                     else
                         charTyped(c.toLowerCase().charAt(0));

@@ -42,7 +42,7 @@ import net.minecraft.network.chat.Component;
 
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -94,6 +94,7 @@ public class ClickGui extends Screen {
     public void extractRenderState(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
         switch (tabBar.getSelected()) {
             case MODULES -> renderModules(gui, mouseX, mouseY, delta);
+            case CLIENT_SETTINGS -> renderClientSettings(gui, mouseX, mouseY, delta);
             case HUD -> renderHud(gui, mouseX, mouseY);
             case PROFILES -> profilesTab.render(gui, mouseX, mouseY, delta);
             case MACROS -> macrosTab.render(gui, mouseX, mouseY, delta);
@@ -111,6 +112,11 @@ public class ClickGui extends Screen {
                 this.width / 2, this.height / 2, Colors.instructionsTextColor.getRGB());
 
         HudEditor.INSTANCE.render(gui, mouseX, mouseY);
+    }
+
+    private void renderClientSettings(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+        clientSettingsPanel.render(gui, mouseX, mouseY, delta);
+        clientSettingsPanel.drawTooltips(gui, mouseX, mouseY);
     }
 
     private void renderModules(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
@@ -149,9 +155,6 @@ public class ClickGui extends Screen {
             sp.drawTooltips(gui, mouseX, mouseY);
         }
 
-        clientSettingsPanel.render(gui, mouseX, mouseY, delta);
-        clientSettingsPanel.updatePosition(mouseX, mouseY);
-
         filterSearchResults();
 
         renderBottomGradient(gui, scrollOffset);
@@ -188,10 +191,6 @@ public class ClickGui extends Screen {
             bottom = Math.max(bottom, sp.getY() + sp.getH() + sp.getTotalHeight());
         }
 
-        int clientBottom = clientSettingsPanel.getY() + clientSettingsPanel.getH()
-                + (clientSettingsPanel.isExtended() ? clientSettingsPanel.getTotalHeight() : 0);
-        bottom = Math.max(bottom, clientBottom);
-
         return bottom + 20;  // padding
     }
 
@@ -226,8 +225,7 @@ public class ClickGui extends Screen {
             if (rectsOverlap(x, y, w, h, sp.getX(), sp.getY(), sp.getW(), spHeight)) return true;
         }
 
-        int clientHeight = clientSettingsPanel.getH() + (clientSettingsPanel.isExtended() ? clientSettingsPanel.getTotalHeight() : 0);
-        return rectsOverlap(x, y, w, h, clientSettingsPanel.getX(), clientSettingsPanel.getY(), clientSettingsPanel.getW(), clientHeight);
+        return false;
     }
 
     private boolean rectsOverlap(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh) {
@@ -239,24 +237,29 @@ public class ClickGui extends Screen {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         int x = (int) click.x();
         int y = (int) click.y();
+        int button = KeyUtil.toLegacyMouseButton(click.button());
 
-        if (tabBar.handleClick(x, y, click.button())) return super.mouseClicked(click, doubled);
+        if (tabBar.handleClick(x, y, button)) return super.mouseClicked(click, doubled);
 
         switch (tabBar.getSelected()) {
             case MODULES -> {
-                miscWidgets.forEach(w -> w.mouseClicked(x, y, click.button()));
-                clientSettingsPanel.mouseClicked(x, y, click.button());
+                miscWidgets.forEach(w -> w.mouseClicked(x, y, button));
                 for (ModulePanel mp : modulePanels.reversed()) {
-                    mp.mouseClicked(x, y, click.button());
+                    mp.mouseClicked(x, y, button);
                 }
                 for (SettingsPanel sp : new ArrayList<>(settingsPanels)) {
-                    sp.mouseClicked(x, y, click.button());
+                    sp.mouseClicked(x, y, button);
                 }
             }
-            case HUD -> HudEditor.INSTANCE.mouseClicked(x, y, click.button());
-            case PROFILES -> profilesTab.mouseClicked(x, y, click.button());
-            case MACROS -> macrosTab.mouseClicked(x, y, click.button());
-            case FRIENDS -> friendsTab.mouseClicked(x, y, click.button());
+            case CLIENT_SETTINGS -> {
+                if (!clientSettingsPanel.mouseClickedGroupTab(x, y, button)) {
+                    clientSettingsPanel.mouseClicked(x, y, button);
+                }
+            }
+            case HUD -> HudEditor.INSTANCE.mouseClicked(x, y, button);
+            case PROFILES -> profilesTab.mouseClicked(x, y, button);
+            case MACROS -> macrosTab.mouseClicked(x, y, button);
+            case FRIENDS -> friendsTab.mouseClicked(x, y, button);
         }
 
         return super.mouseClicked(click, doubled);
@@ -266,24 +269,29 @@ public class ClickGui extends Screen {
     public boolean mouseReleased(MouseButtonEvent click) {
         int x = (int) click.x();
         int y = (int) click.y();
+        int button = KeyUtil.toLegacyMouseButton(click.button());
 
         if (tabBar.getSelected() == Tab.HUD) {
-            HudEditor.INSTANCE.mouseReleased(click.button());
+            HudEditor.INSTANCE.mouseReleased(button);
+            return super.mouseReleased(click);
+        }
+
+        if (tabBar.getSelected() == Tab.CLIENT_SETTINGS) {
+            clientSettingsPanel.mouseReleased(x, y, button);
             return super.mouseReleased(click);
         }
 
         if (tabBar.getSelected() != Tab.MODULES) return super.mouseReleased(click);
 
         miscWidgets.forEach(w -> w.mouseReleased(
-                x, y, click.button()));
+                x, y, button));
 
         // registrar cuándo se suelta el clic, en cada panel respectivamente
-        clientSettingsPanel.mouseReleased(x, y, click.button());
         for (ModulePanel mp : modulePanels.reversed()) {
-            mp.mouseReleased(x, y, click.button());
+            mp.mouseReleased(x, y, button);
         }
         for (SettingsPanel sp : new ArrayList<>(settingsPanels)) {
-            sp.mouseReleased(x, y, click.button());
+            sp.mouseReleased(x, y, button);
         }
 
         return super.mouseReleased(click);
@@ -291,8 +299,14 @@ public class ClickGui extends Screen {
 
     @Override
     public boolean mouseDragged(@NonNull MouseButtonEvent click, double deltaX, double deltaY) {
+        int button = KeyUtil.toLegacyMouseButton(click.button());
         if (tabBar.getSelected() == Tab.HUD) {
-            HudEditor.INSTANCE.mouseDragged((int) click.x(), (int) click.y(), click.button());
+            HudEditor.INSTANCE.mouseDragged((int) click.x(), (int) click.y(), button);
+            return super.mouseDragged(click, deltaX, deltaY);
+        }
+
+        if (tabBar.getSelected() == Tab.CLIENT_SETTINGS) {
+            clientSettingsPanel.mouseDragged((int) click.x(), (int) click.y());
             return super.mouseDragged(click, deltaX, deltaY);
         }
 
@@ -316,8 +330,9 @@ public class ClickGui extends Screen {
 
         switch (tabBar.getSelected()) {
             case MODULES -> searchBar.onKey(event.getKey(), event.getAction());
+            case CLIENT_SETTINGS -> clientSettingsPanel.onKey(event.getKey(), event.getAction());
             case HUD -> {
-                if (event.getAction() != GLFW.GLFW_RELEASE) HudEditor.INSTANCE.onKey(event.getKey());
+                if (event.getAction() != InputConstants.RELEASE) HudEditor.INSTANCE.onKey(event.getKey());
             }
             case PROFILES -> profilesTab.onKey(event.getKey(), event.getAction());
             case MACROS -> macrosTab.onKey(event.getKey(), event.getAction());
@@ -335,7 +350,7 @@ public class ClickGui extends Screen {
     @EventListener
     public void onMouseMiddleButton(MouseClickEvent event) {
         // mover todos los paneles a un punto visible al presionar shift + la rueda del ratón
-        if (Sputnik.mc.gui.screen() != this || event.getButton() != 2 || !KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT)) return;
+        if (Sputnik.mc.gui.screen() != this || event.getButton() != 2 || !KeyUtil.isKeyDown(InputConstants.KEY_LSHIFT)) return;
 
         int h = Sputnik.mc.getWindow().getGuiScaledHeight();
         int minY = Math.min(modulePanels.stream().mapToInt(Panel::getY).min().getAsInt(), settingsPanels.stream().mapToInt(Panel::getY).min().getAsInt());

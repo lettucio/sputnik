@@ -21,6 +21,7 @@ import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.panels.settings.ClientSettingsPanel;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import me.retucio.sputnik.util.I18nUtil;
+import me.retucio.sputnik.util.KeyUtil;
 import net.minecraft.network.chat.Component;
 
 import java.io.File;
@@ -151,6 +152,7 @@ public class ConfigManager {
             try (FileReader reader = new FileReader(LEGACY_JSON_FILE)) {
                 Gson gson = new GsonBuilder().setPrettyPrinting().create();
                 setConfig(gson.fromJson(reader, ClientConfig.class));
+                config.legacyKeyCodes = true;
                 Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.json",
                         "ajustes json cargados (migración)"));
 
@@ -175,7 +177,9 @@ public class ConfigManager {
         if (!shouldApply()) return false;
 
         applying = true;
+        boolean migratedKeys = config.legacyKeyCodes;
         try {
+            migrateLegacyKeyCodes();
             // los del mod primero: entre ellos está "teclas multimódulo", que decide si al
             // asignar una tecla se le quita a los demás módulos. aplicándolos los últimos,
             // las teclas de los módulos se cargaban con el valor por defecto de ese ajuste
@@ -200,7 +204,30 @@ public class ConfigManager {
             loaded = true;
         }
 
+        if (migratedKeys) writeSnapshot(true);
+
         return true;
+    }
+
+    private void migrateLegacyKeyCodes() {
+        if (!config.legacyKeyCodes) return;
+
+        ClientSettingsPanel.clientSettings.getSettings().forEach(this::migrateLegacyKeySetting);
+        ModuleManager.INSTANCE.getModules().forEach(module ->
+                module.getSettings().forEach(this::migrateLegacyKeySetting));
+        BinarySerializer.migrateLegacyKeyCodes(config);
+        config.legacyKeyCodes = false;
+    }
+
+    private void migrateLegacyKeySetting(Setting<?> setting) {
+        if (!(setting instanceof KeySetting)) return;
+        String key = getSettingKey(setting);
+        Object value = config.settings.get(key);
+        if (value instanceof Integer code) {
+            config.settings.put(key, KeyUtil.fromLegacyGlfwKey(code));
+        } else if (value instanceof Double code) {
+            config.settings.put(key, KeyUtil.fromLegacyGlfwKey(code.intValue()));
+        }
     }
 
     // true mientras se está cargando la config. sobre los ajustes. lo mira KeySetting para no
@@ -299,7 +326,7 @@ public class ConfigManager {
     public void setMacros(List<Macro> macros) {
         ensureConfig();
         config.macros = macros.stream()
-                .map(macro -> new ClientConfig.MacroData(macro.getName(), macro.getKey(), List.copyOf(macro.getLines())))
+                .map(ConfigManager::toMacroData)
                 .toList();
         markDirty();
     }
@@ -323,10 +350,38 @@ public class ConfigManager {
         Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.config.info.friends",
                 "amigos aplicados"));
     }
+
     public void applyMacros() {
         MacroManager.INSTANCE.setMacros(config.macros.stream()
-                .map(data -> new Macro(data.name(), data.key(), data.lines()))
+                .map(ConfigManager::fromMacroData)
                 .toList());
+    }
+
+    private static ClientConfig.MacroData toMacroData(Macro macro) {
+        return switch (macro) {
+            case Macro.Chat chat -> ClientConfig.MacroData.chat(
+                    chat.getName(), chat.getKey(), chat.getLines());
+
+            case Macro.Keybind keybind -> ClientConfig.MacroData.keybind(
+                    keybind.getName(), keybind.getKey(),
+                    keybind.getKeys().stream()
+                            .map(k -> new ClientConfig.KeyData(k.key(), k.action()))
+                            .toList());
+
+            default -> throw new IllegalArgumentException(
+                    "tipo de macro sin serializar: " + macro.getClass().getName());
+        };
+    }
+
+    private static Macro fromMacroData(ClientConfig.MacroData data) {
+        if (data.type() == ClientConfig.MacroType.KEYBIND) {
+            List<Macro.Keybind.Key> keys = data.keys() == null ? List.of() : data.keys().stream()
+                    .map(k -> new Macro.Keybind.Key(k.key(), k.action()))
+                    .toList();
+            return new Macro.Keybind(data.name(), data.key(), keys);
+        }
+
+        return new Macro.Chat(data.name(), data.key(), data.lines() == null ? List.of() : data.lines());
     }
 
     // el HudRenderer coloca sus elementos al construirse, pero al cambiar de perfil ya existen
@@ -592,8 +647,6 @@ public class ConfigManager {
         ClientSettingsModule settings = ClientSettingsPanel.clientSettings;
         if (!settings.autosave.getValue()) return;
 
-        // desde el último guardado, no desde el último cambio: contando desde el cambio,
-        // tocando ajustes cada menos del intervalo no se autoguardaba nunca
         long intervalMs = (long) (settings.autosaveInterval.getValue() * 1000);
         if (System.currentTimeMillis() - lastSaveTime < intervalMs) return;
 

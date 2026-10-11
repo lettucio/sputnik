@@ -5,7 +5,7 @@ import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.util.EntityUtil;
 import me.retucio.sputnik.util.RotationUtil;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +14,7 @@ import java.util.List;
 public class Racist extends Module {
 
     private int lookTimer;
-    private final List<EnderMan> lookedEndermen = new ArrayList<>();
+    private final List<Enderman> lookedEndermen = new ArrayList<>();
 
     public Racist() {
         super("racismo",
@@ -33,7 +33,7 @@ public class Racist extends Module {
         if (mc.level == null || mc.player == null) return;
 
         for (Entity entity : mc.level.getEntities().getAll()) {
-            if (!(entity instanceof EnderMan enderman)) continue;
+            if (!(entity instanceof Enderman enderman)) continue;
 
             if (shouldLookAt(enderman)) {
                 lookAtEnderman(enderman);
@@ -47,12 +47,12 @@ public class Racist extends Module {
         lookTimer++;
     }
 
-    private boolean shouldLookAt(EnderMan enderman) {
+    private boolean shouldLookAt(Enderman enderman) {
         return !(lookedEndermen.contains(enderman)) && lookTimer >= 10
                 && EntityUtil.hasLineOfSight(mc.player, enderman);
     }
 
-    private void lookAtEnderman(EnderMan enderman) {
+    private void lookAtEnderman(Enderman enderman) {
         RotationUtil.lookAt(RotationUtil.LOW, enderman, EntityUtil.Target.HEAD, 0, RotationUtil.Mode.CLIENT);
     }
 }

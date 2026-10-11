@@ -7,6 +7,7 @@ import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
+import me.retucio.sputnik.module.setting.settings.EnumSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.render.PostShader;
 
@@ -43,10 +44,11 @@ public class Lsd extends Module {
             1, 0, 10, 0.1
     ));
 
-    private final NumberSetting seed = sgGeneral.add(new NumberSetting(
-            "tono",
-            "desplazamiento de tono que se aplica sobre la imagen",
-            0.3, 0, 1, 0.01
+    private final EnumSetting<ColorMode> color = sgGeneral.add(new EnumSetting<>(
+            "color",
+            "elige el color del efecto",
+            ColorMode.class,
+            ColorMode.RAINBOW
     ));
 
     private final NumberSetting speed = sgGeneral.add(new NumberSetting(
@@ -71,7 +73,7 @@ public class Lsd extends Module {
     public void apply(RenderTarget target, GraphicsResourceAllocator pool) {
         SHADER.render(target, pool, b -> b
                 .putFloat(strength.getFloatValue())
-                .putFloat(seed.getFloatValue())
+                .putFloat(color.getValue().hue)
                 .putFloat(rotations.getFloatValue())
                 .putFloat(getTime()));
     }
@@ -81,5 +83,29 @@ public class Lsd extends Module {
         // en segundos, acotado para no perder precisión de float en sesiones largas
         double elapsed = (System.nanoTime() - startNanos) / 1_000_000_000.0;
         return (float) ((elapsed * speed.getValue()) % 100_000.0);
+    }
+
+    public enum ColorMode {
+        RAINBOW("gay", -1.0F),
+        RED("psoe", 0.0F),
+        ORANGE("ciudadanos", 0.08F),
+        YELLOW("d21", 0.16F),
+        GREEN("vox", 0.33F),
+        CYAN("eh bildu", 0.5F),
+        BLUE("pp", 0.66F),
+        PURPLE("podemos", 0.78F),
+        PINK("sumar", 0.92F);
+
+        private final String name;
+        private final float hue;
+
+        ColorMode(String name, float hue) {
+            this.name = name; this.hue = hue;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
     }
 }

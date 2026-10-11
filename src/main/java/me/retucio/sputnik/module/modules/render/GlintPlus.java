@@ -8,9 +8,11 @@ import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.EnumSetting;
 import me.retucio.sputnik.util.render.GlintRenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.resources.Identifier;
 
 /** continúa en:
  * @see RenderBuffersMixin
@@ -45,28 +47,22 @@ public class GlintPlus extends Module {
                 Category.RENDER);
     }
 
-    public RenderType getGlint() {
-        int color = getGlintColor();
-        if (!isEnabled() || !items.getValue()) return RenderTypes.glint();
-        return GlintRenderType.glintColor.get(color);
-    }
-
-    public RenderType getGlintTranslucent() {
-        int color = getGlintColor();
-        if (!isEnabled() || !items.getValue()) return RenderTypes.glintTranslucent();
-        return GlintRenderType.glintTranslucentColor.get(color);
+    public RenderType getGlint(RenderType vanilla, BakedQuad.MaterialInfo materialInfo) {
+        if (!isEnabled() || !items.getValue()) return vanilla;
+        return GlintRenderType.itemGlint(glintColor.getValue().getRealName(), vanilla,
+                materialInfo.sprite().atlasLocation());
     }
 
     public RenderType getEntityGlint() {
         int color = getGlintColor();
-        if (!isEnabled() || !items.getValue()) return RenderTypes.entityGlint();
+        if (!isEnabled() || !items.getValue()) return RenderTypes.entitySolidGlint(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
         return GlintRenderType.entityGlintColor.get(color);
     }
 
-    public RenderType getArmorEntityGlint() {
+    public RenderType getArmorEntityGlint(Identifier armorTexture) {
         int color = getGlintColor();
-        if (!isEnabled() || !armor.getValue()) return RenderTypes.armorEntityGlint();
-        return GlintRenderType.armorEntityGlintColor.get(color);
+        if (!isEnabled() || !armor.getValue()) return RenderTypes.armorCutoutNoCullGlint(armorTexture);
+        return GlintRenderType.armorEntityGlint(glintColor.getValue().getRealName(), armorTexture);
     }
 
     public int getGlintColor() {

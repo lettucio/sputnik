@@ -12,7 +12,7 @@ import me.retucio.sputnik.util.InventoryUtil;
 import me.retucio.sputnik.util.KeyUtil;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 
 /**
@@ -21,9 +21,9 @@ import org.lwjgl.glfw.GLFW;
 
 public class InventoryPlus extends Module {
 
-    private final KeySetting row1key = sgGeneral.add(new KeySetting("fila 1", "tecla para mover items a la primera fila", GLFW.GLFW_KEY_A));
-    private final KeySetting row2key = sgGeneral.add(new KeySetting("fila 2", "tecla para mover items a la segunda fila", GLFW.GLFW_KEY_S));
-    private final KeySetting row3key = sgGeneral.add(new KeySetting("fila 3", "tecla para mover items a la tercera fila", GLFW.GLFW_KEY_D));
+    private final KeySetting row1key = sgGeneral.add(new KeySetting("fila 1", "tecla para mover items a la primera fila", InputConstants.KEY_A));
+    private final KeySetting row2key = sgGeneral.add(new KeySetting("fila 2", "tecla para mover items a la segunda fila", InputConstants.KEY_S));
+    private final KeySetting row3key = sgGeneral.add(new KeySetting("fila 3", "tecla para mover items a la tercera fila", InputConstants.KEY_D));
 
     public InventoryPlus() {
         super("inventario plus",
@@ -33,13 +33,13 @@ public class InventoryPlus extends Module {
 
     @EventListener
     private void onKey(KeyEvent event) {
-        if (event.getAction() == GLFW.GLFW_RELEASE) return;
+        if (event.getAction() == InputConstants.RELEASE) return;
         processInput(event.getKey(), event);
     }
 
     @EventListener
     private void onMouseButton(MouseClickEvent event) {
-        if (event.getAction() == GLFW.GLFW_RELEASE) return;
+        if (event.getAction() == InputConstants.RELEASE) return;
         processInput(event.getButton(), event);
     }
 

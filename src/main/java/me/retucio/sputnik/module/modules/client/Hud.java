@@ -9,7 +9,7 @@ import me.retucio.sputnik.ui.hud.HudRenderer;
 import me.retucio.sputnik.ui.hud.HudEditorScreen;
 import me.retucio.sputnik.ui.hud.elements.CustomImageElement;
 import me.retucio.sputnik.ui.hud.elements.DynoElement;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 
@@ -32,7 +32,7 @@ public class Hud extends Module {
     public KeySetting editorKey = sgEditor.add(new KeySetting(
             "tecla del editor",
             "tecla asignada al editor de elementos del hud",
-            GLFW.GLFW_KEY_INSERT
+            InputConstants.KEY_INSERT
     ));
 
     public BooleanSetting axialMovement = sgEditor.add(new BooleanSetting(
@@ -144,7 +144,7 @@ public class Hud extends Module {
         super("HUD",
                 "superposición de la pantalla con info. adicional",
                 Category.CLIENT,
-                GLFW.GLFW_KEY_F12
+                InputConstants.KEY_F12
         );
 
         dyno.onUpdate(v -> {

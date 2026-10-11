@@ -9,7 +9,7 @@ import me.retucio.sputnik.module.setting.SettingGroup;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.KeySetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 
 /** continúa en:
@@ -33,7 +33,7 @@ public class Zoom extends Module {
     private final NumberSetting scrollSens = sgScroll.add(new NumberSetting("sensibilidad del scroll", "sensibilidad de la rueda del ratón (0 para desactivar)",
             0.4, 0, 8, 0.1));
     private final KeySetting scrollKey = sgScroll.add(new KeySetting("tecla del scroll", "qué tecla mantener para usar la rueda del ratón",
-            GLFW.GLFW_KEY_LEFT_CONTROL));
+            InputConstants.KEY_LCONTROL));
 
     private final NumberSetting mouseSensMultiplier = sgCam.add(new NumberSetting("sensibilidad", "multiplicador de la sensibilidad del ratón",
             0.4, 0, 1, 0.05));
@@ -49,7 +49,7 @@ public class Zoom extends Module {
         super("zoom",
                 "lupa",
                 Category.CAMERA,
-                GLFW.GLFW_KEY_F);
+                InputConstants.KEY_F);
 
         keyMode.setDefaultValue(KeyMode.HOLD);
         keyMode.setValue(KeyMode.HOLD);
@@ -103,7 +103,7 @@ public class Zoom extends Module {
 
     @EventListener
     private void onMouseScroll(MouseScrollEvent event) {
-        boolean key = scrollKey.getValue() == GLFW.GLFW_KEY_UNKNOWN || scrollKey.isDown();
+        boolean key = scrollKey.getValue() == InputConstants.UNKNOWN.getValue() || scrollKey.isDown();
         if (isEnabled() && scrollSens.getValue() > 0 && key) {
             value += event.getVertical() * 0.25 * (scrollSens.getValue() * value);
             if (value < 1) value = 1;

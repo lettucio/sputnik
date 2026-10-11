@@ -14,8 +14,12 @@ import java.util.UUID;
 
 public class FakePlayer extends Module {
 
-    private final StringSetting name = sgGeneral.add(new StringSetting("nombre", "qué nombre asignarle al jugador", "apio boy", 22));
+    private final StringSetting name = sgGeneral.add(new StringSetting(
+            "nombre", "qué nombre asignarle al jugador",
+            "apio boy", 22
+    ));
 
+    private static int nextFakeId = -2;
     private RemotePlayer player = null;
 
     public FakePlayer() {
@@ -27,7 +31,7 @@ public class FakePlayer extends Module {
     @Override
     public void onEnable() {
         if (mc.level == null) return;
-        addPlayer(mc.player, name.getValue());
+        player = addPlayer(mc.player, name.getValue());
         super.onEnable();
     }
 
@@ -40,20 +44,23 @@ public class FakePlayer extends Module {
 
     // intento miserable de hacer que no colisione con jugadores
     public RemotePlayer addPlayer(Player playerToCopy, String dummyName) {
-        player = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), dummyName)) {
-            @Override public void playerTouch(@NonNull Player player) {}
+        RemotePlayer fake = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), dummyName)) {
+            @Override public void playerTouch(@NonNull Player p) {}
         };
 
-        player.restoreFrom(playerToCopy);
-        player.setCustomNameVisible(true);
-        player.noPhysics = true;
-        player.horizontalCollision = false;
-        player.verticalCollision = false;
-        mc.level.addEntity(player);
-        return player;
+        fake.restoreFrom(playerToCopy);
+        fake.setCustomNameVisible(true);
+        fake.noPhysics = true;
+        fake.horizontalCollision = false;
+        fake.verticalCollision = false;
+
+        fake.setId(nextFakeId--);
+        mc.level.addEntity(fake);
+        return fake;
     }
 
     public void removePlayer() {
+        if (player == null) return;
         player.setRemoved(Entity.RemovalReason.KILLED);
         player.onClientRemoval();
         player = null;

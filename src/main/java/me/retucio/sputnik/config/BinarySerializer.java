@@ -1,6 +1,7 @@
 package me.retucio.sputnik.config;
 
 import me.retucio.sputnik.util.I18nUtil;
+import me.retucio.sputnik.util.KeyUtil;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -14,7 +15,7 @@ import java.util.Map;
 public class BinarySerializer {
 
     private static final int MAGIC_NUMBER = 0x53505554;  // "SPUT"
-    private static final int VERSION = 4;
+    private static final int VERSION = 6;
     private static final int MIN_VERSION = 2;
 
     private static final byte TYPE_NULL = 0;
@@ -25,6 +26,9 @@ public class BinarySerializer {
     private static final byte TYPE_MAP = 5;
     private static final byte TYPE_INT_ARRAY = 6;
     private static final byte TYPE_FRAME_DATA = 7;
+
+    private static final byte MACRO_CHAT = 0;
+    private static final byte MACRO_KEYBIND = 1;
 
     public static void writeConfig(ClientConfig config, File file) throws IOException {
         byte[] bytes = toBytes(config);
@@ -127,7 +131,12 @@ public class BinarySerializer {
                     ? readFriendsMap(in)
                     : migrateFriendsMap(readStringStringMap(in));
 
-            List<ClientConfig.MacroData> macros = version >= 3 ? readMacros(in) : new ArrayList<>();
+            // v3 y v4: macros sin tipo (todas eran de chat). v5+: con tipo
+            List<ClientConfig.MacroData> macros;
+            if (version >= 5) macros = readMacros(in);
+            else if (version >= 3) macros = readLegacyMacros(in);
+            else macros = new ArrayList<>();
+
             String currentProfile = version >= 3 ? readString(in) : "";
 
             // leer pos. de la barra de búsqueda
@@ -147,9 +156,20 @@ public class BinarySerializer {
             config.macros = macros;
             config.currentProfile = currentProfile == null ? "" : currentProfile;
             if (searchBarPosition != null) config.searchBarPosition = searchBarPosition;
+            config.legacyKeyCodes = version < 6;
 
             return config;
         }
+    }
+
+    public static void migrateLegacyKeyCodes(ClientConfig config) {
+        config.macros = config.macros.stream().map(macro -> {
+            int key = KeyUtil.fromLegacyGlfwKey(macro.key());
+            List<ClientConfig.KeyData> keys = macro.keys() == null ? List.of() : macro.keys().stream()
+                    .map(entry -> new ClientConfig.KeyData(KeyUtil.fromLegacyGlfwKey(entry.key()), entry.action()))
+                    .toList();
+            return new ClientConfig.MacroData(macro.type(), macro.name(), key, macro.lines(), keys);
+        }).toList();
     }
 
     private static void writeStringBooleanMap(DataOutputStream out, Map<String, Boolean> map)
@@ -371,7 +391,7 @@ public class BinarySerializer {
     }
 
     private static void writeStringStringMap(DataOutputStream out, Map<String, String> map)
-        throws IOException {
+            throws IOException {
         if (map == null) {
             out.writeInt(0);
             return;
@@ -384,7 +404,7 @@ public class BinarySerializer {
     }
 
     private static Map<String, String> readStringStringMap(DataInputStream in)
-        throws IOException {
+            throws IOException {
         int size = in.readInt();
         Map<String, String> map = new HashMap<>(size);
         for (int i = 0; i < size; i++) {
@@ -395,6 +415,9 @@ public class BinarySerializer {
         return map;
     }
 
+    // v5+: por macro va un id de tipo, luego nombre y tecla, y por último lo propio del tipo
+    // (líneas en las de chat, pares tecla/acción en las Keybind). los null (que pueden venir
+    // de un json antiguo) se tratan como chat / lista vacía
     private static void writeMacros(DataOutputStream out, List<ClientConfig.MacroData> macros)
             throws IOException {
         if (macros == null) {
@@ -403,14 +426,59 @@ public class BinarySerializer {
         }
         out.writeInt(macros.size());
         for (ClientConfig.MacroData macro : macros) {
+            boolean keybind = macro.type() == ClientConfig.MacroType.KEYBIND;
+
+            out.writeByte(keybind ? MACRO_KEYBIND : MACRO_CHAT);
             writeString(out, macro.name());
             out.writeInt(macro.key());
-            out.writeInt(macro.lines().size());
-            for (String line : macro.lines()) writeString(out, line);
+
+            if (keybind) {
+                List<ClientConfig.KeyData> keys = macro.keys() == null ? List.of() : macro.keys();
+                out.writeInt(keys.size());
+                for (ClientConfig.KeyData k : keys) {
+                    out.writeInt(k.key());
+                    out.writeInt(k.action());
+                }
+            } else {
+                List<String> lines = macro.lines() == null ? List.of() : macro.lines();
+                out.writeInt(lines.size());
+                for (String line : lines) writeString(out, line);
+            }
         }
     }
 
     private static List<ClientConfig.MacroData> readMacros(DataInputStream in) throws IOException {
+        int size = in.readInt();
+        List<ClientConfig.MacroData> macros = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            byte type = in.readByte();
+            String name = readString(in);
+            int key = in.readInt();
+
+            switch (type) {
+                case MACRO_CHAT -> {
+                    int lineCount = in.readInt();
+                    List<String> lines = new ArrayList<>(lineCount);
+                    for (int j = 0; j < lineCount; j++) lines.add(readString(in));
+                    macros.add(ClientConfig.MacroData.chat(name, key, lines));
+                }
+                case MACRO_KEYBIND -> {
+                    int keyCount = in.readInt();
+                    List<ClientConfig.KeyData> keys = new ArrayList<>(keyCount);
+                    for (int j = 0; j < keyCount; j++) keys.add(new ClientConfig.KeyData(in.readInt(), in.readInt()));
+                    macros.add(ClientConfig.MacroData.keybind(name, key, keys));
+                }
+                // no hay forma de saltarse una macro de un tipo que no conocemos (no se sabe
+                // cuánto ocupa), así que lo único seguro es fallar
+                default -> throw new IOException(I18nUtil.fmt("sputnik.config.error.invalidmacro",
+                        "tipo de macro desconocido: %s", type));
+            }
+        }
+        return macros;
+    }
+
+    // v3 y v4: formato de antes de que hubiera tipos (nombre, tecla, líneas). eran todas de chat
+    private static List<ClientConfig.MacroData> readLegacyMacros(DataInputStream in) throws IOException {
         int size = in.readInt();
         List<ClientConfig.MacroData> macros = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
@@ -419,7 +487,7 @@ public class BinarySerializer {
             int lineCount = in.readInt();
             List<String> lines = new ArrayList<>(lineCount);
             for (int j = 0; j < lineCount; j++) lines.add(readString(in));
-            macros.add(new ClientConfig.MacroData(name, key, lines));
+            macros.add(ClientConfig.MacroData.chat(name, key, lines));
         }
         return macros;
     }

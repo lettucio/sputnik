@@ -20,7 +20,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 
 public class AirPlace extends Module {
@@ -52,7 +52,7 @@ public class AirPlace extends Module {
     private final KeySetting scrollKey = sgScroll.add(new KeySetting(
             "tecla del scroll",
             "tecla a mantener para que el scroll funcione",
-            GLFW.GLFW_KEY_LEFT_CONTROL
+            InputConstants.KEY_LCONTROL
     ));
 
     private final NumberSetting scrollSens = sgScroll.add(new NumberSetting(
@@ -138,7 +138,7 @@ public class AirPlace extends Module {
 
     @EventListener
     private void onKey(KeyEvent event) {
-        if (event.getKey() == scrollKey.getValue() && event.getAction() == GLFW.GLFW_RELEASE) {
+        if (event.getKey() == scrollKey.getValue() && event.getAction() == InputConstants.RELEASE) {
             rangeValue = (int) Math.clamp(rangeValue, range.getMin(), range.getMax());
         }
     }

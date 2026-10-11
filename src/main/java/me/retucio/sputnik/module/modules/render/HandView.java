@@ -128,9 +128,9 @@ public class HandView extends Module {
     }
 
     private void rotate(PoseStack matrix, Vec3 rotation) {
-        matrix.mulPose(Axis.XP.rotationDegrees((float) rotation.x));
-        matrix.mulPose(Axis.YP.rotationDegrees((float) rotation.y));
-        matrix.mulPose(Axis.ZP.rotationDegrees((float) rotation.z));
+        matrix.rotate(Axis.XP.rotationDegrees((float) rotation.x));
+        matrix.rotate(Axis.YP.rotationDegrees((float) rotation.y));
+        matrix.rotate(Axis.ZP.rotationDegrees((float) rotation.z));
     }
 
     private void scale(PoseStack matrix, Vec3 scale) {

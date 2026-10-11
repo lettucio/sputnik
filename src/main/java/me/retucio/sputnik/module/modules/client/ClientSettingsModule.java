@@ -1,6 +1,7 @@
 package me.retucio.sputnik.module.modules.client;
 
 import com.github.retucio.neutrino.EventListener;
+import com.mojang.blaze3d.platform.InputConstants;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.command.CommandManager;
 import me.retucio.sputnik.event.TickEvent;
@@ -17,7 +18,6 @@ import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.module.setting.settings.StringSetting;
 import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.Colors;
-import org.lwjgl.glfw.GLFW;
 
 import java.awt.*;
 
@@ -130,7 +130,7 @@ public class ClientSettingsModule extends Module {
         super("interfaz",
                 "ajustes de la interfaz, y otros misceláneos",
                 Category.CLIENT,
-                GLFW.GLFW_KEY_RIGHT_SHIFT);
+                InputConstants.KEY_RSHIFT);
 
         Sputnik.EVENT_BUS.subscribe(this);
 

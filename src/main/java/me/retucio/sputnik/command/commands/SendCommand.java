@@ -50,7 +50,7 @@ public class SendCommand extends Command {
                         message,
                         instant,
                         salt,
-                        messageSignature,
+                        java.util.Optional.ofNullable(messageSignature),
                         lastSeenMessages.update()
                 ));
             }

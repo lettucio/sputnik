@@ -12,6 +12,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import me.retucio.sputnik.util.NetworkUtil;
+
+import java.util.List;
 
 
 public class AutoSign extends Module {
@@ -41,21 +45,24 @@ public class AutoSign extends Module {
         if (event.getScreen() instanceof AbstractSignEditScreen screen && text != null && mc != null && mc.player != null) {
             event.cancel();
             SignBlockEntity sign = ((AbstractSignEditScreenAccessor) screen).getBlockEntity();
-            fillText(sign.getBlockPos(), sign.isFacingFrontText(mc.player), text);
+            fillText(sign.getBlockPos(), sign.getSlotPlayerIsFacing(mc.player), text);
         }
     }
 
     @EventListener
     private void onSendPacket(PacketEvent.Send event) {
         if (event.getPacket() instanceof ServerboundSignUpdatePacket packet) {
-            if (text == null) text = packet.getLines().clone();
-            else System.arraycopy(text, 0, packet.getLines(), 0, 4);
+            if (text == null) {
+                text = packet.lines().toArray(String[]::new);
+            } else {
+                event.cancel();
+                NetworkUtil.sendPacketNoEvent(new ServerboundSignUpdatePacket(
+                        packet.pos(), List.of(text), packet.slot()));
+            }
         }
     }
 
-    private void fillText(BlockPos blockPos, boolean front, String[] text) {
-        mc.getConnection().send(new ServerboundSignUpdatePacket(
-            blockPos, front, text[0], text[1], text[2], text[3]
-        ));
+    private void fillText(BlockPos blockPos, SignTextSlot slot, String[] text) {
+        mc.getConnection().send(new ServerboundSignUpdatePacket(blockPos, List.of(text), slot));
     }
 }

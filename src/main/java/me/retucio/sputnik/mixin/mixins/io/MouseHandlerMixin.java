@@ -16,7 +16,10 @@ public abstract class MouseHandlerMixin {
 
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void onMouseButton(long handle, MouseButtonInfo input, int action, CallbackInfo ci) {
-        Sputnik.INSTANCE.onInput(input.button(), action);
+        if (Sputnik.INSTANCE.onMouseInput(input.button(), action)) {
+            ci.cancel();
+            return;
+        }
         MouseClickEvent event = Sputnik.EVENT_BUS.post(new MouseClickEvent(action, input.button()));
         if (event.isCancelled()) ci.cancel();
     }

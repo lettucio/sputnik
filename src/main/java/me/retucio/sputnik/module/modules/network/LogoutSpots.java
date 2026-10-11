@@ -257,12 +257,16 @@ public class LogoutSpots extends Module {
                 if (outlines.getValue()) {
                     RenderUtil.drawBlockFaceOutlines(matrices,
                             BlockPos.containing(x + halfWidth, y, z + halfWidth),
-                            Direction.UP, outlineColor.getValue(), lineWidth.getFloatValue(), true);
+                            Direction.UP, outlineColor.getValue(), lineWidth.getFloatValue(),
+                            true
+                    );
                 }
                 if (filling.getValue()) {
                     RenderUtil.drawBlockFaceFilled(matrices,
                             BlockPos.containing(x + halfWidth, y, z + halfWidth),
-                            Direction.UP, fillingColor.getValue(), 0.001f, true);
+                            Direction.UP, fillingColor.getValue(), 0.001f,
+                            true
+                    );
                 }
             }
         }

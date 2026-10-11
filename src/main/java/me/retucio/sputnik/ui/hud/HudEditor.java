@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -120,11 +120,11 @@ public class HudEditor {
 
         int offset = hud.arrowOffset.getIntValue();
         switch (key) {
-            case GLFW.GLFW_KEY_UP -> selected.setY(Math.max(1, selected.getY() - offset));
-            case GLFW.GLFW_KEY_DOWN -> selected.setY(Math.min(
+            case InputConstants.KEY_UP -> selected.setY(Math.max(1, selected.getY() - offset));
+            case InputConstants.KEY_DOWN -> selected.setY(Math.min(
                     mc.getWindow().getGuiScaledHeight() - selected.getH() + 1, selected.getY() + offset));
-            case GLFW.GLFW_KEY_LEFT -> selected.setX(Math.max(1, selected.getX() - offset));
-            case GLFW.GLFW_KEY_RIGHT -> selected.setX(Math.min(
+            case InputConstants.KEY_LEFT -> selected.setX(Math.max(1, selected.getX() - offset));
+            case InputConstants.KEY_RIGHT -> selected.setX(Math.min(
                     mc.getWindow().getGuiScaledWidth() - selected.getW() + 1, selected.getX() + offset));
         }
     }

@@ -31,7 +31,7 @@ import net.minecraft.network.protocol.game.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** continúa en:
  * @see CameraMixin
@@ -104,7 +104,7 @@ public class Freecam extends Module {
     private final KeySetting scrollKey = sgSpeed.add(new KeySetting(
             "tecla del scroll",
             "tecla a mantener pulsada para cambiar velocidad con el scroll",
-            GLFW.GLFW_KEY_LEFT_CONTROL
+            InputConstants.KEY_LCONTROL
     ));
 
     private final NumberSetting scrollSens = sgSpeed.add(new NumberSetting(
@@ -128,7 +128,7 @@ public class Freecam extends Module {
         super("cámara libre",
                 "permite a la cámara moverse independientemente del jugador. útil para explorar alrededores",
                 Category.CAMERA,
-                GLFW.GLFW_KEY_V);
+                InputConstants.KEY_V);
 
         speedSetting.onUpdate(newSpeed -> speed = newSpeed);
     }
@@ -262,37 +262,36 @@ public class Freecam extends Module {
         Packet<?> packet = event.getPacket();
         if (packet instanceof ServerboundPlayerActionPacket
                 || packet instanceof ServerboundUseItemOnPacket
-                || packet instanceof ServerboundUseItemPacket
-                || packet instanceof ServerboundSwingPacket) {
+                || packet instanceof ServerboundUseItemPacket) {
             event.cancel();
         }
     }
 
     @EventListener
     private void onKey(KeyEvent event) {
-        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_F3)) return;
+        if (KeyUtil.isKeyDown(InputConstants.KEY_F3)) return;
         if (mc.gui.screen() != null) return;
 
         net.minecraft.client.input.KeyEvent key = new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScancode(), 0);
 
         boolean shouldCancel = true;
         if (mc.options.keyUp.matches(key)) {
-            forward = event.getAction() != GLFW.GLFW_RELEASE;
+            forward = event.getAction() != InputConstants.RELEASE;
             mc.options.keyUp.setDown(false);
         } else if (mc.options.keyDown.matches(key)) {
-            backward = event.getAction() != GLFW.GLFW_RELEASE;
+            backward = event.getAction() != InputConstants.RELEASE;
             mc.options.keyDown.setDown(false);
         } else if (mc.options.keyRight.matches(key)) {
-            right = event.getAction() != GLFW.GLFW_RELEASE;
+            right = event.getAction() != InputConstants.RELEASE;
             mc.options.keyRight.setDown(false);
         } else if (mc.options.keyLeft.matches(key)) {
-            left = event.getAction() != GLFW.GLFW_RELEASE;
+            left = event.getAction() != InputConstants.RELEASE;
             mc.options.keyLeft.setDown(false);
         } else if (mc.options.keyJump.matches(key)) {
-            up = event.getAction() != GLFW.GLFW_RELEASE;
+            up = event.getAction() != InputConstants.RELEASE;
             mc.options.keyJump.setDown(false);
         } else if (mc.options.keyShift.matches(key)) {
-            down = event.getAction() != GLFW.GLFW_RELEASE;
+            down = event.getAction() != InputConstants.RELEASE;
             mc.options.keyShift.setDown(false);
         } else {
             shouldCancel = false;
@@ -303,29 +302,29 @@ public class Freecam extends Module {
 
     @EventListener
     private void onMouseClick(MouseClickEvent event) {  // por si el restrasado del usuario usa el ratón para moverse
-        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_F3)) return;
+        if (KeyUtil.isKeyDown(InputConstants.KEY_F3)) return;
         if (mc.gui.screen() != null) return;
 
         MouseButtonEvent click = new MouseButtonEvent(0, 0, new MouseButtonInfo(event.getButton(), 0));
 
         boolean shouldCancel = true;
         if (mc.options.keyUp.matchesMouse(click)) {
-            forward = event.getAction() != GLFW.GLFW_RELEASE;
+            forward = event.getAction() != InputConstants.RELEASE;
             mc.options.keyUp.setDown(false);
         } else if (mc.options.keyDown.matchesMouse(click)) {
-            backward = event.getAction() != GLFW.GLFW_RELEASE;
+            backward = event.getAction() != InputConstants.RELEASE;
             mc.options.keyDown.setDown(false);
         } else if (mc.options.keyRight.matchesMouse(click)) {
-            right = event.getAction() != GLFW.GLFW_RELEASE;
+            right = event.getAction() != InputConstants.RELEASE;
             mc.options.keyRight.setDown(false);
         } else if (mc.options.keyLeft.matchesMouse(click)) {
-            left = event.getAction() != GLFW.GLFW_RELEASE;
+            left = event.getAction() != InputConstants.RELEASE;
             mc.options.keyLeft.setDown(false);
         } else if (mc.options.keyJump.matchesMouse(click)) {
-            up = event.getAction() != GLFW.GLFW_RELEASE;
+            up = event.getAction() != InputConstants.RELEASE;
             mc.options.keyJump.setDown(false);
         } else if (mc.options.keyShift.matchesMouse(click)) {
-            down = event.getAction() != GLFW.GLFW_RELEASE;
+            down = event.getAction() != InputConstants.RELEASE;
             mc.options.keyShift.setDown(false);
         } else {
             shouldCancel = false;

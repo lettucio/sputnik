@@ -1,13 +1,17 @@
-# v6.5
+# v6.6
 
 ## novedades
 
+- actualizado a 26.3, un verdadero grano en el culo
+
 ### adiciones
+
+- pestaña de ajustes del mod
+- macros de tecla
 
 ### arreglos / mejoras
 
-- opción para cancelar la animación original para `progreso de minado`
-- ahora los amigos se muestran en una pestaña separada en la interfaz
+- algún que otro bugfix
 
 ## problemas reconocidos
 

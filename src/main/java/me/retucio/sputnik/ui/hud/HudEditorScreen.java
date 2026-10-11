@@ -11,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 
 public class HudEditorScreen extends Screen {
@@ -61,10 +61,10 @@ public class HudEditorScreen extends Screen {
     @EventListener
     public void onKey(KeyEvent event) {
         if (mc.gui.screen() != INSTANCE) return;
-        if (event.getAction() == GLFW.GLFW_RELEASE) return;
+        if (event.getAction() == InputConstants.RELEASE) return;
         event.cancel();
 
-        if (event.getKey() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.getKey() == InputConstants.KEY_ESCAPE) {
             HudEditor.INSTANCE.saveAll();
             HudEditor.INSTANCE.unselect();
             mc.gui.setScreen(null);

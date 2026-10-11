@@ -6,6 +6,7 @@ import me.retucio.sputnik.util.I18nUtil;
 public enum Tab {
 
     MODULES("módulos"),
+    CLIENT_SETTINGS("ajustes"),
     HUD("hud"),
     PROFILES("perfiles"),
     MACROS("macros"),

@@ -6,14 +6,23 @@ import net.minecraft.client.renderer.ShaderManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 @Mixin(ShaderManager.class)
 public abstract class ShaderManagerMixin {
 
-    @Inject(method = "apply(Lnet/minecraft/client/renderer/ShaderManager$Configs;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("TAIL"))
-    private void onReload(CallbackInfo ci) {
-        Pipelines.init();
-        PostShaders.reload();
+    @Inject(method = "reload", at = @At("RETURN"))
+    private void onReload(PreparableReloadListener.SharedState state, Executor preparationExecutor,
+                          PreparableReloadListener.PreparationBarrier barrier, Executor applyExecutor,
+                          CallbackInfoReturnable<CompletableFuture<Void>> cir) {
+        cir.getReturnValue().thenRun(() -> {
+            Pipelines.init();
+            PostShaders.reload();
+        });
     }
 }

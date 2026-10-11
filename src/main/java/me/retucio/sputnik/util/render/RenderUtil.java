@@ -1,6 +1,6 @@
 package me.retucio.sputnik.util.render;
 
-import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
@@ -453,8 +453,8 @@ public class RenderUtil {
         Camera camera = mc.gameRenderer.mainCamera();
         Vec3 camPos = camera.position();
 
-        matrices.mulPose(Axis.XP.rotationDegrees(camera.yRot()));
-        matrices.mulPose(Axis.YP.rotationDegrees(camera.xRot() + 180.0f));
+        matrices.rotate(Axis.XP.rotationDegrees(camera.yRot()));
+        matrices.rotate(Axis.YP.rotationDegrees(camera.xRot() + 180.0f));
 
         matrices.translate(
                 pos.x() - camPos.x(),

@@ -1,6 +1,7 @@
 package me.retucio.sputnik.module;
 
 import com.github.retucio.neutrino.EventListener;
+import com.mojang.blaze3d.platform.InputConstants;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.config.ConfigManager;
 import me.retucio.sputnik.event.sputnik.ToggleModuleEvent;
@@ -16,7 +17,6 @@ import me.retucio.sputnik.util.Colors;
 import me.retucio.sputnik.util.I18nUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.awt.*;
 import java.lang.reflect.Method;
@@ -41,7 +41,7 @@ public class Module {
     protected KeySetting bind = new KeySetting(
             "tecla",
             "tecla asignada al módulo, ESC para desactivar",
-            GLFW.GLFW_KEY_UNKNOWN
+            InputConstants.UNKNOWN.getValue()
     ).translationKey("sputnik.setting.common.bind");
 
     // dejar al usuario elegir si el módulo debería apagarse tras soltar su tecla asignada, o si la tecla debería alternar su estado

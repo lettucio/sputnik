@@ -45,10 +45,14 @@ public class ClientConfig {
     // amigos: uuid -> FriendData (nombre, apodo, fecha)
     public Map<String, FriendData> friends = new HashMap<>();
 
+    // macros, de cualquier tipo (ver MacroData)
     public List<MacroData> macros = new ArrayList<>();
 
     // perfil cargado actualmente, vacío si es la config. suelta
     public String currentProfile = "";
+
+    // Set only when loading a config written with GLFW keycodes (pre-26.3).
+    public transient boolean legacyKeyCodes;
 
     public ClientConfig() {
         EVENT_BUS.subscribe(this);
@@ -183,7 +187,23 @@ public class ClientConfig {
         @Serial private static final long serialVersionUID = 1L;
     }
 
-    public record MacroData(String name, int key, List<String> lines) implements Serializable {
+    public enum MacroType { CHAT, KEYBIND }
+
+    public record KeyData(int key, int action) implements Serializable {
         @Serial private static final long serialVersionUID = 1L;
+    }
+
+    public record MacroData(MacroType type, String name, int key,
+                            List<String> lines, List<KeyData> keys
+    ) implements Serializable {
+        @Serial private static final long serialVersionUID = 2L;
+
+        public static MacroData chat(String name, int key, List<String> lines) {
+            return new MacroData(MacroType.CHAT, name, key, List.copyOf(lines), List.of());
+        }
+
+        public static MacroData keybind(String name, int key, List<KeyData> keys) {
+            return new MacroData(MacroType.KEYBIND, name, key, List.of(), List.copyOf(keys));
+        }
     }
 }

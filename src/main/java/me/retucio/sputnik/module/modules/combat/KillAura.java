@@ -93,7 +93,7 @@ public class KillAura extends Module {
         if (!mc.level.isTickingEntity(entity)) return;
 
         if (swingHand.getValue()) {
-            mc.player.swing(InteractionHand.MAIN_HAND);
+            mc.player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
         }
 
         mc.gameMode.attack(mc.player, entity);

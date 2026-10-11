@@ -1,27 +1,33 @@
 package me.retucio.sputnik.util.render;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 
 import me.retucio.sputnik.Sputnik;
 
 import net.minecraft.client.renderer.MappableRingBuffer;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -30,6 +36,8 @@ import org.joml.Vector4f;
 
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 
@@ -51,7 +59,8 @@ public class PostShader {
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/post/blit"))
             .withVertexShader(SCREENQUAD)
             .withFragmentShader(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "post/blit"))
-            .withBindGroupLayout(BindGroupLayout.builder().withSampler(INPUT_SAMPLER).build())
+            .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+            .withColorTargetState(ColorTargetState.DEFAULT)
             .build();
 
     private final String name;
@@ -64,6 +73,7 @@ public class PostShader {
 
     // 0 sin intentar, 1 ok, -1 falló al compilar (shader roto: no reintentar hasta recarga)
     private int state = 0;
+    private static final Map<RenderPipeline, CompiledRenderPipeline> COMPILED = new ConcurrentHashMap<>();
 
     private PostShader(String name, RenderPipeline pipeline, FilterMode filter,
                        @Nullable String uniformBlock, int uniformSize) {
@@ -86,14 +96,20 @@ public class PostShader {
     private boolean ensureReady() {
         if (state != 0) return state == 1;
 
-        boolean ok = RenderSystem.getDevice().precompilePipeline(pipeline).isValid()
-                && RenderSystem.getDevice().precompilePipeline(BLIT_PIPELINE).isValid();
+        boolean ok;
+        try {
+            compile(pipeline);
+            compile(BLIT_PIPELINE);
+            ok = true;
+        } catch (RuntimeException e) {
+            Sputnik.LOGGER.error("Failed to compile post shader '{}'", name, e);
+            ok = false;
+        }
         if (ok && uniformBlock != null && uniformUbo == null) {
             // 130 = USAGE_UNIFORM (128) | USAGE_MAP_WRITE (2): se reescribe cada frame
             uniformUbo = new MappableRingBuffer(() -> "sputnik post " + name, 130, uniformSize);
         }
         state = ok ? 1 : -1;
-        if (!ok) Sputnik.LOGGER.error("no se pudo compilar el shader de post '{}'", name);
         return ok;
     }
 
@@ -109,8 +125,9 @@ public class PostShader {
 
         FrameGraphBuilder frame = new FrameGraphBuilder();
         ResourceHandle<RenderTarget> mainHandle = frame.importExternal(name + "_main", target);
-        RenderTargetDescriptor swapDesc = new RenderTargetDescriptor(
-                target.width, target.height, true, NO_CLEAR, GpuFormat.RGBA8_UNORM);
+        RenderTargetDescriptor swapDesc = new RenderTargetDescriptor(target.width, target.height,
+                new RenderTargetDescriptor.TextureProperties(NO_CLEAR, GpuFormat.RGBA8_UNORM),
+                RenderTargetDescriptor.TextureProperties.DEFAULT_DEPTH);
         ResourceHandle<RenderTarget> swapHandle = frame.createInternal(name + "_swap", swapDesc);
 
         // pasada del efecto: main -> swap
@@ -145,14 +162,42 @@ public class PostShader {
                 () -> "sputnik post " + name,
                 out.getColorTextureView(),
                 Optional.empty(),
-                out.useDepth ? out.getDepthTextureView() : null,
+                out.hasDepth() ? out.getDepthTextureView() : null,
                 OptionalDouble.empty())) {
-            pass.setPipeline(pipeline);
+            pass.setPipeline(compile(pipeline));
             RenderSystem.bindDefaultUniforms(pass);
             if (uniform != null && uniformBlock != null) pass.setUniform(uniformBlock, uniform);
-            pass.bindTexture(INPUT_SAMPLER, in.getColorTextureView(), sampler);
+            pass.setUniform(INPUT_SAMPLER, in.getColorTextureView(), sampler);
             pass.draw(3, 1, 0, 0);
         }
+    }
+
+    private static CompiledRenderPipeline compile(RenderPipeline pipeline) {
+        return COMPILED.computeIfAbsent(pipeline, key -> {
+            ShaderSource source = new ShaderSource() {
+                @Override
+                public String getShader(Identifier id, ShaderType type) {
+                    Identifier location = type.idConverter().idToFile(id);
+                    try (var stream = Minecraft.getInstance().getResourceManager().getResourceOrThrow(location).open()) {
+                        return new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    } catch (java.io.IOException e) {
+                        throw new RuntimeException("Failed to load shader " + location, e);
+                    }
+                }
+
+                @Override
+                public ShaderSource.CachedIncludeSource getInclude(Identifier id) {
+                    return ShaderSource.CachedIncludeSource.create(id, getShader(id, ShaderType.VERTEX));
+                }
+
+                @Override public void close() { }
+            };
+            var pending = RenderSystem.getDevice().compilePipeline(key, source, Runnable::run).join();
+            if (pending == CompiledRenderPipeline.Pending.NULL) {
+                throw new IllegalStateException("Shader pipeline compilation failed: " + key.getLocation());
+            }
+            return pending.finishCompile();
+        });
     }
 
 
@@ -183,15 +228,17 @@ public class PostShader {
         }
 
         public PostShader build() {
-            BindGroupLayout.Builder layout = BindGroupLayout.builder().withSampler(INPUT_SAMPLER);
-            if (uniformBlock != null) layout.withUniform(uniformBlock, UniformType.UNIFORM_BUFFER);
-
-            RenderPipeline pipeline = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+            RenderPipeline.Builder pipelineBuilder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/post/" + name))
                     .withVertexShader(SCREENQUAD)
                     .withFragmentShader(fragmentShader)
-                    .withBindGroupLayout(layout.build())
-                    .build();
+                    .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+                    .withColorTargetState(ColorTargetState.DEFAULT);
+            if (uniformBlock != null) {
+                pipelineBuilder.withBindGroupLayout(
+                        BindGroupLayout.builder().withUniform(uniformBlock, UniformType.UNIFORM_BUFFER).build());
+            }
+            RenderPipeline pipeline = pipelineBuilder.build();
 
             return PostShaders.register(new PostShader(name, pipeline, filter, uniformBlock, uniformSize));
         }

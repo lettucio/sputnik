@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.util.HashMap;
@@ -30,7 +30,7 @@ import java.util.HashMap;
 
 public class ShulkerPeek extends Module {
 
-    public final KeySetting previewKey = sgGeneral.add(new KeySetting("tecla de previsualización", "tecla a mantener para previsualizar", GLFW.GLFW_KEY_LEFT_ALT));
+    public final KeySetting previewKey = sgGeneral.add(new KeySetting("tecla de previsualización", "tecla a mantener para previsualizar", InputConstants.KEY_LALT));
     public final BooleanSetting showTooltips = sgGeneral.add(new BooleanSetting("mostrar tooltips", "añadir texto a los tooltips (cajas de texto) de los shulkers", true));
 
     public static final HashMap<Item, Color> SHULKER_COLORS = new HashMap<>();
@@ -65,12 +65,12 @@ public class ShulkerPeek extends Module {
         if (mc.player == null) return;
         if (event.getKey() != previewKey.getValue()) return;
 
-        if (event.getAction() == GLFW.GLFW_PRESS) {
+        if (event.getAction() == InputConstants.PRESS) {
             openPreviewScreen();
             return;
         }
 
-        if (event.getAction() == GLFW.GLFW_REPEAT) {
+        if (event.getAction() == InputConstants.REPEAT) {
             if (mc.gui.screen() instanceof PreviewScreen preview) {
                 if (preview.getType() != PreviewScreen.PreviewType.SHULKER)
                     openPreviewScreen();
@@ -78,7 +78,7 @@ public class ShulkerPeek extends Module {
             return;
         }
 
-        if (event.getAction() == GLFW.GLFW_RELEASE) {
+        if (event.getAction() == InputConstants.RELEASE) {
             if (mc.gui.screen() instanceof PreviewScreen preview)
                 preview.onClose();
         }
@@ -117,6 +117,6 @@ public class ShulkerPeek extends Module {
         if (container == null) return true;
 
         // .stream()?
-        return container.allItemsCopyStream().allMatch(ItemStack::isEmpty);
+        return container.nonEmptyItemCopyStream().allMatch(ItemStack::isEmpty);
     }
 }

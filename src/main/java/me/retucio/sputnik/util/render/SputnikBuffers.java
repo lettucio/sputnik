@@ -1,8 +1,12 @@
 package me.retucio.sputnik.util.render;
 
-import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.Minecraft;
 import me.retucio.sputnik.Sputnik;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
@@ -60,10 +64,18 @@ public class SputnikBuffers {
 
         buffer.upload();
 
-        for (QueuedDraw queued : queue) {
-            StagedVertexBuffer.ExecuteInfo info = buffer.getExecuteInfo(queued.draw());
-            if (info != null) queued.type().drawFromBuffer(info);
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        try (RenderPass pass = encoder.createRenderPass(() -> "sputnik buffers",
+                Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
+                java.util.Optional.empty(),
+                Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView(),
+                java.util.OptionalDouble.empty())) {
+            for (QueuedDraw queued : queue) {
+                StagedVertexBuffer.ExecuteInfo info = buffer.getExecuteInfo(queued.draw());
+                if (info != null) queued.type().drawFromBuffer(info, pass);
+            }
         }
+        encoder.submit();
 
         queue.clear();
         buffer.endDraw();

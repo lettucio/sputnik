@@ -8,7 +8,7 @@ import me.retucio.sputnik.ui.widgets.panels.settings.ClientSettingsPanel;
 import me.retucio.sputnik.util.Colors;
 import me.retucio.sputnik.util.KeyUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.text.DecimalFormat;
@@ -60,7 +60,7 @@ public class SliderButton extends SettingButton<NumberSetting> {
     public void onKey(int key, int action) {
         // de no ser de esto, si se cierra la interfaz sin haber soltado el ratón mientras se arrastraba el valor,
         // al reabrir la interfaz se seguía arrastrando, aun habiendo soltado ya el clic
-        if (key == GLFW.GLFW_KEY_ESCAPE
+        if (key == InputConstants.KEY_ESCAPE
                 || key == ClientSettingsPanel.clientSettings.getKey())
             dragging = false;
     }

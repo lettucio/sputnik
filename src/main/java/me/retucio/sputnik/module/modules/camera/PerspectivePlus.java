@@ -10,7 +10,7 @@ import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.KeySetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import net.minecraft.client.CameraType;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 
 /** continúa en:
@@ -36,7 +36,7 @@ public class PerspectivePlus extends Module {
             1, 0, 8, 0.1));
 
     private final KeySetting scrollKey = sgScroll.add(new KeySetting("tecla del scroll", "qué tecla mantener para usar la rueda del ratón",
-            GLFW.GLFW_KEY_LEFT_ALT));
+            InputConstants.KEY_LALT));
 
     private double distance;
 

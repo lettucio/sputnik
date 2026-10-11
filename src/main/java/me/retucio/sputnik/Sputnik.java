@@ -2,6 +2,7 @@ package me.retucio.sputnik;
 
 import com.github.retucio.neutrino.EventBus;
 import com.github.retucio.neutrino.EventListener;
+import com.mojang.blaze3d.platform.InputConstants;
 import me.retucio.sputnik.cape.CapeManager;
 import me.retucio.sputnik.command.CommandManager;
 import me.retucio.sputnik.command.commands.BindCommand;
@@ -54,8 +55,6 @@ import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.network.chat.Component;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import org.lwjgl.glfw.GLFW;
 
 
 public class Sputnik implements ClientModInitializer {
@@ -118,7 +117,7 @@ public class Sputnik implements ClientModInitializer {
         CapeManager.INSTANCE = new CapeManager();
         EVENT_BUS.post(new LoadCapeManagerEvent());
 
-        ModuleManager.INSTANCE = new ModuleManager();
+        ModuleManager.INSTANCE = new    ModuleManager();
         EVENT_BUS.post(new LoadModuleManagerEvent());
 
         CommandManager.INSTANCE = new CommandManager();
@@ -157,32 +156,64 @@ public class Sputnik implements ClientModInitializer {
 
     // se ejecuta cada vez que se presiona una tecla
     public void onInput(int key, int action) {
+        // En SDL el valor 0 es UNKNOWN (y los botones del ratón empiezan en 1).
+        if (key == InputConstants.UNKNOWN.getValue() || key == -1) return;
         // prevenir interrumpir combos de F3
-        if (key == GLFW.GLFW_KEY_F3) return;
+        if (key == InputConstants.KEY_F3) return;
 
         boolean anyFocused = isAnySettingButtonFocused() || ClickGui.INSTANCE.isCapturingInput();
         ClickGui.INSTANCE.setAnyFocused(anyFocused);
 
-        if (action != GLFW.GLFW_RELEASE) {
+        // Las KeySetting y los campos de texto reciben el mismo código SDL scancode que
+        // guardan sus valores; procesarlos antes evita que el bind capturado dispare un módulo.
+        if (anyFocused) handleSettingButtonsKey(key, action);
+
+        if (action != InputConstants.RELEASE) {
             if (BindCommand.onKeyPress(key)) return;
-            if (action == GLFW.GLFW_PRESS && MacroManager.INSTANCE.onKeyPress(key)) return;
-            if (action == GLFW.GLFW_PRESS) {
+            if (action == InputConstants.PRESS && MacroManager.INSTANCE.onKeyPress(key)) return;
+            if (action == InputConstants.PRESS) {
                 handleModuleToggle(key, anyFocused);
                 handleClickGuiKey(key, anyFocused);
                 handleHudEditorKey(key, anyFocused);
-            }
-            // solo reenviar teclas del teclado
-            if (key >= 32) {
-                handleSettingButtonsKey(key, action);
             }
         } else if (!anyFocused) {
             handleModuleRelease(key);
         }
     }
 
+    public boolean onMouseInput(int button, int action) {
+        KeyUtil.setMouseButtonDown(button, action == InputConstants.PRESS);
+
+        boolean captured = false;
+        for (Button settingButton : ClickGui.INSTANCE.getClientSettingsPanel().getButtons()) {
+            if (settingButton instanceof BindButton bindButton && bindButton.isFocused()) {
+                bindButton.onMouse(button, action);
+                captured = true;
+            }
+        }
+        for (SettingsPanel panel : ClickGui.INSTANCE.getSettingsPanels()) {
+            for (Button settingButton : panel.getButtons()) {
+                if (settingButton instanceof BindButton bindButton && bindButton.isFocused()) {
+                    bindButton.onMouse(button, action);
+                    captured = true;
+                }
+            }
+        }
+
+        if (captured) return true;
+        onInput(KeyUtil.encodeMouseButton(button), action);
+        return false;
+    }
+
     // verifica si algún botón de ajustes está escuchando
     private boolean isAnySettingButtonFocused() {
         if (ClickGui.INSTANCE == null) return false;
+        for (Button button : ClickGui.INSTANCE.getClientSettingsPanel().getButtons())
+            if ((button instanceof BindButton bindButton && bindButton.isFocused())
+                    || (button instanceof TextButton textButton && textButton.isFocused())
+                    || (button instanceof FileButton fileButton && fileButton.isFocused())) {
+                return true;
+            }
         for (SettingsPanel sf : ClickGui.INSTANCE.getSettingsPanels())
             for (Button sb : sf.getButtons())
                 if ((sb instanceof BindButton b && b.isFocused())
@@ -200,7 +231,7 @@ public class Sputnik implements ClientModInitializer {
 
         for (Module module : ModuleManager.INSTANCE.getModules()) {
             // evitar interrumpir combinaciones de teclas del F3
-            if (key != module.getKey() || anyFocused || KeyUtil.isKeyDown(GLFW.GLFW_KEY_F3)) continue;
+            if (key != module.getKey() || anyFocused || KeyUtil.isKeyDown(InputConstants.KEY_F3)) continue;
 
             if (module.shouldToggleOnBindRelease() && !module.isEnabled())
                 module.setEnabled(true);
@@ -211,6 +242,7 @@ public class Sputnik implements ClientModInitializer {
 
     // se ocupa de hacer los botones de ajustes que lo necesiten escuchar teclas
     private void handleSettingButtonsKey(int key, int action) {
+        ClickGui.INSTANCE.getClientSettingsPanel().onKey(key, action);
         for (SettingsPanel sf : ClickGui.INSTANCE.getSettingsPanels()) {
             for (SettingButton<?> sb : sf.getButtons()) {
                 if (sb instanceof BindButton bb) bb.onKey(key, action);

@@ -6,6 +6,9 @@ import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.StringSetting;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
+import me.retucio.sputnik.util.NetworkUtil;
+
+import java.util.ArrayList;
 
 
 public class ColoredSigns extends Module {
@@ -26,9 +29,11 @@ public class ColoredSigns extends Module {
     @EventListener
     private void onSendPacket(PacketEvent.Send event) {
         if (event.getPacket() instanceof ServerboundSignUpdatePacket packet) {
-            for (int i = 0; i < 4; i++) {
-                packet.getLines()[i] = packet.getLines()[i].replace(symbol.getValue(), "\247" + "\247a");
-            }
+            event.cancel();
+            NetworkUtil.sendPacketNoEvent(new ServerboundSignUpdatePacket(
+                    packet.pos(), packet.lines().stream()
+                    .map(line -> line.replace(symbol.getValue(), "\247" + "\247a"))
+                    .toList(), packet.slot()));
         }
     }
 }

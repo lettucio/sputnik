@@ -9,7 +9,7 @@ import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import me.retucio.sputnik.util.KeyUtil;
 import net.minecraft.client.CameraType;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** continúa en:
  * @see CameraMixin
@@ -37,7 +37,7 @@ public class Freelook extends Module {
         super("perspectiva libre",
                 "te permite mover la cámara de la perspectiva sin mover la del jugador, o vice versa",
                 Category.CAMERA,
-                GLFW.GLFW_KEY_B);
+                InputConstants.KEY_B);
 
         keyMode.setDefaultValue(KeyMode.HOLD);
         keyMode.setValue(KeyMode.HOLD);
@@ -75,18 +75,18 @@ public class Freelook extends Module {
             for (int i = 0; i < (arrowSens.getValue() * 2); i++) {
                 switch (mode.getValue()) {
                     case PLAYER -> {
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT)) yaw -= 0.5f;
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_RIGHT)) yaw += 0.5f;
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_UP)) pitch -= 0.5f;
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_DOWN)) pitch += 0.5f;
+                        if (KeyUtil.isKeyDown(InputConstants.KEY_LEFT)) yaw -= 0.5f;
+                        if (KeyUtil.isKeyDown(InputConstants.KEY_RIGHT)) yaw += 0.5f;
+                        if (KeyUtil.isKeyDown(InputConstants.KEY_UP)) pitch -= 0.5f;
+                        if (KeyUtil.isKeyDown(InputConstants.KEY_DOWN)) pitch += 0.5f;
                     } case CAMERA -> {
                         float yaw = mc.player.getYRot();
                         float pitch = mc.player.getXRot();
 
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT)) yaw -= 0.5f;
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_RIGHT)) yaw += 0.5f;
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_UP)) pitch -= 0.5f;
-                        if (KeyUtil.isKeyDown(GLFW.GLFW_KEY_DOWN)) pitch += 0.5f;
+                        if (KeyUtil.isKeyDown(InputConstants.KEY_LEFT)) yaw -= 0.5f;
+                        if (KeyUtil.isKeyDown(InputConstants.KEY_RIGHT)) yaw += 0.5f;
+                        if (KeyUtil.isKeyDown(InputConstants.KEY_UP)) pitch -= 0.5f;
+                        if (KeyUtil.isKeyDown(InputConstants.KEY_DOWN)) pitch += 0.5f;
 
                         mc.player.setYRot(yaw);
                         mc.player.setXRot(pitch);

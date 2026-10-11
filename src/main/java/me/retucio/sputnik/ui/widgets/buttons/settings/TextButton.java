@@ -8,7 +8,7 @@ import me.retucio.sputnik.util.Colors;
 import me.retucio.sputnik.util.KeyUtil;
 import me.retucio.sputnik.util.MiscUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 
 // botón para los ajustes que requieran introducir texto
@@ -55,23 +55,23 @@ public class TextButton extends SettingButton<StringSetting> {
 
     @Override
     public void onKey(int key, int action) {
-        if (!typing || action == GLFW.GLFW_RELEASE) return;
+        if (!typing || action == InputConstants.RELEASE) return;
 
         // pegar con ctrl + v
-        if (key == GLFW.GLFW_KEY_V && KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL)) {
+        if (key == InputConstants.KEY_V && KeyUtil.isKeyDown(InputConstants.KEY_LCONTROL)) {
             paste();
             return;
         }
 
         switch (key) {  // casos para teclas especiales como enter, escape o borrar
-            case GLFW.GLFW_KEY_ENTER -> {
+            case InputConstants.KEY_RETURN -> {
                 setting.setValue(buffer.toString());
                 typing = false;
-            } case GLFW.GLFW_KEY_BACKSPACE -> {
+            } case InputConstants.KEY_BACKSPACE -> {
                 onBackspace();
-            } case GLFW.GLFW_KEY_ESCAPE -> {
+            } case InputConstants.KEY_ESCAPE -> {
                 typing = false;
-            } case GLFW.GLFW_KEY_SPACE -> {
+            } case InputConstants.KEY_SPACE -> {
                 charTyped(' ');
             } default -> {
                 String c = KeyUtil.getKeyName(key);

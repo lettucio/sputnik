@@ -2,7 +2,7 @@ package me.retucio.sputnik.macro;
 
 import me.retucio.sputnik.config.ConfigManager;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +13,9 @@ public class MacroManager {
     public static MacroManager INSTANCE;
 
     private final List<Macro> macros = new ArrayList<>();
+
+    // para evitar disparar un macro que presiona su propia tecla infinitamente
+    private boolean running = false;
 
     public boolean add(Macro macro) {
         if (getByName(macro.getName()) != null) return false;
@@ -34,15 +37,20 @@ public class MacroManager {
     }
 
     public boolean onKeyPress(int key) {
-        if (key == GLFW.GLFW_KEY_UNKNOWN || Minecraft.getInstance().gui.screen() != null) return false;
+        if (running || key == InputConstants.UNKNOWN.getValue() || Minecraft.getInstance().gui.screen() != null) return false;
 
-        boolean ran = false;
-        for (Macro macro : new ArrayList<>(macros)) {
-            if (macro.getKey() != key) continue;
-            macro.run();
-            ran = true;
+        running = true;
+        try {
+            boolean ran = false;
+            for (Macro macro : new ArrayList<>(macros)) {
+                if (macro.getKey() != key) continue;
+                macro.run();
+                ran = true;
+            }
+            return ran;
+        } finally {
+            running = false;
         }
-        return ran;
     }
 
     public void setMacros(List<Macro> macros) {

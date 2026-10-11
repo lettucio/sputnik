@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -31,7 +31,7 @@ public class BlockInfo extends Module {
     private final KeySetting key = sgGeneral.add(new KeySetting(
             "tecla",
             "tecla a pulsar para obtener la info.",
-            GLFW.GLFW_KEY_CAPS_LOCK
+            InputConstants.KEY_CAPSLOCK
     ));
 
     private final EnumSetting<CopyMode> copy = sgGeneral.add(new EnumSetting<>(
@@ -56,7 +56,7 @@ public class BlockInfo extends Module {
     @EventListener
     private void onKey(KeyEvent event) {
         if (mc.player == null || mc.level == null) return;
-        if (event.getKey() != key.getValue() || event.getAction() != GLFW.GLFW_PRESS) return;
+        if (event.getKey() != key.getValue() || event.getAction() != InputConstants.PRESS) return;
 
         HitResult result = mc.player.pick(
                 mc.player.blockInteractionRange(),

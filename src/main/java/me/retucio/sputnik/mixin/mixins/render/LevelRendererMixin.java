@@ -1,7 +1,6 @@
 package me.retucio.sputnik.mixin.mixins.render;
 
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -12,7 +11,6 @@ import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.camera.Freecam;
 import me.retucio.sputnik.module.modules.render.BreakingProgress;
 import me.retucio.sputnik.util.render.SputnikBuffers;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.ShaderManager;
@@ -25,6 +23,7 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiling.Profiler;
 import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -49,17 +48,20 @@ public abstract class LevelRendererMixin {
     }
 
     @Inject(method = "render", at = @At("RETURN"))
-    private void render(GraphicsResourceAllocator resourceAllocator, DeltaTracker dt, boolean renderOutline, CameraRenderState cameraState, Matrix4fc modelViewMatrix, GpuBufferSlice terrainFog, Vector4f fogColor, boolean shouldRenderSky, CallbackInfo ci, @Local(name = "profiler") ProfilerFiller profiler) {
+    private void render(GraphicsResourceAllocator resourceAllocator, boolean renderOutline,
+                        CameraRenderState cameraState, GpuBufferSlice terrainFog, Vector4f fogColor,
+                        boolean shouldRenderSky, boolean shouldRenderWeather, CallbackInfo ci) {
         if (mc == null || mc.level == null) return;
+        ProfilerFiller profiler = Profiler.get();
 
         PoseStack matrices = new PoseStack();
         matrices.pushPose();
 
-        matrices.mulPose(Axis.XP.rotationDegrees(cameraState.xRot));
-        matrices.mulPose(Axis.YP.rotationDegrees(cameraState.yRot + 180f));
+        matrices.rotate(Axis.XP.rotationDegrees(cameraState.xRot));
+        matrices.rotate(Axis.YP.rotationDegrees(cameraState.yRot + 180f));
 
         profiler.push(Sputnik.MOD_ID + "-3d");
-        EVENT_BUS.post(new Render3DEvent(matrices, dt, cameraState));
+        EVENT_BUS.post(new Render3DEvent(matrices, mc.getDeltaTracker(), cameraState));
         SputnikBuffers.flush();  // antes de que empiece el hud
 
         profiler.pop();

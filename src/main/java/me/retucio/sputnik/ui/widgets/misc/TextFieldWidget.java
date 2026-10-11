@@ -7,7 +7,7 @@ import me.retucio.sputnik.util.MiscUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.Color;
 import java.util.function.Consumer;
@@ -69,21 +69,21 @@ public class TextFieldWidget extends Widget {
 
     @Override
     public void onKey(int key, int action) {
-        if (!focused || action == GLFW.GLFW_RELEASE) return;
+        if (!focused || action == InputConstants.RELEASE) return;
 
-        if (key == GLFW.GLFW_KEY_V && KeyUtil.isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL)) {
+        if (key == InputConstants.KEY_V && KeyUtil.isKeyDown(InputConstants.KEY_LCONTROL)) {
             buffer.append(MiscUtil.getPasteContent(maxLength - buffer.length()));
             return;
         }
 
         switch (key) {
-            case GLFW.GLFW_KEY_ENTER -> submit();
-            case GLFW.GLFW_KEY_ESCAPE -> {
+            case InputConstants.KEY_RETURN -> submit();
+            case InputConstants.KEY_ESCAPE -> {
                 buffer.setLength(0);
                 focused = false;
             }
-            case GLFW.GLFW_KEY_BACKSPACE -> MiscUtil.backspace(buffer);
-            case GLFW.GLFW_KEY_SPACE -> charTyped(' ');
+            case InputConstants.KEY_BACKSPACE -> MiscUtil.backspace(buffer);
+            case InputConstants.KEY_SPACE -> charTyped(' ');
             default -> {
                 String c = KeyUtil.getKeyName(key);
                 if (c.length() == 1)

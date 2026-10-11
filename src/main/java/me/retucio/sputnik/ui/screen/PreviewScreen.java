@@ -40,7 +40,7 @@ public class PreviewScreen extends Screen {
         super(Component.translatable("sputnik.ui.preview.shulker"));
         this.color = ShulkerPeek.SHULKER_COLORS.get(shulker.getItem());
         this.title = shulker.getHoverName();
-        this.inventory = shulker.get(DataComponents.CONTAINER).allItemsCopyStream().toList();
+        this.inventory = shulker.get(DataComponents.CONTAINER).nonEmptyItemCopyStream().toList();
         this.parent = parent;
         this.type = PreviewType.SHULKER;
     }

@@ -36,11 +36,12 @@ public class MacroCommand extends Command {
                     list();
                     return SUCCESS;
                 }))
+                // por ahora "add" solo crea macros de chat
                 .then(literal("add")
                         .then(argument("nombre", StringArgumentType.word()).executes(ctx -> {
                             String name = ctx.getArgument("nombre", String.class);
 
-                            if (MacroManager.INSTANCE.add(new Macro(name)))
+                            if (MacroManager.INSTANCE.add(new Macro.Chat(name)))
                                 ChatUtil.info(Component.translatable("sputnik.commands.macro.added",
                                         ChatFormatting.AQUA + name));
                             else
@@ -60,7 +61,7 @@ public class MacroCommand extends Command {
                 .then(literal("line")
                         .then(argument("nombre", StringArgumentType.word()).suggests(MACROS)
                                 .then(argument("línea", StringArgumentType.greedyString()).executes(ctx -> {
-                                    Macro macro = get(ctx.getArgument("nombre", String.class));
+                                    Macro.Chat macro = getChat(ctx.getArgument("nombre", String.class));
                                     if (macro == null) return SUCCESS;
 
                                     String line = ctx.getArgument("línea", String.class);
@@ -73,7 +74,7 @@ public class MacroCommand extends Command {
                                 }))))
                 .then(literal("clear")
                         .then(argument("nombre", StringArgumentType.word()).suggests(MACROS).executes(ctx -> {
-                            Macro macro = get(ctx.getArgument("nombre", String.class));
+                            Macro.Chat macro = getChat(ctx.getArgument("nombre", String.class));
                             if (macro == null) return SUCCESS;
 
                             macro.getLines().clear();
@@ -97,6 +98,19 @@ public class MacroCommand extends Command {
         return macro;
     }
 
+    // para los subcomandos que solo tienen sentido con líneas de chat (line, clear): si la
+    // macro existe pero es de otro tipo, avisa y devuelve null
+    private static Macro.Chat getChat(String name) {
+        Macro macro = get(name);
+        if (macro == null) return null;
+
+        if (!(macro instanceof Macro.Chat chat)) {
+            ChatUtil.error(Component.translatable("sputnik.commands.macro.notchat", macro.getName()));
+            return null;
+        }
+        return chat;
+    }
+
     private static void list() {
         List<Macro> macros = MacroManager.INSTANCE.getMacros();
 
@@ -106,9 +120,17 @@ public class MacroCommand extends Command {
         }
 
         ChatUtil.info(Component.translatable("sputnik.commands.macro.list", macros.size()));
-        for (Macro macro : macros)
+        for (Macro macro : macros) {
+            // líneas en las de chat, teclas en las Keybind
+            int count = switch (macro) {
+                case Macro.Chat chat -> chat.getLines().size();
+                case Macro.Keybind keybind -> keybind.getKeys().size();
+                default -> 0;
+            };
+
             ChatUtil.addMessage(ChatFormatting.GRAY + " - " + macro.getName()
                     + ChatFormatting.DARK_GRAY + " [" + KeyUtil.getKeyName(macro.getKey()) + "] "
-                    + macro.getLines().size());
+                    + count);
+        }
     }
 }

@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.HashMap;
 import java.util.List;
@@ -96,7 +96,7 @@ public class AutoTool extends Module {
         if (mc.gui.screen() != null) return;
 
         if (mode.is(AutoToolMode.ON_TICK) && mc.options.keyAttack.isDown()) {
-            handle(KeyUtil.getKey(mc.options.keyAttack), GLFW.GLFW_PRESS);
+            handle(KeyUtil.getKey(mc.options.keyAttack), InputConstants.PRESS);
         }
 
         if (startedMining && delaySetting.getIntValue() > 0) {
@@ -132,9 +132,9 @@ public class AutoTool extends Module {
         if (mc.player == null) return;
         if (key != KeyUtil.getKey(mc.options.keyAttack)) return;
 
-        if (action == GLFW.GLFW_PRESS) {
+        if (action == InputConstants.PRESS) {
             onStartMining();
-        } else if (action == GLFW.GLFW_RELEASE) {
+        } else if (action == InputConstants.RELEASE) {
             onFinishMining();
         }
     }

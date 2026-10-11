@@ -15,7 +15,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.List;
 
@@ -31,19 +31,19 @@ public class Burglar extends Module {
     private final KeySetting triggerKey = sgKeys.add(new KeySetting(
             "tecla activadora",
             "tecla a mantener para que las otras teclas funcionen",
-            GLFW.GLFW_KEY_LEFT_CONTROL
+            InputConstants.KEY_LCONTROL
     ));
 
     private final KeySetting stealKey = sgKeys.add(new KeySetting(
             "robar",
             "tecla para robar todo",
-            GLFW.GLFW_KEY_S
+            InputConstants.KEY_S
     ));
 
     private final KeySetting dumpKey = sgKeys.add(new KeySetting(
             "dejar",
             "tecla para dejar todo",
-            GLFW.GLFW_KEY_D
+            InputConstants.KEY_D
     ));
 
 
@@ -67,7 +67,7 @@ public class Burglar extends Module {
 
     @EventListener
     private void onKey(KeyEvent event) {
-        if (!triggerKey.isDown() || event.getAction() != GLFW.GLFW_PRESS
+        if (!triggerKey.isDown() || event.getAction() != InputConstants.PRESS
                 || !(mc.gui.screen() instanceof AbstractContainerScreen<?> container)) return;
         if (event.getKey() == stealKey.getValue()) steal(container);
         if (event.getKey() == dumpKey.getValue()) dump(container);

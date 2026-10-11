@@ -8,7 +8,7 @@ import me.retucio.sputnik.event.input.KeyEvent;
 import me.retucio.sputnik.util.EntityUtil;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.world.entity.Entity;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 
@@ -43,7 +43,7 @@ public class SpectateCommand extends Command {
     @EventListener
     public void onKey(KeyEvent event) {
         if (mc.getCameraEntity() != mc.player && mc.gui.screen() == null
-                && event.getKey() == GLFW.GLFW_KEY_ESCAPE && event.getAction() != GLFW.GLFW_RELEASE ) {
+                && event.getKey() == InputConstants.KEY_ESCAPE && event.getAction() != InputConstants.RELEASE ) {
             event.cancel();
             mc.setCameraEntity(mc.player);
         }

@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +27,7 @@ public class MacrosTab {
     private static final int TOP = 46;
 
     private final TextFieldWidget nameField = new TextFieldWidget(
-            () -> "sputnik.ui.macros.nameplaceholder", 0, 0, LIST_WIDTH - 24, ROW_HEIGHT)
+            () -> "sputnik.ui.macros.nameplaceholder", 0, 0, LIST_WIDTH - 44, ROW_HEIGHT)
             .maxLength(32)
             .onSubmit(this::create);
 
@@ -52,10 +52,8 @@ public class MacrosTab {
         nameField.setY(TOP);
         nameField.render(gui, mouseX, mouseY, delta);
 
-        int addX = listX + LIST_WIDTH - 20;
-        gui.fill(addX, TOP, addX + 20, TOP + ROW_HEIGHT,
-                isAddHovered(mouseX, mouseY) ? Colors.buttonColor.brighter().getRGB() : Colors.buttonColor.getRGB());
-        gui.text(mc.font, "+", addX + 8, TOP + ROW_HEIGHT / 2 - mc.font.lineHeight / 2, -1, true);
+        drawAddButton(gui, listX + LIST_WIDTH - 40, "C", isAddChatHovered(mouseX, mouseY));
+        drawAddButton(gui, listX + LIST_WIDTH - 20, "K", isAddKeybindHovered(mouseX, mouseY));
 
         drawHint(gui, Component.translatable("sputnik.ui.macros.instructions"), listX, LIST_WIDTH);
 
@@ -85,12 +83,13 @@ public class MacrosTab {
         renderLines(gui, mouseX, mouseY, delta);
     }
 
+    // el panel de líneas solo aplica a macros de chat; las Keybind no tienen líneas que editar
     private void renderLines(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
-        if (selected == null) return;
+        if (!(selected instanceof Macro.Chat chat)) return;
 
         int x = linesX();
 
-        gui.text(mc.font, selected.getName(), x, TOP - 14, Colors.mainColor.getRGB(), true);
+        gui.text(mc.font, chat.getName(), x, TOP - 14, Colors.mainColor.getRGB(), true);
 
         lineField.setX(x);
         lineField.setY(TOP);
@@ -104,7 +103,7 @@ public class MacrosTab {
         drawHint(gui, Component.translatable("sputnik.ui.macros.lineinstructions"), x, LINES_WIDTH);
 
         int rowY = listTop();
-        for (String line : selected.getLines()) {
+        for (String line : chat.getLines()) {
             boolean hovered = isHovered(x, rowY, LINES_WIDTH, mouseX, mouseY);
             gui.fill(x, rowY, x + LINES_WIDTH, rowY + ROW_HEIGHT,
                     hovered ? Colors.buttonColor.brighter().getRGB() : Colors.buttonColor.getRGB());
@@ -124,7 +123,13 @@ public class MacrosTab {
             return;
         }
 
-        if (button == 0 && selected != null && isAddLineHovered(mouseX, mouseY)) {
+        if (button == 0 && isAddKeybindHovered(mouseX, mouseY)) {
+            createKeybind(nameField.getText().trim());
+            nameField.clear();
+            return;
+        }
+
+        if (button == 0 && selected instanceof Macro.Chat && isAddLineHovered(mouseX, mouseY)) {
             addLine(lineField.getText().trim());
             lineField.clear();
             return;
@@ -139,13 +144,13 @@ public class MacrosTab {
             rowY += ROW_HEIGHT + 2;
         }
 
-        if (selected == null) return;
+        if (!(selected instanceof Macro.Chat chat)) return;
 
         rowY = listTop();
-        for (String line : new ArrayList<>(selected.getLines())) {
+        for (String line : new ArrayList<>(chat.getLines())) {
             if (isHovered(linesX(), rowY, LINES_WIDTH, mouseX, mouseY)) {
                 if (button == 1 && KeyUtil.isShiftDown()) {
-                    selected.getLines().remove(line);
+                    chat.getLines().remove(line);
                     MacroManager.INSTANCE.save();
                 }
                 return;
@@ -172,19 +177,25 @@ public class MacrosTab {
     private void create(String name) {
         if (name.isEmpty()) return;
 
-        Macro macro = new Macro(name);
+        Macro macro = new Macro.Chat(name);
+        if (MacroManager.INSTANCE.add(macro)) selected = macro;
+    }
+
+    private void createKeybind(String name) {
+        if (name.isEmpty()) return;
+        Macro macro = new Macro.Keybind(name);
         if (MacroManager.INSTANCE.add(macro)) selected = macro;
     }
 
     private void addLine(String line) {
-        if (selected == null || line.isEmpty()) return;
-        selected.getLines().add(line);
+        if (!(selected instanceof Macro.Chat chat) || line.isEmpty()) return;
+        chat.getLines().add(line);
         MacroManager.INSTANCE.save();
     }
 
     public void onKey(int key, int action) {
-        if (listening != null && action != GLFW.GLFW_RELEASE) {
-            listening.setKey(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+        if (listening != null && action != InputConstants.RELEASE) {
+            listening.setKey(key == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN.getValue() : key);
             listening = null;
             MacroManager.INSTANCE.save();
             return;
@@ -236,8 +247,24 @@ public class MacrosTab {
     }
 
     private static boolean isAddHovered(int mouseX, int mouseY) {
+        return isAddChatHovered(mouseX, mouseY);
+    }
+
+    private static boolean isAddChatHovered(int mouseX, int mouseY) {
+        int addX = listX() + LIST_WIDTH - 40;
+        return mouseX >= addX && mouseX < addX + 20 && mouseY >= TOP && mouseY < TOP + ROW_HEIGHT;
+    }
+
+    private static boolean isAddKeybindHovered(int mouseX, int mouseY) {
         int addX = listX() + LIST_WIDTH - 20;
         return mouseX >= addX && mouseX < addX + 20 && mouseY >= TOP && mouseY < TOP + ROW_HEIGHT;
+    }
+
+    private static void drawAddButton(GuiGraphicsExtractor gui, int x, String label, boolean hovered) {
+        gui.fill(x, TOP, x + 20, TOP + ROW_HEIGHT,
+                hovered ? Colors.buttonColor.brighter().getRGB() : Colors.buttonColor.getRGB());
+        gui.text(mc.font, label, x + (20 - mc.font.width(label)) / 2,
+                TOP + ROW_HEIGHT / 2 - mc.font.lineHeight / 2, -1, true);
     }
 
     private static boolean isAddLineHovered(int mouseX, int mouseY) {

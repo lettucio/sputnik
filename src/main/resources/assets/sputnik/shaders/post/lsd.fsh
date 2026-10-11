@@ -1,11 +1,10 @@
 #version 330
-
-#define M_PI 3.1415926535897932384626433832795
+#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D InSampler;
 
-in vec2 texCoord;
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 layout(std140) uniform LsdConfig {
     float strength;
@@ -87,32 +86,19 @@ float cnoise(vec3 P){
 }
 
 
-vec3 hueShift(vec3 color, float hueAdjust){
-    const vec3 kRGBToYPrime = vec3(0.299, 0.587, 0.114);
-    const vec3 kRGBToI = vec3(0.596, -0.275, -0.321);
-    const vec3 kRGBToQ = vec3(0.212, -0.523, 0.311);
-
-    const vec3 kYIQToR = vec3 (1.0, 0.956, 0.621);
-    const vec3 kYIQToG = vec3 (1.0, -0.272, -0.647);
-    const vec3 kYIQToB = vec3 (1.0, -1.107, 1.704);
-
-    float YPrime = dot(color, kRGBToYPrime);
-    float I = dot(color, kRGBToI);
-    float Q = dot(color, kRGBToQ);
-    float hue = atan(Q, I);
-    float chroma = sqrt(I * I + Q * Q);
-
-    hue += hueAdjust;
-
-    Q = chroma * sin(hue);
-    I = chroma * cos(hue);
-
-    vec3 yIQ = vec3(YPrime, I, Q);
-
-    return vec3(dot(yIQ, kYIQToR), dot(yIQ, kYIQToG), dot(yIQ, kYIQToB));
-
+vec3 rgbToHsv(vec3 color) {
+    vec4 k = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+    vec4 p = mix(vec4(color.bg, k.wz), vec4(color.gb, k.xy), step(color.b, color.g));
+    vec4 q = mix(vec4(p.xyw, color.r), vec4(color.r, p.yzx), step(p.x, color.r));
+    float d = q.x - min(q.w, q.y);
+    float e = 1.0e-10;
+    return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
 }
 
+vec3 hsvToRgb(vec3 color) {
+    vec3 p = abs(fract(color.xxx + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+    return color.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), color.y);
+}
 void main() {
     vec2 oneTexel = vec2(1.0) / vec2(textureSize(InSampler, 0));
 
@@ -122,5 +108,9 @@ void main() {
     float c = cos(ang);
     vec2 offset = vec2(s, c) * perlin;
     vec4 tex = texture(InSampler, texCoord + (offset * strength * 30.0) * oneTexel);
-    fragColor = mix(tex, vec4(hueShift(tex.rgb, seed * 2.0 * M_PI), 1.0), strength);
+    float hue = seed < 0.0 ? fract(texCoord.x + time * 0.08 + perlin * 0.08) : seed;
+    vec3 hsv = rgbToHsv(tex.rgb);
+    hsv.x = hue;
+    hsv.y = max(hsv.y, 0.65);
+    fragColor = vec4(mix(tex.rgb, hsvToRgb(hsv), strength), tex.a);
 }

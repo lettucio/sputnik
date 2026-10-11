@@ -12,9 +12,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,12 +51,13 @@ public class BindButton extends SettingButton<KeySetting> {
 
         if (hovered && ClickGui.INSTANCE.trySelect(this)) {
             if (listening) {
+                int key = KeyUtil.fromLegacyGlfwKey(button);
                 List<KeyMapping> keys = new ArrayList<>(List.of(mc.options.keyMappings));
                 keys.removeAll(List.of(mc.options.debugKeys));
                 boolean allowMultiple = ClientSettingsPanel.clientSettings.multipleKeybinds.getValue();
 
                 for (KeyMapping bind : keys) {
-                    if (bind.matches(new KeyEvent(button, 0, 0))) {
+                    if (bind.matches(new KeyEvent(key, 0, 0))) {
                         if (!allowMultiple) {
                             ChatUtil.warn(Component.translatable("sputnik.commands.bind.keytaken",
                                     ChatFormatting.GREEN + "\"" + I18n.get(bind.getName()) + "\""));
@@ -64,7 +67,7 @@ public class BindButton extends SettingButton<KeySetting> {
                     }
                 }
 
-                setting.setValue(button);
+                setting.setValue(key);
                 listening = false;
             } else {
                 if (button == 0) {
@@ -81,10 +84,10 @@ public class BindButton extends SettingButton<KeySetting> {
     }
 
     public void onKey(int key, int action) {
-        if (!listening || action != GLFW.GLFW_PRESS) return;
+        if (!listening || action != InputConstants.PRESS) return;
 
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
-            setting.setValue(GLFW.GLFW_KEY_UNKNOWN);
+        if (key == InputConstants.KEY_ESCAPE) {
+            setting.setValue(InputConstants.UNKNOWN.getValue());
         } else {
             List<KeyMapping> keys = new ArrayList<>(List.of(mc.options.keyMappings));
             keys.removeAll(List.of(mc.options.debugKeys));
@@ -103,6 +106,27 @@ public class BindButton extends SettingButton<KeySetting> {
             setting.setValue(key);
         }
 
+        listening = false;
+    }
+
+    public void onMouse(int button, int action) {
+        if (!listening || action != InputConstants.PRESS) return;
+
+        List<KeyMapping> keys = new ArrayList<>(List.of(mc.options.keyMappings));
+        keys.removeAll(List.of(mc.options.debugKeys));
+        boolean allowMultiple = ClientSettingsPanel.clientSettings.multipleKeybinds.getValue();
+        MouseButtonEvent mouseEvent = new MouseButtonEvent(0, 0, new MouseButtonInfo(button, 0));
+
+        for (KeyMapping bind : keys) {
+            if (bind.matchesMouse(mouseEvent) && !allowMultiple) {
+                ChatUtil.warn(Component.translatable("sputnik.commands.bind.keytaken",
+                        ChatFormatting.GREEN + "\"" + I18n.get(bind.getName()) + "\""));
+                listening = false;
+                return;
+            }
+        }
+
+        setting.setValue(KeyUtil.encodeMouseButton(button));
         listening = false;
     }
 

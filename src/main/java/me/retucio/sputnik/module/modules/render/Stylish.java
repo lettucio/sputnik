@@ -12,7 +12,7 @@ import me.retucio.sputnik.module.setting.settings.KeySetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import net.minecraft.world.InteractionHand;
 import org.joml.Quaternionf;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +22,7 @@ public class Stylish extends Module {
 
     private final KeySetting key = sgGeneral.add(new KeySetting(
             "tecla", "tecla a pulsar para hacer el truco",
-            GLFW.GLFW_KEY_Y
+            InputConstants.KEY_Y
     ));
 
     private final EnumSetting<TrickType> trick = sgGeneral.add(new EnumSetting<>(
@@ -87,7 +87,7 @@ public class Stylish extends Module {
     @EventListener
     private void onKey(KeyEvent event) {
         if (event.getKey() != key.getValue()) return;
-        if (event.getAction() != GLFW.GLFW_PRESS) return;
+        if (event.getAction() != InputConstants.PRESS) return;
         if (spinning) return;
 
         long now = System.currentTimeMillis();
@@ -175,41 +175,41 @@ public class Stylish extends Module {
         float angleRad = (float) Math.toRadians(degrees * directionSign);
 
         switch (type) {
-            case SPIN -> matrices.mulPose(new Quaternionf().rotationZ(angleRad));
+            case SPIN -> matrices.rotate(new Quaternionf().rotationZ(angleRad));
 
-            case FLIP -> matrices.mulPose(new Quaternionf().rotationX(angleRad));
+            case FLIP -> matrices.rotate(new Quaternionf().rotationX(angleRad));
 
-            case ROLL -> matrices.mulPose(new Quaternionf().rotationY(angleRad));
+            case ROLL -> matrices.rotate(new Quaternionf().rotationY(angleRad));
 
             case TWIRL -> {
                 // combina spin + flip para un giro más aparatoso
-                matrices.mulPose(new Quaternionf().rotationZ(angleRad));
-                matrices.mulPose(new Quaternionf().rotationX(angleRad * 0.5f));
+                matrices.rotate(new Quaternionf().rotationZ(angleRad));
+                matrices.rotate(new Quaternionf().rotationX(angleRad * 0.5f));
             }
 
             case WAVE -> {
                 // bamboleo tipo saludo, sin vuelta completa
                 float waveAngle = (float) Math.sin(fraction * Math.PI * spins.getIntValue()) * 25f;
-                matrices.mulPose(new Quaternionf().rotationZ((float) Math.toRadians(waveAngle * directionSign)));
+                matrices.rotate(new Quaternionf().rotationZ((float) Math.toRadians(waveAngle * directionSign)));
             }
 
             case POP -> {
                 // pequeño pulso de escala, como si el ítem "respirara"
                 float scalePulse = 1f + (float) Math.sin(fraction * Math.PI) * 0.25f;
                 matrices.scale(scalePulse, scalePulse, scalePulse);
-                matrices.mulPose(new Quaternionf().rotationZ(angleRad * 0.3f));
+                matrices.rotate(new Quaternionf().rotationZ(angleRad * 0.3f));
             }
 
             case THROW_CATCH -> {
                 // el ítem "sube", gira en el aire y "cae" de vuelta
                 float height = (float) Math.sin(fraction * Math.PI) * 0.35f;
                 matrices.translate(0f, height, 0f);
-                matrices.mulPose(new Quaternionf().rotationX(angleRad * 2f));
+                matrices.rotate(new Quaternionf().rotationX(angleRad * 2f));
             }
 
             case RANDOM -> {
                 // no debería llegar aquí, resolveTrick lo reemplaza antes
-                matrices.mulPose(new Quaternionf().rotationZ(angleRad));
+                matrices.rotate(new Quaternionf().rotationZ(angleRad));
             }
         }
     }

@@ -7,7 +7,7 @@ import me.retucio.sputnik.module.setting.settings.NumberSetting;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 
 public class FastUse extends Module {
@@ -61,7 +61,7 @@ public class FastUse extends Module {
         super("precoz",
                 "hace cosas como usar items o colocar bloques más rápido",
                 Category.PLAYER,
-                GLFW.GLFW_KEY_F6);
+                InputConstants.KEY_F6);
 
         items.onUpdate(itemCooldown::visibility);
         blocks.onUpdate(blockCooldown::visibility);

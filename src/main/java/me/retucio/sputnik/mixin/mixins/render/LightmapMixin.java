@@ -1,7 +1,7 @@
 package me.retucio.sputnik.mixin.mixins.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.camera.Fullbright;
 import net.minecraft.client.renderer.Lightmap;
