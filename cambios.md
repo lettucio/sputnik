@@ -1,20 +1,17 @@
-# v6.6
+# v6.7
 
 ## novedades
 
-- actualizado a 26.3, un verdadero grano en el culo
+- SIC SEBEN
+- migrado de Codeberg a mi propia instancia de Gitea
 
 ### adiciones
 
-- pestaña de ajustes del mod
-- macros de tecla
-
 ### arreglos / mejoras
-
-- algún que otro bugfix
 
 ## problemas reconocidos
 
 - `reponer` no funciona
 - `copiar` tras sacar una captura con `capturas` no funciona correctamente 
+- `manos` no funciona del todo
 - \+ lo de siempre.

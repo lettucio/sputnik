@@ -9,7 +9,7 @@
 	],
 	"contact": {
 		"homepage": "https://retucio.me/projects/sputnik.html",
-		"sources": "https://codeberg.org/retucio/sputnik"
+		"sources": "https://git.retucio.me/retucio/sputnik"
 	},
 	"license": "CC0-1.0",
 	"icon": "assets/sputnik/icon.png",

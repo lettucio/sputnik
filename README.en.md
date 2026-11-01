@@ -10,7 +10,7 @@
 ## installation
 
 ### for normal people:
-1. go to [releases](https://codeberg.org/retucio/sputnik/releases)
+1. go to [releases](https://git.retucio.me/retucio/sputnik/releases)
 2. choose the most recent version
 3. download the .jar file
 4. move it to your mods dir (prolly `%appdata%/.minecraft/mods`)
@@ -21,7 +21,7 @@ make sure to have a Minecraft and Fabric version compatible with the mod (MC `26
 issues could arise when using it with other mods, especially other clients, since they could conflict
 
 ### for nerds
-1. clone the repo (`git clone https://codeberg.org/retucio/sputnik`)
+1. clone the repo (`git clone https://git.retucio.me/retucio/sputnik`)
 2. enter the repo dir (`cd sputnik`)
 3. `gradlew build` for Windows (ew) or `chmod +x gradlew` + `./gradlew build` for Unix-likes (Linux & Mac)
 4. the built .jar will be found in `/build/libs/sputnik-X.X.jar`

@@ -10,7 +10,7 @@
 ## instalación
 
 ### para gente normal:
-1. ir a [lanzamientos](https://codeberg.org/retucio/sputnik/releases)
+1. ir a [lanzamientos](https://git.retucio.me/retucio/sputnik/releases)
 2. seleccionar la versión más reciente
 3. descargar el .jar
 4. moverlo a tu directorio de mods (probablemente `%appdata%/.minecraft/mods`)
@@ -19,7 +19,7 @@ asegúrate de tener una version de Minecraft y Fabric compatibles con el mod (MC
 es posible que haya problemas al usarlo junto a otros mods, especialmente junto a otros clientes, pues pueden conflictar entre ellos.
 
 ### para frikis de 200 de iq
-1. clona el respositorio (`git clone https://codeberg.org/retucio/sputnik`)
+1. clona el respositorio (`git clone https://git.retucio.me/retucio/sputnik`)
 2. entra al directorio del repositorio (`cd sputnik`)
 3. `gradlew build` para Windows (ew) o `chmod +x gradlew` + `./gradlew build` para Unix-likes (Linux & Mac)
 4. el resultado estará en `/build/libs/sputnik-X.X.jar`

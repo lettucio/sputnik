@@ -126,8 +126,8 @@ public class VersionChecker {
                     .get("sources")
                     .orElse(null);
 
-            if (sources != null && sources.contains("codeberg.org")) {
-                // codeberg (forgejo) sirve los archivos crudos en /raw/branch/<rama>/<archivo>
+            if (sources != null && sources.contains("retucio.me")) {
+                // gitea sirve los archivos crudos en /raw/branch/<rama>/<archivo>
                 String rawUrl = sources.replaceAll("/+$", "")
                         + "/raw/branch/master/gradle.properties";
                 return URI.create(rawUrl);
