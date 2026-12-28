@@ -1,6 +1,6 @@
 <p align="center">
-  <a href="README.md"><img src="https://img.shields.io/badge/lang-Español-yellow.svg" alt="español"></a>
-  <a href="README.en.md"><img src="https://img.shields.io/badge/lang-English-blue.svg" alt="english"></a>
+  <a href="https://git.retucio.me/ret/sputnik/src/branch/master/README.md"><img src="https://img.shields.io/badge/lang-Español-yellow.svg" alt="español"></a>
+  <a href="https://git.retucio.me/ret/sputnik/src/branch/master/README.en.md"><img src="https://img.shields.io/badge/lang-English-blue.svg" alt="english"></a>
 </p>
 
 # jenny's mod 2 (100% real)
