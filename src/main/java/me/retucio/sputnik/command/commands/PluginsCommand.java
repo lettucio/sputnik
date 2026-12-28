@@ -7,11 +7,11 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.event.network.PacketEvent;
+import me.retucio.sputnik.mixin.accessors.CommandBoxAccessor;
 import me.retucio.sputnik.util.ChatUtil;
 
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 
@@ -29,7 +29,7 @@ public class PluginsCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(context -> {
             if (mc.hasSingleplayerServer()) {
                 ChatUtil.error(Component.translatable("sputnik.commands.plugins.singleplayer"));
@@ -57,7 +57,7 @@ public class PluginsCommand extends Command {
                 return;
             }
 
-            RootCommandNode<ClientSuggestionProvider> root = networkHandler.getCommands().getRoot();
+            RootCommandNode<?> root = ((CommandBoxAccessor) networkHandler.commandSuggestions()).getDispatcher().getRoot();
             root.getChildren().forEach(this::checkNodeForPlugins);
 
             if (!plugins.isEmpty()) {
@@ -74,7 +74,7 @@ public class PluginsCommand extends Command {
         }
     }
 
-    private void checkNodeForPlugins(CommandNode<ClientSuggestionProvider> node) {
+    private void checkNodeForPlugins(CommandNode<?> node) {
         String name = node.getName();
 
         if (name.contains(":")) {

@@ -25,7 +25,10 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        int mouseX = (int) mc.mouseHandler.getScaledXPos(mc.getWindow());
+        int mouseY = (int) mc.mouseHandler.getScaledYPos(mc.getWindow());
+
         gui.fill(0, 0, this.width, this.height, Colors.hudEditorScreenBackgroundColor.getRGB());
 
         gui.centeredText(mc.font, title, this.width / 2, this.height / 2 - mc.font.lineHeight, -1);
@@ -35,7 +38,7 @@ public class HudEditorScreen extends Screen {
 
         HudEditor.INSTANCE.render(gui, mouseX, mouseY);
 
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
     }
 
     @Override

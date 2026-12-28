@@ -2,7 +2,7 @@ package me.retucio.sputnik.util.misc;
 
 import me.retucio.sputnik.Sputnik;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.network.chat.Component;
+import me.retucio.sputnik.util.I18nUtil;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -23,8 +23,12 @@ public class VersionChecker {
     public boolean shouldShowScreen = false;
 
     public void check() {
+        if (PROPERTIES_URL == null) return;
+
         try {
-            HttpClient client = HttpClient.newHttpClient();
+            HttpClient client = HttpClient.newBuilder()
+                    .followRedirects(HttpClient.Redirect.NORMAL)
+                    .build();
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(PROPERTIES_URL)
                     .timeout(Duration.ofSeconds(5))
@@ -42,20 +46,21 @@ public class VersionChecker {
 
                     if (compareVersions(localVersion, remoteVersion) == -1) {
                         updateAvailable = true;
-                        Sputnik.LOGGER.info(Component.translatable("sputnik.version.info.available",
-                                CURRENT_VERSION, latestRemoteVersion).getString());
+                        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.version.info.available", "actualización disponible. local: %s, más reciente: %s",
+                                CURRENT_VERSION, latestRemoteVersion));
                         shouldShowScreen = true;
                     } else if (compareVersions(localVersion, remoteVersion) == 0){
-                        Sputnik.LOGGER.info(Component.translatable("sputnik.version.info.uptodate", CURRENT_VERSION).getString());
+                        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.version.info.uptodate", "el mod está al día: v%s", CURRENT_VERSION));
                     } else {
-                        Sputnik.LOGGER.info(Component.translatable("sputnik.version.info.dev", CURRENT_VERSION).getString());
+                        Sputnik.LOGGER.info(I18nUtil.fmt("sputnik.version.info.dev", "mod en estado de desarrollo: v%s", CURRENT_VERSION));
                     }
                 }
             } else {
-                Sputnik.LOGGER.error(Component.translatable("sputnik.version.error.fetch").getString());
+                Sputnik.LOGGER.error(I18nUtil.fmt("sputnik.version.error.fetch", "no se pudo comprobar la versión más reciente")
+                        + " (HTTP " + response.statusCode() + ": " + PROPERTIES_URL + ")");
             }
         } catch (Exception e) {
-            Sputnik.LOGGER.warn(Component.translatable("sputnik.version.warn.check", e.getMessage()).getString());
+            Sputnik.LOGGER.warn(I18nUtil.fmt("sputnik.version.warn.check", "no se pudo comprobar si el mod está actualizado: %s", e.getMessage()));
         }
     }
 
@@ -75,7 +80,7 @@ public class VersionChecker {
                 }
             }
         } catch (Exception e) {
-            Sputnik.LOGGER.error(Component.translatable("sputnik.version.error.parse", e.getMessage()).getString());
+            Sputnik.LOGGER.error(I18nUtil.fmt("sputnik.version.error.parse", "no se pudo parsear el archivo gradle.properties: %s", e.getMessage()));
         }
         return null;
     }
@@ -133,7 +138,7 @@ public class VersionChecker {
                 return URI.create(rawUrl);
             }
         } catch (Exception e) {
-            Sputnik.LOGGER.warn(Component.translatable("sputnik.version.warn.metadata").getString(), e);
+            Sputnik.LOGGER.warn(I18nUtil.fmt("sputnik.version.warn.metadata", "no se pudo construir gradle.properties desde la metadata"), e);
         }
         return null;
     }

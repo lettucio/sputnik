@@ -6,7 +6,8 @@ import me.retucio.sputnik.ui.widgets.panels.settings.ClientSettingsPanel;
 import me.retucio.sputnik.util.Colors;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -65,10 +66,13 @@ public class PreviewScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor gui) {
+        super.extractRenderState(gui);
 
-        this.extractBackground(gui, mouseX, mouseY, delta);
+        int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+        int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+
+        this.extractBackground(gui);
         this.renderItems(gui, inventory, x + 8, y + 18);
 
         int selectedSlot = getSlot(mouseX, mouseY);
@@ -79,9 +83,9 @@ public class PreviewScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor gui) {
         gui.fill(0, 0, width, height, Colors.hudEditorScreenBackgroundColor.getRGB());
-        gui.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, bgWidth, bgHeight, 256, 256, color.getRGB());
+        gui.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, bgWidth, bgHeight, 256, 256, color.getRGB());
         gui.text(font, title, x + 8, y + 6, Colors.instructionsTextColor.getRGB(), false);
     }
 

@@ -5,7 +5,8 @@ import me.retucio.sputnik.ui.hud.ImageHudElement;
 import me.retucio.sputnik.util.Colors;
 import me.retucio.sputnik.util.InventoryUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +32,7 @@ public class EchestElement extends ImageHudElement {
         if (!textureLoaded || !isVisible()) return;
 
         gui.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 textureId,
                 x, y,
                 0, 0,
@@ -60,7 +61,7 @@ public class EchestElement extends ImageHudElement {
         drawEditorBackground(gui);
 
         gui.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 textureId,
                 x, y,
                 0, 0,

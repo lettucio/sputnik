@@ -53,8 +53,8 @@ public abstract class FogRendererMixin {
     @ModifyArgs(method = "computeFogColor", at = @At(value = "INVOKE", target = "Lorg/joml/Vector4f;set(FFFF)Lorg/joml/Vector4f;"))
     private void modifyLavaFog(Args args, @Local(argsOnly = true, name = "dest") Vector4f original, @Local(argsOnly = true, name = "camera") Camera camera) {
         if (noRender.isEnabled() && !noRender.fluidOverlay.getValue() &&
-                (camera.getFluidInCamera() == FogType.LAVA
-                        || camera.getFluidInCamera() == FogType.WATER))
+                (camera.getFogType() == FogType.LAVA
+                        || camera.getFogType() == FogType.WATER))
         {
             args.set(0, original.x);
             args.set(1, original.y);

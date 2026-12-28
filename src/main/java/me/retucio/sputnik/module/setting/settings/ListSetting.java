@@ -185,6 +185,7 @@ public class ListSetting<T> extends Setting<Map<T, Boolean>> {
 
     public String getDisplayName(T key) {
         String name = getConfigName(key);
-        return I18nUtil.orElse(name, name);
+        // la etiqueta se guarda en la config., así que no cambia: la clave se deriva de ella
+        return I18nUtil.orElse(getTranslationKey() + ".option." + I18nUtil.slug(name), I18nUtil.orElse(name, name));
     }
 }

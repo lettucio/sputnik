@@ -4,7 +4,6 @@ import com.github.retucio.neutrino.Event;
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.input.KeyEvent;
 import me.retucio.sputnik.event.input.MouseClickEvent;
-import me.retucio.sputnik.mixin.accessors.AbstractContainerScreenAccessor;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.KeySetting;
@@ -46,7 +45,7 @@ public class InventoryPlus extends Module {
     private void processInput(int inputCode, Event event) {
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen) || mc.player == null) return;
 
-        Slot focusedSlot = ((AbstractContainerScreenAccessor) screen).getHoveredSlot();
+        Slot focusedSlot = InventoryUtil.getHoveredSlot(screen);
         if (focusedSlot == null) return;
 
         int containerSlot = focusedSlot.index;

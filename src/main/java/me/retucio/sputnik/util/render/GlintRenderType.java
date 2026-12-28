@@ -1,10 +1,14 @@
 package me.retucio.sputnik.util.render;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import me.retucio.sputnik.Sputnik;
+import me.retucio.sputnik.mixin.accessors.RenderSetupAccessor;
+import me.retucio.sputnik.mixin.accessors.RenderTypeAccessor;
 import me.retucio.sputnik.module.modules.render.GlintPlus;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.*;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 
@@ -39,34 +43,35 @@ public class GlintRenderType {
         return list;
     }
 
+    private static Identifier glintTexture(String name) {
+        return Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "textures/misc/glint_" + name.toLowerCase() + ".png");
+    }
+
     private static RenderType buildGlintRenderType(String name) {
-        final Identifier res = Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "textures/misc/glint_" + name.toLowerCase() + ".png");
         return RenderType.create(
                 "glint_" + name,
-                RenderSetup.builder(RenderPipelines.GLINT)
-                        .withTexture("Sampler0", res)
+                RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
+                        .withTexture("Sampler0", glintTexture(name))
                         .setTextureTransform(TextureTransform.GLINT_TEXTURING)
                         .createRenderSetup()
         );
     }
 
     private static RenderType buildGlintTranslucentRenderType(String name) {
-        final Identifier res = Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "textures/misc/glint_" + name.toLowerCase() + ".png");
         return RenderType.create(
                 "glint_translucent_" + name,
-                RenderSetup.builder(RenderPipelines.GLINT)
-                        .withTexture("Sampler0", res)
+                RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
+                        .withTexture("Sampler0", glintTexture(name))
                         .setTextureTransform(TextureTransform.GLINT_TEXTURING)
                         .createRenderSetup()
         );
     }
 
     private static RenderType buildEntityGlintRenderType(String name) {
-        final Identifier res = Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "textures/misc/glint_" + name.toLowerCase() + ".png");
         return RenderType.create(
                 "entity_glint_" + name,
-                RenderSetup.builder(RenderPipelines.GLINT)
-                        .withTexture("Sampler0", res)
+                RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
+                        .withTexture("Sampler0", glintTexture(name))
                         .setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
                         .createRenderSetup()
         );
@@ -76,32 +81,29 @@ public class GlintRenderType {
     private static final Map<ItemGlintKey, RenderType> ITEM_GLINT_TYPES = new ConcurrentHashMap<>();
 
     public static RenderType itemGlint(String name, RenderType original, Identifier itemAtlas) {
-        return ITEM_GLINT_TYPES.computeIfAbsent(new ItemGlintKey(name, original.pipeline(), itemAtlas), key -> {
-            Identifier glintTexture = Identifier.fromNamespaceAndPath(
-                    Sputnik.MOD_ID, "textures/misc/glint_" + name.toLowerCase() + ".png");
-            RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(original.pipeline())
+        RenderSetup originalSetup = ((RenderTypeAccessor) (Object) original).getState();
+        Function<@org.jspecify.annotations.Nullable OitStage, @org.jspecify.annotations.Nullable RenderPipeline> provider =
+                ((RenderSetupAccessor) (Object) originalSetup).getPipelineProvider();
+
+        return ITEM_GLINT_TYPES.computeIfAbsent(new ItemGlintKey(name, provider, itemAtlas), key -> {
+            RenderSetup.RenderSetupBuilder setup = RenderSetup
+                    .builder(provider)
                     .withTexture("Sampler0", itemAtlas)
-                    .withTexture("GlintSampler", glintTexture)
-                    .setTextureTransform(TextureTransform.GLINT_TEXTURING)
+                    .withTexture("GlintSampler", glintTexture(name))
+                    .setTextureTransform(((RenderSetupAccessor) (Object) originalSetup).getTextureTransform())
                     .useLightmap()
                     .useOverlay()
                     .affectsCrumbling()
                     .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
 
-            if (original.pipeline() == RenderPipelines.ITEM_TRANSLUCENT_GLINT
-                    || original.pipeline() == RenderPipelines.ITEM_TRANSLUCENT_GLINT_SPECIAL) {
-                OitPipelineSet oit = original.pipeline() == RenderPipelines.ITEM_TRANSLUCENT_GLINT_SPECIAL
-                        ? RenderPipelines.OIT_ITEM_GLINT_SPECIAL : RenderPipelines.OIT_ITEM_GLINT;
-                setup.setOitPipelines(oit).sortOnUpload();
-            } else if (original.pipeline() == RenderPipelines.ITEM_CUTOUT_GLINT_SPECIAL) {
-                setup.setOitPipelines(RenderPipelines.OIT_ITEM_GLINT_SPECIAL);
-            }
+            if (original.sortOnUpload()) setup.sortOnUpload();
+            if (original.forceSolidModelPhase()) setup.withForcedSolidModelPhase();
 
             return RenderType.create("sputnik_item_glint_" + name, setup.createRenderSetup());
         });
     }
 
-    private record ItemGlintKey(String color, com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline,
+    private record ItemGlintKey(String color, Function<@org.jspecify.annotations.Nullable OitStage, @org.jspecify.annotations.Nullable RenderPipeline> pipeline,
                                 Identifier atlas) { }
 
     public static RenderType armorEntityGlint(String name, Identifier armorTexture) {
@@ -110,12 +112,12 @@ public class GlintRenderType {
     }
 
     private static RenderType buildArmorEntityGlintRenderType(String name, Identifier armorTexture) {
-        final Identifier res = Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "textures/misc/glint_" + name.toLowerCase() + ".png");
         return RenderType.create(
                 "armor_glint_" + name,
-                RenderSetup.builder(RenderPipelines.ARMOR_CUTOUT_NO_CULL_GLINT)
+                RenderSetup.nonOitBuilder(RenderPipelines.entity(
+                        new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.ARMOR_CUTOUT_NO_CULL_GLINT, null)))
                         .withTexture("Sampler0", armorTexture)
-                        .withTexture("GlintSampler", res)
+                        .withTexture("GlintSampler", glintTexture(name))
                         .setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
                         .useLightmap()
                         .useOverlay()

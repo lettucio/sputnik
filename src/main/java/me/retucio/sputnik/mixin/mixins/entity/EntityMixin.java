@@ -1,5 +1,6 @@
 package me.retucio.sputnik.mixin.mixins.entity;
 
+import me.retucio.sputnik.util.I18nUtil;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.event.render.ChangeRotationEvent;
@@ -121,7 +122,7 @@ public abstract class EntityMixin {
     private Component displayEntityOwner(Component original) {
         if (!nametags.isEnabled() || !nametags.petOwner.getValue()) return original;
         if ((Object) this instanceof TamableAnimal entity && entity.getOwnerReference() != null) {
-            if (original != null) return original.copy().append(" (de " + nametags.getOwnerName(entity.getOwnerReference()) + ")");
+            if (original != null) return original.copy().append(I18nUtil.fmt("sputnik.module.nametags.owner", " (de %s)", nametags.getOwnerName(entity.getOwnerReference())));
             else return Component.nullToEmpty(nametags.getOwnerName(entity.getOwnerReference()));
         }
         return original;
@@ -132,7 +133,7 @@ public abstract class EntityMixin {
     @ModifyReturnValue(method = "getName", at = @At("RETURN"))
     private Component showBabies(Component original) {
         if (!nametags.isEnabled() || !nametags.distinguishBabies.getValue()) return original;
-        if ((Object) this instanceof LivingEntity entity && entity.isBaby()) return original.copy().append(" (baby)");
+        if ((Object) this instanceof LivingEntity entity && entity.isBaby()) return original.copy().append(I18nUtil.fmt("sputnik.module.nametags.baby", " (baby)"));
         return original;
     }
 

@@ -10,7 +10,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.util.MiscUtil;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.Collection;
@@ -37,7 +37,7 @@ public class ModuleArgumentType implements ArgumentType<Module> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(ModuleManager.INSTANCE.getModules()
+        return SuggestionContext.suggest(ModuleManager.INSTANCE.getModules()
                 .stream().map(module -> MiscUtil.removeAccentMarks(module.getDisplayName().replace(" ", "_"))), builder);
     }
 
@@ -46,7 +46,7 @@ public class ModuleArgumentType implements ArgumentType<Module> {
         return examples;
     }
 
-    public static Module get(CommandContext<SharedSuggestionProvider> ctx) {
+    public static Module get(CommandContext<SuggestionContext> ctx) {
         return ctx.getArgument("módulo", Module.class);
     }
 }

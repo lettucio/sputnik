@@ -1,8 +1,8 @@
 package me.retucio.sputnik.mixin.mixins.render;
 
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.render.DamageOverlay;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,10 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class OverlayTextureMixin implements AutoCloseable {
 
     @Shadow @Final
-    private DynamicTexture texture;
+    private GpuTextureView textureView;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void modifyDamageOverlayColor(CallbackInfo ci) {
-        ModuleManager.INSTANCE.getModuleByClass(DamageOverlay.class).reloadOverlay(texture);
+        ModuleManager.INSTANCE.getModuleByClass(DamageOverlay.class).reloadOverlay(textureView);
     }
 }

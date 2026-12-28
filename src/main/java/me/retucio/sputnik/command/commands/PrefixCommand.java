@@ -6,7 +6,7 @@ import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.ui.widgets.panels.settings.ClientSettingsPanel;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 // también se puede hacer desde los ajustes de la interfaz
@@ -17,7 +17,7 @@ public class PrefixCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder
                 .then(argument("prefijo", StringArgumentType.word()).executes(ctx -> {
                     String prefix = ctx.getArgument("prefijo", String.class);

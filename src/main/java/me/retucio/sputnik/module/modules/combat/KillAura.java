@@ -100,7 +100,7 @@ public class KillAura extends Module {
     }
 
     private boolean shouldAttack(Entity entity) {
-        if (entity.is(mc.player)) return false;
+        if (entity == mc.player) return false;
         if (!entity.isAlive()) return false;
         if (entity.distanceToSqr(mc.player) > reach.getValue() * reach.getValue()) {
             return false;

@@ -7,8 +7,8 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import me.retucio.sputnik.command.CommandManager;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.SuggestionBox;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,7 +24,13 @@ import static me.retucio.sputnik.Sputnik.mc;
 public abstract class CommandSuggestionsMixin {
 
     @Shadow
-    private ParseResults<SharedSuggestionProvider> currentParse;
+    private SuggestionBox.Result currentParse;
+
+    @Shadow
+    private boolean currentParseIsCommand;
+
+    @Shadow
+    private boolean currentParseIsMessage;
 
     @Shadow @Final
     private EditBox input;
@@ -39,7 +45,7 @@ public abstract class CommandSuggestionsMixin {
     private CompletableFuture<Suggestions> pendingSuggestions;
 
     @Shadow
-    protected abstract void updateUsageInfo(ParseResults<SharedSuggestionProvider> currentParse, Suggestions suggestions);
+    protected abstract void updateUsageInfo(ParseResults<? extends SuggestionContext> currentParse, Suggestions suggestions);
 
     @Inject(
             method = "updateCommandInfo",
@@ -54,15 +60,18 @@ public abstract class CommandSuggestionsMixin {
             reader.setCursor(reader.getCursor() + length);
 
             if (currentParse == null) {
-                currentParse = CommandManager.dispatcher.parse(reader, mc.getConnection().getSuggestionsProvider());
+                SuggestionBox suggestionBox = mc.getConnection().commandSuggestions();
+                currentParse = suggestionBox.parse(reader, mc.getConnection().getSuggestionsProvider());
+                currentParseIsCommand = true;
+                currentParseIsMessage = currentParse.hasMessageArguments();
             }
 
             int cursor = input.getCursorPosition();
             if (cursor >= length && (suggestions == null || !keepSuggestions)) {
-                pendingSuggestions = CommandManager.dispatcher.getCompletionSuggestions(currentParse, cursor);
+                pendingSuggestions = currentParse.computeSuggestions(cursor);
                 pendingSuggestions.thenAccept(suggestionResult -> {
                     if (pendingSuggestions.isDone()) {
-                        updateUsageInfo(currentParse, suggestionResult);
+                        updateUsageInfo(currentParse.parseResults(), suggestionResult);
                     }
                 });
             }

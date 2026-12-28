@@ -2,12 +2,13 @@ package me.retucio.sputnik.util.render;
 
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import me.retucio.sputnik.Sputnik;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -66,6 +67,7 @@ public class SputnikBuffers {
 
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         try (RenderPass pass = encoder.createRenderPass(() -> "sputnik buffers",
+                RenderPassLayouts.COLOR_DEPTH,
                 Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
                 java.util.Optional.empty(),
                 Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView(),

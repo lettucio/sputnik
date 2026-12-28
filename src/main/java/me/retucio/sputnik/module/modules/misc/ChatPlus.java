@@ -23,7 +23,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
@@ -84,7 +85,7 @@ public class ChatPlus extends Module {
 
     private static final Pattern LOGGER_REGEX = Pattern.compile("\\n([\\n\\s])+\\n");
     private static final Pattern USERNAME_REGEX = Pattern.compile("^(?:\\[[0-9]{2}:[0-9]{2}]\\s*)?(?:<([^<>\\s]+)>|([^<>\\s]+)).*");
-    private static final Pattern TIMESTAMP_REGEX = Pattern.compile("^<\\d{1,2}:\\d{1,2}>");
+    private static final Pattern TIMESTAMP_REGEX = Pattern.compile("^\\[\\d{1,2}:\\d{2}(?::\\d{2})?\\]\\s*");
     private static final Pattern COORDS_REGEX = Pattern.compile("(?<x>-?\\d{3,}(?:\\.\\d*)?)(?:\\s+(?<y>-?\\d{1,3}(?:\\.\\d*)?))?\\s+(?<z>-?\\d{3,}(?:\\.\\d*)?)");
 
     @EventListener
@@ -157,13 +158,13 @@ public class ChatPlus extends Module {
 
         try {
             Matcher m = TIMESTAMP_REGEX.matcher(text);
-            if (m.find()) startOffset = m.end() + 1;
+            if (m.find()) startOffset = m.end();
         }
         catch (IllegalStateException ignored) {}
 
         for (CustomHeadEntry entry : CUSTOM_HEAD_ENTRIES) {
             if (text.startsWith(entry.prefix(), startOffset)) {
-                gui.blit(RenderPipelines.GUI_TEXTURED, entry.texture(), 0, y, 0, 0, 8, 8, 64, 64, 64, 64, color);
+                gui.blit(GuiPipeline.TEXTURED, entry.texture(), 0, y, 0, 0, 8, 8, 64, 64, 64, 64, color);
                 return;
             }
         }

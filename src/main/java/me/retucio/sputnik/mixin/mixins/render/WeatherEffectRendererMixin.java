@@ -1,5 +1,6 @@
 package me.retucio.sputnik.mixin.mixins.render;
 
+import net.minecraft.client.renderer.oit.OitStage;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.render.NoRender;
 import net.minecraft.client.renderer.WeatherEffectRenderer;
@@ -24,7 +25,7 @@ public abstract class WeatherEffectRendererMixin {
     }
 
     @Inject(method = "render", at = @At("HEAD"))
-    private void noRenderRainAndSnow(WeatherRenderState renderState, RenderPass renderPass, CallbackInfo ci) {
+    private void noRenderRainAndSnow(WeatherRenderState renderState, RenderPass renderPass, OitStage oitStage, CallbackInfo ci) {
         if (noRender.isEnabled()) {
             if (!noRender.rain.getValue()) renderState.rainColumns.clear();
             if (!noRender.snow.getValue()) renderState.snowColumns.clear();

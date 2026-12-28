@@ -57,7 +57,7 @@ public class BindButton extends SettingButton<KeySetting> {
                 boolean allowMultiple = ClientSettingsPanel.clientSettings.multipleKeybinds.getValue();
 
                 for (KeyMapping bind : keys) {
-                    if (bind.matches(new KeyEvent(key, 0, 0))) {
+                    if (bind.matches(new KeyEvent(key, 0, 0, false))) {
                         if (!allowMultiple) {
                             ChatUtil.warn(Component.translatable("sputnik.commands.bind.keytaken",
                                     ChatFormatting.GREEN + "\"" + I18n.get(bind.getName()) + "\""));
@@ -93,7 +93,7 @@ public class BindButton extends SettingButton<KeySetting> {
             keys.removeAll(List.of(mc.options.debugKeys));
             for (KeyMapping bind : keys) {
                 // no permitir usar la misma tecla para varias acciones, si el ajuste para esto está activado
-                boolean keyAlreadyBound = bind.matches(new KeyEvent(key, 0, 0));
+                boolean keyAlreadyBound = bind.matches(new KeyEvent(key, 0, 0, false));
                 boolean allowMultiple = ClientSettingsPanel.clientSettings.multipleKeybinds.getValue();
 
                 if (keyAlreadyBound && !allowMultiple) {

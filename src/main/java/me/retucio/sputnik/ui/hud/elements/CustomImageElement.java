@@ -6,14 +6,14 @@ import me.retucio.sputnik.module.modules.client.Hud;
 import me.retucio.sputnik.ui.hud.ImageHudElement;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import me.retucio.sputnik.util.render.Textures;
 import net.minecraft.network.chat.Component;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.List;
-import java.util.function.Supplier;
 
 
 public class CustomImageElement extends ImageHudElement {
@@ -51,19 +51,15 @@ public class CustomImageElement extends ImageHudElement {
         try (InputStream stream = new FileInputStream(file)) {
             NativeImage image = NativeImage.read(stream);
 
-            if (texture != null) texture.close();
-            mc.getTextureManager().getTexture(textureId);
-            mc.getTextureManager().release(textureId);
-
-            Supplier<String> nameSupplier = () -> textureId.toString();
-            texture = new DynamicTexture(nameSupplier, image);
+            Textures.releaseImage(textureId, texture);
 
             this.imageWidth = image.getWidth();
             this.imageHeight = image.getHeight();
             this.w = imageWidth;
             this.h = imageHeight;
 
-            mc.getTextureManager().register(textureId, texture);
+            texture = Textures.registerImage(textureId, image, FilterMode.LINEAR);
+            image.close();
             textureLoaded = true;
 
             Sputnik.LOGGER.info(Component.translatable("sputnik.hud.info.textureloaded", getId()).getString());

@@ -94,7 +94,7 @@ public class ItemMagnet extends Module {
         }
 
         for (Entity entity : mc.level.getEntities().getAll()) {
-            if (entity.is(mc.player)) continue;
+            if (entity == mc.player) continue;
             if (entity.distanceToSqr(mc.player) > range.getFloatValue() * range.getFloatValue()) continue;
 
             if (entity instanceof ItemEntity item) {

@@ -45,7 +45,7 @@ public class Lists {
     public static final List<Block> blockList = BuiltInRegistries.BLOCK.stream().toList();
     public static Map<Block, String> blockNames;
 
-    public static final List<SoundEvent> soundList = BuiltInRegistries.SOUND_EVENT.stream().toList();
+    public static final List<SoundEvent> soundList = new ArrayList<>(BuiltInRegistries.SOUND_EVENT.stream().toList());
     public static Map<SoundEvent, String> soundNames;
 
     public static final List<MenuType<?>> screenList = BuiltInRegistries.MENU.stream().toList();
@@ -65,6 +65,8 @@ public class Lists {
     public static final List<String> fontList = new ArrayList<>();
 
     public static void init() {
+        soundList.add(0, me.retucio.sputnik.util.Sounds.EMPTY);
+
         entityNames = getMapOfLists(entityList,
                 entityList.stream().map(EntityType::getDescriptionId).toList());
 
@@ -83,7 +85,7 @@ public class Lists {
                 soundList.stream().map(sound ->
                         sound.location().toShortLanguageKey()
                 ).toList());
-        soundNames.replace(SoundEvents.EMPTY, "NINGUNO");
+        soundNames.put(Sounds.EMPTY, "NINGUNO");
 
         screenNames = getMapOfLists(screenList,
                 screenList.stream().map(screen ->

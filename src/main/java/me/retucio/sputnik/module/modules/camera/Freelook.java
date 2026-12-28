@@ -62,8 +62,9 @@ public class Freelook extends Module {
 
     @Override
     public void onDisable() {
-        if (mc.options.getCameraType() != prevPerspective)
+        if (prevPerspective != null && mc.options.getCameraType() != prevPerspective)
             mc.options.setCameraType(prevPerspective);
+        prevPerspective = null;
         super.onDisable();
     }
 
@@ -95,8 +96,8 @@ public class Freelook extends Module {
             }
         }
 
-        mc.player.setXRot(Mth.clamp(mc.player.getXRot(), -90, 90));
-        pitch = Mth.clamp(pitch, -90, 90);
+        mc.player.setXRot(Math.clamp(mc.player.getXRot(), -90, 90));
+        pitch = Math.clamp(pitch, -90, 90);
     }
 
     public float getYaw() {

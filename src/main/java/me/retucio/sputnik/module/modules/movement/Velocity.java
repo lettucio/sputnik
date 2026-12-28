@@ -3,17 +3,13 @@ package me.retucio.sputnik.module.modules.movement;
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.network.PacketEvent;
 import me.retucio.sputnik.mixin.accessors.ClientboundSetEntityMotionPacketAccessor;
-import me.retucio.sputnik.mixin.accessors.ClientboundExplodePacketAccessor;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.SettingGroup;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
-import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Optional;
 
 
 /** continúa en:
@@ -78,13 +74,9 @@ public class Velocity extends Module {
 
     @EventListener
     private void onReceivePacket(PacketEvent.Receive event) {
-        if (event.getPacket() instanceof ClientboundExplodePacket explosionPacket && !explosions.getValue()) {
-            explosionPacket.playerKnockback().ifPresent(kb -> ((ClientboundExplodePacketAccessor) (Object) explosionPacket).setKnockback(Optional.of(new Vec3(
-                    kb.x * xPercentage.getValue() / 100,
-                    kb.y * yPercentage.getValue() / 100,
-                    kb.z * zPercentage.getValue() / 100
-            ))));
-        } else if (event.getPacket() instanceof ClientboundSetEntityMotionPacket velocityPacket) {
+        // 26.4 ya no envía el retroceso de explosiones en ClientboundExplodePacket;
+        // el empujón llega como ClientboundSetEntityMotionPacket
+        if (event.getPacket() instanceof ClientboundSetEntityMotionPacket velocityPacket) {
             Vec3 kb = velocityPacket.movement();
             ((ClientboundSetEntityMotionPacketAccessor) (Object) velocityPacket).setVelocity(new Vec3(
                     kb.x * xPercentage.getValue() / 100,

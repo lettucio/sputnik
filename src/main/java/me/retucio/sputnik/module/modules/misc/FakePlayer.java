@@ -37,8 +37,7 @@ public class FakePlayer extends Module {
 
     @Override
     public void onDisable() {
-        if (mc.level == null || player == null) return;
-        removePlayer();
+        if (mc.level != null) removePlayer();
         super.onDisable();
     }
 

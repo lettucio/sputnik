@@ -1,19 +1,21 @@
 package me.retucio.sputnik.ui.hud;
 
+import me.retucio.sputnik.util.I18nUtil;
 import com.mojang.blaze3d.platform.NativeImage;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.module.modules.client.Hud;
 import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.Colors;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import me.retucio.sputnik.util.render.Textures;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 
 import java.io.InputStream;
-import java.util.function.Supplier;
 
 
 public abstract class ImageHudElement extends HudElement {
@@ -22,7 +24,7 @@ public abstract class ImageHudElement extends HudElement {
     protected int imageWidth = 64;
     protected int imageHeight = 64;
     protected boolean textureLoaded = false;
-    protected DynamicTexture texture;
+    protected TextureResources texture;
 
     public ImageHudElement(String id, int defaultX, int defaultY) {
         super(id, defaultX, defaultY);
@@ -47,21 +49,16 @@ public abstract class ImageHudElement extends HudElement {
                 NativeImage image = NativeImage.read(stream);
 
                 // deshacerse de la textura vieja
-                if (texture != null) texture.close();
-                if (mc.getTextureManager().getTexture(textureId) != null) {
-                    mc.getTextureManager().release(textureId);
-                }
-
-                // crear la textura nueva
-                Supplier<String> nameSupplier = () -> textureId.toString();
-                texture = new DynamicTexture(nameSupplier, image);
+                Textures.releaseImage(textureId, texture);
 
                 this.imageWidth = image.getWidth();
                 this.imageHeight = image.getHeight();
                 this.w = imageWidth;
                 this.h = imageHeight;
 
-                mc.getTextureManager().register(textureId, texture);
+                // crear la textura nueva
+                texture = Textures.registerImage(textureId, image, FilterMode.LINEAR);
+                image.close();
                 textureLoaded = true;
 
                 Sputnik.LOGGER.info(Component.translatable("sputnik.hud.info.textureloaded", getId()).getString());
@@ -82,7 +79,7 @@ public abstract class ImageHudElement extends HudElement {
         }
 
         gui.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 textureId,
                 x, y,
                 0, 0,
@@ -100,7 +97,7 @@ public abstract class ImageHudElement extends HudElement {
 
         if (textureLoaded) {
             gui.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     textureId,
                     x, y,
                     0, 0,
@@ -108,7 +105,7 @@ public abstract class ImageHudElement extends HudElement {
                     imageWidth, imageHeight
             );
         } else {
-            String placeholder = "imagen: " + getId();
+            String placeholder = I18nUtil.fmt("sputnik.hud.placeholder.image", "imagen: %s", getId());
             int textWidth = mc.font.width(placeholder);
             int textX = x + Math.max(0, (w - textWidth) / 2);
             int textY = y + Math.max(0, (h - mc.font.lineHeight) / 2);

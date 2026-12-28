@@ -25,45 +25,58 @@ public class KeyPearl extends Module {
 
     private int prevSlot = -1;
     private int prevStackSlot = -1;
+    private int heldSlot = -1;
     private boolean didMoveItem = false;
+    private boolean ready = false;
 
     @Override
     public void onEnable() {
         if (mc.player == null) return;
-        switchToPearl();
+
+        if (!switchToPearl()) {
+            ChatUtil.error(Component.translatable("sputnik.module.keypearl.nopearls"));
+            toggle();
+            return;
+        }
+
+        ready = true;
         super.onEnable();
     }
 
     @Override
     // al desactivar para poder prever la trayectoria si trayectorias está activado
     public void onDisable() {
-        throwPearl();
-        switchBack();
+        if (ready && mc.player != null) {
+            throwPearl();
+            switchBack();
+        }
+
         prevSlot = -1;
         prevStackSlot = -1;
+        heldSlot = -1;
         didMoveItem = false;
+        ready = false;
         super.onDisable();
     }
 
-    private void switchToPearl() {
+    private boolean switchToPearl() {
         Inventory inv = mc.player.getInventory();
 
         int slot = InventoryUtil.findSlot(stack -> stack.is(Items.ENDER_PEARL));
-        if (slot < 0) {
-            ChatUtil.error(Component.translatable("sputnik.module.keypearl.nopearls"));
-            toggle();
-            return;
-        }
+        if (slot < 0) return false;
 
         if (Inventory.isHotbarSlot(slot)) {
             prevSlot = inv.getSelectedSlot();
             inv.setSelectedSlot(slot);
-            return;
+            return true;
         }
 
-        InventoryUtil.swapWithHotbar(slot, inv.getSelectedSlot());
+        // la mano secundaria es el 40 en el inventario, pero el 45 en el menú
+        prevStackSlot = slot == Inventory.SLOT_OFFHAND ? 45 : slot;
+        heldSlot = inv.getSelectedSlot();
+        InventoryUtil.swapWithHotbar(prevStackSlot, heldSlot);
         didMoveItem = true;
-        prevStackSlot = slot;
+        return true;
     }
 
     private void throwPearl() {
@@ -74,8 +87,8 @@ public class KeyPearl extends Module {
     private void switchBack() {
         if (!swapBack.getValue()) return;
         if (didMoveItem) {
-            InventoryUtil.swapWithHotbar(prevStackSlot, mc.player.getInventory().getSelectedSlot());
-        } else {
+            InventoryUtil.swapWithHotbar(prevStackSlot, heldSlot);
+        } else if (prevSlot >= 0) {
             mc.player.getInventory().setSelectedSlot(prevSlot);
         }
     }

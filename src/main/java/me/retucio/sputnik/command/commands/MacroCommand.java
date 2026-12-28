@@ -9,7 +9,7 @@ import me.retucio.sputnik.macro.MacroManager;
 import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.KeyUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -17,8 +17,8 @@ import java.util.List;
 
 public class MacroCommand extends Command {
 
-    private static final SuggestionProvider<SharedSuggestionProvider> MACROS = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(
+    private static final SuggestionProvider<SuggestionContext> MACROS = (ctx, builder) ->
+            SuggestionContext.suggest(
                     MacroManager.INSTANCE.getMacros().stream().map(Macro::getName), builder);
 
     public MacroCommand() {
@@ -26,7 +26,7 @@ public class MacroCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder
                 .executes(ctx -> {
                     list();

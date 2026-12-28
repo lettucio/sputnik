@@ -116,7 +116,7 @@ public class Nametags extends Module {
         if (arrow.getWeaponItem() != null && arrow.level() instanceof ServerLevel world)
             initialDamage = EnchantmentHelper.modifyDamage(world, arrow.getWeaponItem(), mc.player, damageSource, (float) initialDamage);
 
-        int finalDamage = Mth.ceil(Mth.clamp(velocity * initialDamage, 0, 2.147483647E9));
+        int finalDamage = Mth.ceil(Math.clamp(velocity * initialDamage, 0, 2.147483647E9));
 
         long bonus = 0;
         if (arrow.isCritArrow()) bonus = finalDamage / 2 - 1;

@@ -49,8 +49,7 @@ public class TimeChanger extends Module {
 
     @Override
     public void onDisable() {
-        if (mc.level == null) return;
-        mc.level.getLevelData().setGameTime(realTime);
+        if (mc.level != null) mc.level.getLevelData().setGameTime(realTime);
         super.onDisable();
     }
 

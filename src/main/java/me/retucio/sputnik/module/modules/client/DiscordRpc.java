@@ -153,9 +153,11 @@ public class DiscordRpc extends Module {
         } catch (UnsupportedOsType e) {
             ChatUtil.error(Component.translatable("sputnik.module.discordrpc.unsupportedos"));
             toggle();
+            return;
         } catch (Exception e) {
             ChatUtil.error(Component.translatable("sputnik.module.discordrpc.initerror", e.getMessage()));
             toggle();
+            return;
         }
 
         super.onEnable();

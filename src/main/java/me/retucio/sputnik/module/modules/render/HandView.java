@@ -1,10 +1,7 @@
 package me.retucio.sputnik.module.modules.render;
 
-import com.github.retucio.neutrino.EventListener;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import me.retucio.sputnik.event.render.RenderHeldItemEvent;
-import me.retucio.sputnik.event.render.RenderArmEvent;
 import me.retucio.sputnik.mixin.mixins.render.ItemInHandRendererMixin;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
@@ -12,6 +9,7 @@ import me.retucio.sputnik.module.setting.SettingGroup;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.InteractionHand;
 
 
 /** continúa en:
@@ -104,27 +102,25 @@ public class HandView extends Module {
         );
     }
 
-    @EventListener
-    private void onRenderHand(RenderHeldItemEvent event) {
-        switch (event.getHand()) {
+    public void transformHeldItem(PoseStack matrices, InteractionHand hand) {
+        switch (hand) {
             case MAIN_HAND -> {
-                scale(event.getMatrices(), new Vec3(scaleMainX.getValue(), scaleMainY.getValue(), scaleMainZ.getValue()));
-                translate(event.getMatrices(), new Vec3(posMainX.getValue(), posMainY.getValue(), posMainZ.getValue()));
-                rotate(event.getMatrices(), new Vec3(rotMainX.getValue(), rotMainY.getValue(), rotMainZ.getValue()));
+                scale(matrices, new Vec3(scaleMainX.getValue(), scaleMainY.getValue(), scaleMainZ.getValue()));
+                translate(matrices, new Vec3(posMainX.getValue(), posMainY.getValue(), posMainZ.getValue()));
+                rotate(matrices, new Vec3(rotMainX.getValue(), rotMainY.getValue(), rotMainZ.getValue()));
             }
             case OFF_HAND -> {
-                scale(event.getMatrices(), new Vec3(scaleOffX.getValue(), scaleOffY.getValue(), scaleOffZ.getValue()));
-                translate(event.getMatrices(), new Vec3(posOffX.getValue(), posOffY.getValue(), posOffZ.getValue()));
-                rotate(event.getMatrices(), new Vec3(rotOffX.getValue(), rotOffY.getValue(), rotOffZ.getValue()));
+                scale(matrices, new Vec3(scaleOffX.getValue(), scaleOffY.getValue(), scaleOffZ.getValue()));
+                translate(matrices, new Vec3(posOffX.getValue(), posOffY.getValue(), posOffZ.getValue()));
+                rotate(matrices, new Vec3(rotOffX.getValue(), rotOffY.getValue(), rotOffZ.getValue()));
             }
         }
     }
 
-    @EventListener
-    private void onRenderArm(RenderArmEvent event) {
-        scale(event.getMatrices(), new Vec3(scaleArmX.getValue(), scaleArmY.getValue(), scaleArmZ.getValue()));
-        translate(event.getMatrices(), new Vec3(posArmX.getValue(), posArmY.getValue(), posArmZ.getValue()));
-        rotate(event.getMatrices(), new Vec3(rotArmX.getValue(), rotArmY.getValue(), rotArmZ.getValue()));
+    public void transformArm(PoseStack matrices) {
+        scale(matrices, new Vec3(scaleArmX.getValue(), scaleArmY.getValue(), scaleArmZ.getValue()));
+        translate(matrices, new Vec3(posArmX.getValue(), posArmY.getValue(), posArmZ.getValue()));
+        rotate(matrices, new Vec3(rotArmX.getValue(), rotArmY.getValue(), rotArmZ.getValue()));
     }
 
     private void rotate(PoseStack matrix, Vec3 rotation) {

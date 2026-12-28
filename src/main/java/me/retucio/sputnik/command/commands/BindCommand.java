@@ -12,7 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ public class BindCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder
                 .then(argument("módulo", ModuleArgumentType.INSTANCE)
                         .executes(ctx -> {
@@ -61,7 +61,7 @@ public class BindCommand extends Command {
             keys.removeAll(List.of(mc.options.debugKeys));
 
             for (KeyMapping kb : keys) {
-                if (kb.matches(new KeyEvent(key, 0, 0))) {
+                if (kb.matches(new KeyEvent(key, 0, 0, false))) {
                     // la comilla iba dentro del I18n.get, así que buscaba una clave inexistente
                     ChatUtil.warn(Component.translatable("sputnik.commands.bind.keytaken",
                             ChatFormatting.GREEN + "\"" + I18n.get(kb.getName()) + "\""));

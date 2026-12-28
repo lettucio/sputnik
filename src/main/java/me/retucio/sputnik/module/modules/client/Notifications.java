@@ -1,5 +1,6 @@
 package me.retucio.sputnik.module.modules.client;
 
+import me.retucio.sputnik.util.I18nUtil;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.ModuleManager;
@@ -11,6 +12,7 @@ import me.retucio.sputnik.ui.widgets.misc.NotificationWidget;
 import me.retucio.sputnik.util.Lists;
 
 import net.minecraft.ChatFormatting;
+import me.retucio.sputnik.util.Sounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -158,8 +160,10 @@ public class Notifications extends Module {
             if (d <= playerRange.getValue() * 16) {
                 if (!notifiedPlayers.contains(player)) {
                     notifiedPlayers.add(player);
-                    String title = ChatFormatting.GREEN + player.getDisplayName().getString() + ChatFormatting.RESET + " ha entrado en rango!";
-                    String desc = player.getDisplayName().getString() + " está a " + ChatFormatting.GOLD + (int) d + ChatFormatting.RESET + " bloques de distancia.";
+                    String title = I18nUtil.fmt("sputnik.module.notificaciones.player.title", "%s ha entrado en rango!",
+                            ChatFormatting.GREEN + player.getDisplayName().getString() + ChatFormatting.RESET);
+                    String desc = I18nUtil.fmt("sputnik.module.notificaciones.player.desc", "%s está a %s bloques de distancia.",
+                            player.getDisplayName().getString(), ChatFormatting.GOLD + "" + (int) d + ChatFormatting.RESET);
                     push(title, desc);
                 }
             } else {
@@ -179,11 +183,10 @@ public class Notifications extends Module {
 
         if (percentage <= limitPercentage.getValue() && percentage < prevPercentage) {
             String customName = stack.getCustomName() == null ? "" : " \"" + stack.getCustomName().getString() + "\"";
-            String desc = ChatFormatting.AQUA + stack.getItemName().getString()
-                    + ChatFormatting.GREEN + customName + ChatFormatting.RESET
-                    + " a " + ChatFormatting.GOLD + ((int) percentage + "") + "%"
-                    + ChatFormatting.RESET + " de durabilidad";
-            push("baja durabilidad!", desc);
+            String desc = I18nUtil.fmt("sputnik.module.notificaciones.durability.desc", "%s a %s de durabilidad",
+                    ChatFormatting.AQUA + stack.getItemName().getString() + ChatFormatting.GREEN + customName + ChatFormatting.RESET,
+                    ChatFormatting.GOLD + "" + (int) percentage + "%" + ChatFormatting.RESET);
+            push(I18nUtil.fmt("sputnik.module.notificaciones.durability.title", "baja durabilidad!"), desc);
             notifiedTools.add(stack);
         }
 
@@ -196,7 +199,7 @@ public class Notifications extends Module {
         if (popup.getValue()) {
             HudRenderer.INSTANCE.pushNotification(title, desc);
         }
-        if (sound.getValue() != SoundEvents.EMPTY) {
+        if (sound.getValue() != Sounds.EMPTY) {
             mc.level.playSound(mc.player, mc.player.blockPosition(),
                     sound.getValue(),
                     SoundSource.AMBIENT,

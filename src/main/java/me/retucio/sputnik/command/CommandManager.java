@@ -6,7 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.command.commands.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -22,7 +22,7 @@ public class CommandManager {
     private String prefix = "$";
 
     public static final List<Command> commands = new ArrayList<>();
-    public static final CommandDispatcher<SharedSuggestionProvider> dispatcher = new CommandDispatcher<>();
+    public static final CommandDispatcher<SuggestionContext> dispatcher = new CommandDispatcher<>();
 
     private static final Minecraft mc = Minecraft.getInstance();
 

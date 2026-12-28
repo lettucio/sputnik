@@ -1,5 +1,6 @@
 package me.retucio.sputnik.module.modules.inventory;
 
+import me.retucio.sputnik.util.I18nUtil;
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.network.DisconnectEvent;
 import me.retucio.sputnik.event.network.PacketEvent;
@@ -82,7 +83,7 @@ public class BundleDupe extends Module {
             if (waitingForKeepAlive) {
                 waitingForKeepAlive = false;
                 cancelKeepAlive = true;
-                ChatUtil.info("KeepAlive enviado, esperando " + this.timeoutSeconds.getValue() + " segundos...");
+                ChatUtil.info(I18nUtil.fmt("sputnik.module.dupedebundle.waiting", "KeepAlive enviado, esperando %s segundos...", this.timeoutSeconds.getValue()));
                 delayedExecutor.schedule(() -> {
                     if (isEnabled()) {
                         sendInteractItem();
@@ -131,6 +132,6 @@ public class BundleDupe extends Module {
             this.mc.getConnection().send(packet);
         }
 
-        ChatUtil.info(clickslotPackets.getIntValue() + " paquetes ClickSlot enviados");
+        ChatUtil.info(I18nUtil.fmt("sputnik.module.dupedebundle.sent", "%s paquetes ClickSlot enviados", clickslotPackets.getIntValue()));
     }
 }

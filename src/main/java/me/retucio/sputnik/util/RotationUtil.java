@@ -124,7 +124,7 @@ public class RotationUtil {
         if (mc.player == null) return;
         if (pending != null && pending.priority() >= priority) return;
 
-        pending = new Request(priority, yaw, Float.isNaN(pitch) ? pitch : Mth.clamp(pitch, -90f, 90f), holdTicks, mode, callback);
+        pending = new Request(priority, yaw, Float.isNaN(pitch) ? pitch : Math.clamp(pitch, -90f, 90f), holdTicks, mode, callback);
     }
 
     // pide solo un eje, dejando el otro como esté
@@ -272,7 +272,7 @@ public class RotationUtil {
 
         return new float[] {
                 (float) (Math.toDegrees(Math.atan2(diffZ, diffX)) - 90d),
-                Mth.clamp((float) -Math.toDegrees(Math.atan2(diffY, diffXZ)), -90f, 90f)
+                Math.clamp((float) -Math.toDegrees(Math.atan2(diffY, diffXZ)), -90f, 90f)
         };
     }
 
@@ -358,7 +358,7 @@ public class RotationUtil {
             boolean freePitch = Float.isNaN(active.pitch());
 
             yaw = step(yaw, freeYaw ? mc.player.getYRot() : active.yaw());
-            pitch = Mth.clamp(step(pitch, freePitch ? mc.player.getXRot() : active.pitch()), -90f, 90f);
+            pitch = Math.clamp(step(pitch, freePitch ? mc.player.getXRot() : active.pitch()), -90f, 90f);
 
             if (active.mode() == Mode.CLIENT) {
                 if (!freeYaw) {

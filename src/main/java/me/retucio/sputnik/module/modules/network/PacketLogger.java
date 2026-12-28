@@ -1,5 +1,6 @@
 package me.retucio.sputnik.module.modules.network;
 
+import me.retucio.sputnik.util.I18nUtil;
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.network.PacketEvent;
 import me.retucio.sputnik.module.Category;
@@ -154,7 +155,7 @@ public class PacketLogger extends Module {
 
         int lost = dropped.getAndSet(0);
         if (lost > 0) {
-            onGameThread(() -> ChatUtil.warn("se descartaron " + lost + " paquetes (cola llena)"));
+            onGameThread(() -> ChatUtil.warn(I18nUtil.fmt("sputnik.module.packetlogger.dropped", "se descartaron %s paquetes (cola llena)", lost)));
         }
     }
 
@@ -194,7 +195,7 @@ public class PacketLogger extends Module {
             running = false;
             queue.clear();
             onGameThread(() -> {
-                ChatUtil.error("no se pudo escribir el log: " + e.getMessage());
+                ChatUtil.error(I18nUtil.fmt("sputnik.module.packetlogger.writefailed", "no se pudo escribir el log: %s", e.getMessage()));
                 toggle();
             });
         }

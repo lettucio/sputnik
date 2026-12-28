@@ -40,7 +40,7 @@ public abstract class ScreenshotMixin {
         Minecraft.getInstance().execute(screenshotPlus::sendScreenshotMessage);
 
         switch (screenshotPlus.defaultAction.getValue()) {
-            case COPY -> screenshotPlus.copyScreenshot(image);
+            case COPY -> screenshotPlus.copyScreenshot();
             case SAVE -> screenshotPlus.saveScreenshot();
             case NONE -> ci.cancel();
         }

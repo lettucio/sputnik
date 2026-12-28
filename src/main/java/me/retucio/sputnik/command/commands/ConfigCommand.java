@@ -7,7 +7,7 @@ import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.command.args.ModuleArgumentType;
 import me.retucio.sputnik.ui.screen.ClickGui;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import me.retucio.sputnik.module.Module;
 
 public class ConfigCommand extends Command {
@@ -17,7 +17,7 @@ public class ConfigCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder
                 .then(argument("módulo", ModuleArgumentType.INSTANCE)
                         .executes(ctx -> {
@@ -38,7 +38,7 @@ public class ConfigCommand extends Command {
     }
 
 
-    private void openSf(CommandContext<SharedSuggestionProvider> ctx) {
+    private void openSf(CommandContext<SuggestionContext> ctx) {
         Module module = ctx.getArgument("módulo", Module.class);
         mc.gui.setScreen(ClickGui.INSTANCE);
 
@@ -51,7 +51,7 @@ public class ConfigCommand extends Command {
         ClickGui.INSTANCE.openSettingsPanel(module, x, y);
     }
 
-    private void openSfWithPos(CommandContext<SharedSuggestionProvider> ctx, int x, int y) {
+    private void openSfWithPos(CommandContext<SuggestionContext> ctx, int x, int y) {
         Module module = ctx.getArgument("módulo", Module.class);
         mc.gui.setScreen(ClickGui.INSTANCE);
 

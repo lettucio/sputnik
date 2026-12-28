@@ -1,13 +1,14 @@
 package me.retucio.sputnik.module.modules.render;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import me.retucio.sputnik.mixin.accessors.OverlayTextureAccessor;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import me.retucio.sputnik.mixin.mixins.render.OverlayTextureMixin;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.ColorSetting;
 import me.retucio.sputnik.util.Colors;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.util.ARGB;
 
 import java.awt.*;
 
@@ -25,7 +26,7 @@ public class DamageOverlay extends Module {
             false
     ));
 
-    private DynamicTexture texture = null;
+    private GpuTextureView texture = null;
 
     public DamageOverlay() {
         super("superposición de daño",
@@ -57,9 +58,10 @@ public class DamageOverlay extends Module {
     }
 
     // recargar el overlay (superposición)
-    public void reloadOverlay(DynamicTexture texture) {
+    public void reloadOverlay(GpuTextureView view) {
         if (mc.gameRenderer == null) return;
-        if (this.texture == null) this.texture = texture;
+        if (this.texture == null) this.texture = view;
+        if (this.texture.isClosed()) return;
 
         int color = isEnabled()
                 ? new Color(
@@ -70,19 +72,19 @@ public class DamageOverlay extends Module {
                 ).getRGB()
                 : new Color(255, 0, 0, 178).getRGB();
 
-        NativeImage image = texture.getPixels();
-        for (int y = 0; y < 8; y++)
-            for (int x = 0; x < 16; x++)
-                image.setPixel(x, y, color);
-
-        uploadTexture();
-    }
-
-    // resubir las texturas
-    private void uploadTexture() {
-        ((OverlayTextureAccessor) mc.gameRenderer.overlayTexture())
-                .setTexture(this.texture);
-
-        texture.upload();
+        // 26.4 ya no tiene DynamicTexture: se sobrescribe la textura GPU del OverlayTexture
+        try (NativeImage pixels = new NativeImage(16, 16, false)) {
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    if (y < 8) {
+                        pixels.setPixel(x, y, color);
+                    } else {
+                        int a = (int) ((1.0F - x / 15.0F * 0.75F) * 255.0F);
+                        pixels.setPixel(x, y, ARGB.white(a));
+                    }
+                }
+            }
+            pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), this.texture.texture());
+        }
     }
 }

@@ -6,7 +6,7 @@ import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.mixinterfaces.IChatComponent;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import java.util.List;
 
@@ -17,7 +17,7 @@ public class PurgeCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("cantidad", IntegerArgumentType.integer(1))
                 .executes(context -> {
                     int amount = IntegerArgumentType.getInteger(context, "cantidad");

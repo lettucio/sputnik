@@ -1,30 +1,23 @@
 package me.retucio.sputnik.util.render;
 
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.ShaderType;
-import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import me.retucio.sputnik.Sputnik;
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
-import org.apache.commons.io.IOUtils;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 public class Pipelines {
@@ -35,35 +28,39 @@ public class Pipelines {
     private static final DepthStencilState NO_DEPTH = new DepthStencilState(CompareOp.ALWAYS_PASS, false);
     private static final DepthStencilState DEPTH = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
 
-    static final RenderPipeline LINES_PIPELINE = add(copy(RenderPipelines.LINES)
+    static final RenderPipeline LINES_PIPELINE = add(copy(RenderPipelines.lines(
+            new RenderPipelines.LinesParameters(LineRenderPipelineVariant.SOLID, null)))
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/lines"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
             .withPrimitiveTopology(PrimitiveTopology.LINES)
             .withDepthStencilState(NO_DEPTH)
             .withCull(false).build());
 
-    static final RenderPipeline LINES_CULL_PIPELINE = add(copy(RenderPipelines.LINES)
+    static final RenderPipeline LINES_CULL_PIPELINE = add(copy(RenderPipelines.lines(
+            new RenderPipelines.LinesParameters(LineRenderPipelineVariant.SOLID, null)))
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/lines_cull"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
             .withPrimitiveTopology(PrimitiveTopology.LINES)
             .withDepthStencilState(DEPTH)
             .withCull(true).build());
 
-    static final RenderPipeline QUADS_PIPELINE = add(copy(RenderPipelines.DEBUG_QUADS)
+    static final RenderPipeline QUADS_PIPELINE = add(copy(RenderPipelines.debugPrimitive(
+            new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null)))
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/quads"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(NO_DEPTH)
             .withCull(false).build());
 
-    static final RenderPipeline QUADS_CULL_PIPELINE = add(copy(RenderPipelines.DEBUG_QUADS)
+    static final RenderPipeline QUADS_CULL_PIPELINE = add(copy(RenderPipelines.debugPrimitive(
+            new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null)))
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/quads_cull"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(DEPTH)
             .withCull(false).build());
 
-    static final RenderPipeline TEXT_PIPELINE = add(copy(RenderPipelines.GUI_TEXTURED)
+    static final RenderPipeline TEXT_PIPELINE = add(copy(GuiPipeline.TEXTURED.pipeline())
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/text"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -83,25 +80,33 @@ public class Pipelines {
     }
 
     public static void precompile(RenderPipeline pipeline) {
-        // Pipeline compilation is lazy in 26.3; RenderPass resolves it from its RenderPipeline.
+        RenderSystem.getCompiledPipeline(pipeline, net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH.subpass(0));
     }
 
     private static RenderPipeline.Builder copy(RenderPipeline base) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
+                .withSnippet(new RenderPipeline.Snippet(
+                        base.getShaders(),
+                        Optional.of(base.getShaderDefines()),
+                        Optional.empty(),
+                        null, 0,
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        null,
+                        Optional.empty(),
+                        0
+                ))
                 .withLocation(base.getLocation())
                 .withCull(base.isCull())
                 .withPrimitiveTopology(base.getPrimitiveTopology())
                 .withPolygonMode(base.getPolygonMode());
-        base.getShaders().forEach((type, shader) -> {
-            if (type == ShaderType.VERTEX) builder.withVertexShader(shader);
-            else if (type == ShaderType.FRAGMENT) builder.withFragmentShader(shader);
-        });
         base.getBindGroupLayouts().forEach(builder::withBindGroupLayout);
         for (int i = 0; i < base.getVertexFormatBindings().size(); i++)
             builder.withVertexBinding(i, base.getVertexFormatBinding(i));
         for (int i = 0; i < base.getColorTargetStates().size(); i++)
             builder.withColorTargetState(i, base.getColorTargetStates().get(i));
-        builder.withDepthStencilState(java.util.Optional.ofNullable(base.getDepthStencilState()));
+        builder.withDepthStencilState(Optional.ofNullable(base.getDepthStencilState()));
         return builder;
     }
 }

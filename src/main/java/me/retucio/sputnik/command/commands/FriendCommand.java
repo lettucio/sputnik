@@ -7,7 +7,7 @@ import me.retucio.sputnik.friend.Friend;
 import me.retucio.sputnik.friend.FriendManager;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
@@ -19,7 +19,7 @@ public class FriendCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder
                 .then(literal("add")
                         .then(argument("amigo", PlayerArgumentType.INSTANCE)

@@ -1,7 +1,6 @@
 package me.retucio.sputnik.mixin.mixins.hud;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.event.render.Render2DEvent;
 import me.retucio.sputnik.module.ModuleManager;
@@ -11,7 +10,9 @@ import me.retucio.sputnik.module.modules.camera.Freecam;
 import me.retucio.sputnik.module.modules.render.NoRender;
 import me.retucio.sputnik.ui.hud.HudRenderer;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,8 +35,8 @@ public abstract class HudMixin {
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void onRenderHud(GuiGraphicsExtractor gui, DeltaTracker dt, CallbackInfo ci) {
-        Sputnik.EVENT_BUS.post(new Render2DEvent(gui, dt));
+    private void onRenderHud(GuiGraphicsExtractor gui, CallbackInfo ci) {
+        Sputnik.EVENT_BUS.post(new Render2DEvent(gui, Minecraft.getInstance().getDeltaTracker()));
     }
 
 
@@ -47,7 +48,7 @@ public abstract class HudMixin {
     }
 
     @Inject(method = "extractTitle", at = @At("HEAD"), cancellable = true)
-    private void noRenderTitles(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void noRenderTitles(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (noRender.isEnabled() && !noRender.titles.getValue()) ci.cancel();
     }
 
@@ -75,12 +76,12 @@ public abstract class HudMixin {
     // otros
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
-    private void renderHUD(GuiGraphicsExtractor gui, DeltaTracker dt, CallbackInfo ci) {
-        HudRenderer.INSTANCE.render(gui, dt);
+    private void renderHUD(GuiGraphicsExtractor gui, CallbackInfo ci) {
+        HudRenderer.INSTANCE.render(gui, Minecraft.getInstance().getDeltaTracker());
     }
 
-    @Redirect(method = "extractCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0))
-    private void onRenderCrosshair(GuiGraphicsExtractor gui, RenderPipeline pipeline, Identifier id, int x, int y, int width, int height) {
+    @Redirect(method = "extractCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 0))
+    private void onRenderCrosshair(GuiGraphicsExtractor gui, GuiPipeline pipeline, Identifier id, int x, int y, int width, int height) {
         // dangerous abbreviation
         CrosshairPlus cp = ModuleManager.INSTANCE.getModuleByClass(CrosshairPlus.class);
 

@@ -9,9 +9,10 @@ import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
-import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.blaze3d.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
@@ -27,15 +28,17 @@ import me.retucio.sputnik.Sputnik;
 
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector4f;
 
 import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -50,16 +53,17 @@ import java.util.function.Consumer;
 
 public class PostShader {
 
-    private static final Identifier SCREENQUAD = Identifier.withDefaultNamespace("core/screenquad");
+    private static final Identifier SCREENQUAD = Identifier.withDefaultNamespace("core/screentriangle");
     private static final Vector4f NO_CLEAR = new Vector4f(0.0F, 0.0F, 0.0F, 0.0F);
     private static final String INPUT_SAMPLER = "InSampler";
 
     // copia el objetivo intermedio de vuelta al principal; lo comparten todos los efectos
-    private static final RenderPipeline BLIT_PIPELINE = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+    private static final RenderPipeline BLIT_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/post/blit"))
             .withVertexShader(SCREENQUAD)
             .withFragmentShader(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "post/blit"))
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .withColorTargetState(ColorTargetState.DEFAULT)
             .build();
 
@@ -160,10 +164,9 @@ public class PostShader {
 
         try (RenderPass pass = encoder.createRenderPass(
                 () -> "sputnik post " + name,
+                RenderPassLayouts.COLOR_ONLY,
                 out.getColorTextureView(),
-                Optional.empty(),
-                out.hasDepth() ? out.getDepthTextureView() : null,
-                OptionalDouble.empty())) {
+                Optional.empty())) {
             pass.setPipeline(compile(pipeline));
             RenderSystem.bindDefaultUniforms(pass);
             if (uniform != null && uniformBlock != null) pass.setUniform(uniformBlock, uniform);
@@ -174,29 +177,38 @@ public class PostShader {
 
     private static CompiledRenderPipeline compile(RenderPipeline pipeline) {
         return COMPILED.computeIfAbsent(pipeline, key -> {
+            var resourceManager = Minecraft.getInstance().getResourceManager();
+            var includes = ShaderManager.listAllIncludes(resourceManager);
             ShaderSource source = new ShaderSource() {
                 @Override
                 public String getShader(Identifier id, ShaderType type) {
-                    Identifier location = type.idConverter().idToFile(id);
-                    try (var stream = Minecraft.getInstance().getResourceManager().getResourceOrThrow(location).open()) {
-                        return new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    Identifier location = new FileToIdConverter("shaders", type.getExtension()).idToFile(id);
+                    try {
+                        return resourceManager.getResourceOrThrow(location).readAllAsString();
                     } catch (java.io.IOException e) {
                         throw new RuntimeException("Failed to load shader " + location, e);
                     }
                 }
 
                 @Override
-                public ShaderSource.CachedIncludeSource getInclude(Identifier id) {
-                    return ShaderSource.CachedIncludeSource.create(id, getShader(id, ShaderType.VERTEX));
+                public ShaderSource.@Nullable CachedIncludeSource getInclude(Identifier id) {
+                    return includes.get(id);
                 }
 
-                @Override public void close() { }
+                @Override public void close() {
+                    includes.values().forEach(ShaderSource.CachedIncludeSource::close);
+                }
             };
-            var pending = RenderSystem.getDevice().compilePipeline(key, source, Runnable::run).join();
-            if (pending == CompiledRenderPipeline.Pending.NULL) {
-                throw new IllegalStateException("Shader pipeline compilation failed: " + key.getLocation());
+            try {
+                var pending = RenderSystem.getPipelineBuilder()
+                        .compilePipeline(key, RenderPassLayouts.COLOR_ONLY.subpass(0), source);
+                if (pending == CompiledRenderPipeline.Pending.NULL) {
+                    throw new IllegalStateException("Shader pipeline compilation failed: " + key.getLocation());
+                }
+                return pending.finishCompile();
+            } finally {
+                source.close();
             }
-            return pending.finishCompile();
         });
     }
 
@@ -228,11 +240,12 @@ public class PostShader {
         }
 
         public PostShader build() {
-            RenderPipeline.Builder pipelineBuilder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+            RenderPipeline.Builder pipelineBuilder = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(Sputnik.MOD_ID, "pipeline/post/" + name))
                     .withVertexShader(SCREENQUAD)
                     .withFragmentShader(fragmentShader)
                     .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+                    .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                     .withColorTargetState(ColorTargetState.DEFAULT);
             if (uniformBlock != null) {
                 pipelineBuilder.withBindGroupLayout(

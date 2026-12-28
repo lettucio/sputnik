@@ -2,7 +2,6 @@ package me.retucio.sputnik.module.modules.inventory;
 
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.input.KeyEvent;
-import me.retucio.sputnik.mixin.accessors.AbstractContainerScreenAccessor;
 import me.retucio.sputnik.module.Category;
 import me.retucio.sputnik.module.Module;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
@@ -12,6 +11,7 @@ import me.retucio.sputnik.util.ChatUtil;
 import me.retucio.sputnik.util.Colors;
 import me.retucio.sputnik.util.InventoryUtil;
 
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -92,7 +92,9 @@ public class ShulkerPeek extends Module {
             if (focusedSlot == -1) return;
             stack = previewScreen.getInventory().get(focusedSlot);
         } else if (mc.gui.screen() instanceof AbstractContainerScreen<?> handledScreen) {
-            stack = ((AbstractContainerScreenAccessor) handledScreen).getHoveredSlot().getItem();
+            Slot hoveredSlot = InventoryUtil.getHoveredSlot(handledScreen);
+            if (hoveredSlot == null) return;
+            stack = hoveredSlot.getItem();
         } else return;
 
         if (stack.getItem() == Items.ENDER_CHEST) {

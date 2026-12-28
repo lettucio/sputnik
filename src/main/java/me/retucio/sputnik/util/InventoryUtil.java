@@ -1,5 +1,9 @@
 package me.retucio.sputnik.util;
 
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.world.inventory.Slot;
+import org.jspecify.annotations.Nullable;
+import me.retucio.sputnik.mixin.accessors.AbstractContainerScreenAccessor;
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.network.DisconnectEvent;
 import me.retucio.sputnik.event.interact.OpenScreenEvent;
@@ -335,5 +339,10 @@ public class InventoryUtil {
 
     public static Container getEchestInv() {
         return echestInv;
+    }
+
+    public static @Nullable Slot getHoveredSlot(AbstractContainerScreen<?> screen) {
+        SlotWidget widget = ((AbstractContainerScreenAccessor) screen).callGetHoveredSlot();
+        return widget == null ? null : widget.slot();
     }
 }

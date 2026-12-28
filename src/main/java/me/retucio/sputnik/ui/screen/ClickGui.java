@@ -91,7 +91,11 @@ public class ClickGui extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor gui) {
+        int mouseX = (int) mc.mouseHandler.getScaledXPos(mc.getWindow());
+        int mouseY = (int) mc.mouseHandler.getScaledYPos(mc.getWindow());
+        float delta = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+
         switch (tabBar.getSelected()) {
             case MODULES -> renderModules(gui, mouseX, mouseY, delta);
             case CLIENT_SETTINGS -> renderClientSettings(gui, mouseX, mouseY, delta);
@@ -103,7 +107,7 @@ public class ClickGui extends Screen {
 
         tabBar.render(gui, mouseX, mouseY, delta);
 
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
     }
 
     private void renderHud(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
@@ -117,6 +121,13 @@ public class ClickGui extends Screen {
     private void renderClientSettings(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
         clientSettingsPanel.render(gui, mouseX, mouseY, delta);
         clientSettingsPanel.drawTooltips(gui, mouseX, mouseY);
+        for (SettingsPanel panel : settingsPanels.reversed()) {
+            if (!(panel instanceof ColorPickerPanel)) continue;
+            panel.updateRenderY(0);
+            panel.render(gui, mouseX, mouseY, delta);
+            panel.updatePosition(mouseX, mouseY);
+            panel.drawTooltips(gui, mouseX, mouseY);
+        }
     }
 
     private void renderModules(@NonNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
@@ -252,7 +263,17 @@ public class ClickGui extends Screen {
                 }
             }
             case CLIENT_SETTINGS -> {
-                if (!clientSettingsPanel.mouseClickedGroupTab(x, y, button)) {
+                boolean pickerHandled = false;
+                for (SettingsPanel panel : settingsPanels.reversed()) {
+                    int panelBottom = panel.getRenderY() + panel.getH() + panel.getTotalHeight();
+                    if (panel instanceof ColorPickerPanel && x >= panel.getX() && x < panel.getX() + panel.getW()
+                            && y >= panel.getRenderY() && y < panelBottom) {
+                        panel.mouseClicked(x, y, button);
+                        pickerHandled = true;
+                        break;
+                    }
+                }
+                if (!pickerHandled && !clientSettingsPanel.mouseClickedGroupTab(x, y, button)) {
                     clientSettingsPanel.mouseClicked(x, y, button);
                 }
             }
@@ -277,6 +298,9 @@ public class ClickGui extends Screen {
         }
 
         if (tabBar.getSelected() == Tab.CLIENT_SETTINGS) {
+            for (SettingsPanel panel : new ArrayList<>(settingsPanels)) {
+                if (panel instanceof ColorPickerPanel) panel.mouseReleased(x, y, button);
+            }
             clientSettingsPanel.mouseReleased(x, y, button);
             return super.mouseReleased(click);
         }
@@ -306,6 +330,9 @@ public class ClickGui extends Screen {
         }
 
         if (tabBar.getSelected() == Tab.CLIENT_SETTINGS) {
+            for (SettingsPanel panel : new ArrayList<>(settingsPanels)) {
+                if (panel instanceof ColorPickerPanel) panel.mouseDragged((int) click.x(), (int) click.y());
+            }
             clientSettingsPanel.mouseDragged((int) click.x(), (int) click.y());
             return super.mouseDragged(click, deltaX, deltaY);
         }
@@ -342,6 +369,12 @@ public class ClickGui extends Screen {
 
     @EventListener
     public void onMouseScroll(MouseScrollEvent event) {
+        if (tabBar.getSelected() == Tab.CLIENT_SETTINGS) {
+            for (SettingsPanel panel : settingsPanels) {
+                if (panel instanceof ColorPickerPanel) panel.mouseScrolled(event.getVertical());
+            }
+            return;
+        }
         if (tabBar.getSelected() != Tab.MODULES) return;
         miscWidgets.forEach(w -> w.mouseScrolled(
                 event.getVertical() * clientSettings.scrollSens.getValue()));
@@ -518,6 +551,17 @@ public class ClickGui extends Screen {
         if (isColorPickerPanelOpen(panel.getColorSetting())) {
             closeColorPickerPanel(panel.getColorSetting());
             return;
+        }
+        panel.updateWidth();
+        panel.updateTotalHeight();
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
+        if (tabBar.getSelected() == Tab.CLIENT_SETTINGS) {
+            panel.setX((screenWidth - panel.getW()) / 2);
+            panel.setY(Math.max(28, (screenHeight - panel.getH() - panel.getTotalHeight()) / 2));
+        } else {
+            panel.setX(Math.clamp(panel.getX(), 0, Math.max(0, screenWidth - panel.getW())));
+            panel.setY(Math.clamp(panel.getY(), 20, Math.max(20, screenHeight - panel.getH() - panel.getTotalHeight())));
         }
         settingsPanels.add(panel);
     }

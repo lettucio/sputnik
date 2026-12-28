@@ -5,7 +5,7 @@ import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.command.CommandManager;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 public class HelpCommand extends Command {
@@ -15,7 +15,7 @@ public class HelpCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(ctx -> {
             for (Command command : CommandManager.commands) {
                 ChatUtil.info(CommandManager.INSTANCE.getPrefix()

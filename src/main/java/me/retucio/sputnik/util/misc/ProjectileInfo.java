@@ -165,7 +165,7 @@ public record ProjectileInfo (
         float j = -Mth.cos(-pitchRad);
         float k = Mth.sin(-pitchRad);
 
-        Vec3 velocity = new Vec3(-i, Mth.clamp(-(k / j), -5f, 5f), -h);
+        Vec3 velocity = new Vec3(-i, Math.clamp(-(k / j), -5f, 5f), -h);
         double length = velocity.length();
         velocity = velocity.scale(0.6 / length + 0.5);
         Vec3 offset = new Vec3(0.16, -0.06, 0.2);

@@ -1,5 +1,6 @@
 package me.retucio.sputnik.ui.hud.elements;
 
+import me.retucio.sputnik.util.I18nUtil;
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.sputnik.UpdateSettingEvent;
 import me.retucio.sputnik.module.ModuleManager;
@@ -27,7 +28,7 @@ public class CustomTextElement extends TextHudElement {
             return hud.customText.getValue();
         }
 
-        return "texto custom";
+        return I18nUtil.fmt("sputnik.hud.element.customtext.name", "texto custom");
     }
 
     @Override

@@ -1,17 +1,18 @@
-# v6.7
+# v6.8
 
 ## novedades
 
-- SIC SEBEN
-- migrado de Codeberg a mi propia instancia de Gitea
+- actualizado a 26.4.1
 
 ### adiciones
 
 ### arreglos / mejoras
 
+- varios NPE
+- varias traducciones
+
 ## problemas reconocidos
 
 - `reponer` no funciona
-- `copiar` tras sacar una captura con `capturas` no funciona correctamente 
 - `manos` no funciona del todo
 - \+ lo de siempre.

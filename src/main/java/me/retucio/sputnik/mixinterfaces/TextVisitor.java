@@ -19,7 +19,7 @@ public interface TextVisitor<T> {
 
     static <T> Optional<T> visit(Component text, TextVisitor<T> visitor, Style baseStyle) {
         Queue<Component> queue = collectSiblings(text);
-        return text.visit((style, string) -> visitor.accept(queue.remove(), style, string), baseStyle);
+        return text.visit((style, string) -> visitor.accept(queue.remove(), style, string), null, baseStyle);
     }
 
     static ArrayDeque<Component> collectSiblings(Component text) {

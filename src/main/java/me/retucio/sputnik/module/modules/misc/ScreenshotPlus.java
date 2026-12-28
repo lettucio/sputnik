@@ -24,6 +24,7 @@ import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import javax.imageio.ImageIO;
 
 
 /** continúa en:
@@ -44,7 +45,7 @@ public class ScreenshotPlus extends Module {
     private final BooleanSetting openButton = sgButtons.add(new BooleanSetting("botón de abrir", "mostrar botón para abrir el archivo de la captura", true));
     private final BooleanSetting discardButton = sgButtons.add(new BooleanSetting("botón de descartar", "mostrar botón para descartar la captura", true));
 
-    private NativeImage screenshot;
+    private BufferedImage screenshot;
     private File screenshotFile;
 
     public ScreenshotPlus() {
@@ -67,13 +68,17 @@ public class ScreenshotPlus extends Module {
     // acciones con la captura
 
     public void copyScreenshot(NativeImage nativeImage) {
-        try {
-            BufferedImage bufferedImage = new BufferedImage(nativeImage.getWidth(), nativeImage.getHeight(), BufferedImage.TYPE_INT_ARGB);
-            for (int x = 0; x < nativeImage.getWidth(); x++)
-                for (int y = 0; y < nativeImage.getHeight(); y++)
-                    bufferedImage.setRGB(x, y, nativeImage.getPixel(x, y));
+        if (nativeImage == null) {
+            ChatUtil.error(Component.translatable("sputnik.module.screenshot.copyfailed"));
+            return;
+        }
+        copyScreenshot(toBufferedImage(nativeImage));
+    }
 
-            ScreenshotPlus.TransferableImage trans = new TransferableImage(bufferedImage);
+    private void copyScreenshot(BufferedImage image) {
+        try {
+            if (image == null) throw new IllegalStateException("No hay una captura disponible");
+            ScreenshotPlus.TransferableImage trans = new TransferableImage(image);
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(trans, null);
             ChatUtil.info(Component.translatable("sputnik.module.screenshot.copied"));
         } catch (Exception e) {
@@ -87,7 +92,13 @@ public class ScreenshotPlus extends Module {
     }
 
     public void saveScreenshot(NativeImage image) throws IOException {
-        image.writeToFile(screenshotFile);
+        if (image == null) throw new IOException("No hay una captura disponible");
+        saveScreenshot(toBufferedImage(image));
+    }
+
+    private void saveScreenshot(BufferedImage image) throws IOException {
+        if (image == null || screenshotFile == null) throw new IOException("No hay una captura disponible");
+        ImageIO.write(image, "png", screenshotFile);
         ChatUtil.info(Component.translatable("sputnik.module.screenshot.savedas").append(
                 Component.literal(screenshotFile.getName())
                         .withStyle(ChatFormatting.UNDERLINE)
@@ -210,12 +221,12 @@ public class ScreenshotPlus extends Module {
         @Override public String toString() { return name; }
     }
 
-    public NativeImage getScreenshot() {
+    public BufferedImage getScreenshot() {
         return screenshot;
     }
 
     public void setScreenshot(NativeImage screenshot) {
-        this.screenshot = screenshot;
+        this.screenshot = screenshot == null ? null : toBufferedImage(screenshot);
     }
 
     public File getScreenshotFile() {
@@ -224,5 +235,15 @@ public class ScreenshotPlus extends Module {
 
     public void setScreenshotFile(File screenshotFile) {
         this.screenshotFile = screenshotFile;
+    }
+
+    private static BufferedImage toBufferedImage(NativeImage image) {
+        BufferedImage bufferedImage = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                bufferedImage.setRGB(x, y, image.getPixel(x, y));
+            }
+        }
+        return bufferedImage;
     }
 }

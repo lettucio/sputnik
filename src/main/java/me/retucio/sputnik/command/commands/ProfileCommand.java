@@ -8,7 +8,7 @@ import me.retucio.sputnik.config.ConfigManager;
 import me.retucio.sputnik.config.ProfileManager;
 import me.retucio.sputnik.util.ChatUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -16,15 +16,15 @@ import java.util.List;
 
 public class ProfileCommand extends Command {
 
-    private static final SuggestionProvider<SharedSuggestionProvider> PROFILES = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(ProfileManager.INSTANCE.getProfileNames(), builder);
+    private static final SuggestionProvider<SuggestionContext> PROFILES = (ctx, builder) ->
+            SuggestionContext.suggest(ProfileManager.INSTANCE.getProfileNames(), builder);
 
     public ProfileCommand() {
         super("perfil", "sputnik.commands.profile.desc", "profile", "perfiles", "profiles");
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder
                 .executes(ctx -> {
                     list();

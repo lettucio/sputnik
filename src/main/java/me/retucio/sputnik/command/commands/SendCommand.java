@@ -5,12 +5,12 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import me.retucio.sputnik.command.Command;
 import me.retucio.sputnik.mixin.accessors.ClientPacketListenerAccessor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.LastSeenMessagesTracker;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.SignedMessageBody;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
-import net.minecraft.util.Crypt;
+import net.minecraft.util.crypto.SigningCryptoUtils;
 
 import java.time.Instant;
 
@@ -22,13 +22,13 @@ public class SendCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("message", StringArgumentType.greedyString()).executes(context -> {
             String message = context.getArgument("message", String.class);
 
             if (message != null && !message.isEmpty()) {
                 Instant instant = Instant.now();
-                long salt = Crypt.SaltSupplier.getLong();
+                long salt = SigningCryptoUtils.SaltSupplier.getLong();
                 ClientPacketListener handler = mc.getConnection();
 
                 // obtener últimos mensajes vistos para la firma

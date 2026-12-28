@@ -148,7 +148,8 @@ public class KeyUtil {
                 new KeyEvent(
                         key,
                         scancode,
-                        modifiers
+                        modifiers,
+                        false
                 )
         );
     }
@@ -165,7 +166,7 @@ public class KeyUtil {
             };
         }
 
-        String name = InputConstants.getKey(new net.minecraft.client.input.KeyEvent(key, 0, 0)).getDisplayName().getString();
+        String name = InputConstants.getKey(new net.minecraft.client.input.KeyEvent(key, 0, 0, false)).getDisplayName().getString();
         if (name != null) return name.toUpperCase();
 
         // para teclas especiales

@@ -25,7 +25,6 @@ import net.minecraft.client.resources.model.sprite.AtlasManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Profiler;
 import org.joml.Matrix4fc;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
@@ -49,8 +48,8 @@ public abstract class LevelRendererMixin {
 
     @Inject(method = "render", at = @At("RETURN"))
     private void render(GraphicsResourceAllocator resourceAllocator, boolean renderOutline,
-                        CameraRenderState cameraState, GpuBufferSlice terrainFog, Vector4f fogColor,
-                        boolean shouldRenderSky, boolean shouldRenderWeather, CallbackInfo ci) {
+                        CameraRenderState cameraState, GpuBufferSlice terrainFog,
+                        boolean shouldRenderSky, CallbackInfo ci) {
         if (mc == null || mc.level == null) return;
         ProfilerFiller profiler = Profiler.get();
 

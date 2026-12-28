@@ -39,13 +39,13 @@ public class SputnikRenderTypes {
     }
 
     static {
-        LINES = RenderType.create(Sputnik.MOD_ID + "_lines", RenderSetup.builder(LINES_PIPELINE).createRenderSetup());
-        LINES_CULL = RenderType.create(Sputnik.MOD_ID + "_lines_cull", RenderSetup.builder(LINES_CULL_PIPELINE).createRenderSetup());
+        LINES = RenderType.create(Sputnik.MOD_ID + "_lines", RenderSetup.nonOitBuilder(LINES_PIPELINE).createRenderSetup());
+        LINES_CULL = RenderType.create(Sputnik.MOD_ID + "_lines_cull", RenderSetup.nonOitBuilder(LINES_CULL_PIPELINE).createRenderSetup());
 
-        QUADS = RenderType.create(Sputnik.MOD_ID + "_quads", RenderSetup.builder(QUADS_PIPELINE).createRenderSetup());
-        QUADS_CULL = RenderType.create(Sputnik.MOD_ID + "_quads_cull", RenderSetup.builder(QUADS_CULL_PIPELINE).createRenderSetup());
+        QUADS = RenderType.create(Sputnik.MOD_ID + "_quads", RenderSetup.nonOitBuilder(QUADS_PIPELINE).createRenderSetup());
+        QUADS_CULL = RenderType.create(Sputnik.MOD_ID + "_quads_cull", RenderSetup.nonOitBuilder(QUADS_CULL_PIPELINE).createRenderSetup());
 
-        TEXT = RenderType.create(Sputnik.MOD_ID + "_text", RenderSetup.builder(TEXT_PIPELINE).createRenderSetup());
+        TEXT = RenderType.create(Sputnik.MOD_ID + "_text", RenderSetup.nonOitBuilder(TEXT_PIPELINE).createRenderSetup());
     }
 
 }

@@ -1,9 +1,11 @@
 package me.retucio.sputnik.cape;
 
 import me.retucio.sputnik.Sputnik;
+import me.retucio.sputnik.util.render.Textures;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
@@ -17,7 +19,7 @@ public class Cape {
     private final String name;
     private final Identifier id;
     private NativeImage img;
-    private DynamicTexture texture;
+    private TextureResources texture;
 
     public Cape(String name) {
         this.name = name;
@@ -38,8 +40,7 @@ public class Cape {
     }
 
     public void register() {
-        texture = new DynamicTexture(null, img);
-        mc.getTextureManager().register(id, texture);
+        texture = Textures.registerImage(id, img, FilterMode.LINEAR);
         img = null;
     }
 
@@ -51,7 +52,7 @@ public class Cape {
         return id;
     }
 
-    public DynamicTexture getTexture() {
+    public TextureResources getTexture() {
         return texture;
     }
 

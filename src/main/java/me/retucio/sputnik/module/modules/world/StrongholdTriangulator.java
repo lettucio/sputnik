@@ -1,5 +1,6 @@
 package me.retucio.sputnik.module.modules.world;
 
+import me.retucio.sputnik.util.I18nUtil;
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.event.network.AddEntityEvent;
 import me.retucio.sputnik.module.Category;
@@ -98,16 +99,16 @@ public class StrongholdTriangulator extends Module {
                             a = throwPos;
                             alpha = yaw;
                             firstEyeThrown = true;
-                            ChatUtil.info("primer ojo registrado: "
-                                    + String.format("%.1f, %.1f (%.1f°)", a.x, a.z, alpha));
+                            ChatUtil.info(I18nUtil.fmt("sputnik.module.stronghold.firsteye", "primer ojo registrado: %s",
+                                    String.format("%.1f, %.1f (%.1f°)", a.x, a.z, alpha)));
                             ChatUtil.info(Component.translatable("sputnik.module.stronghold.movenow"));
                             ChatUtil.info(Component.translatable("sputnik.module.stronghold.moreaccurate"));
                         } else if (!secondEyeThrown) {
                             b = throwPos;
                             beta = yaw;
                             secondEyeThrown = true;
-                            ChatUtil.info("segundo ojo registrado: " +
-                                    String.format("%.1f, %.1f (%.1f°)", b.x, b.z, beta));
+                            ChatUtil.info(I18nUtil.fmt("sputnik.module.stronghold.secondeye", "segundo ojo registrado: %s",
+                                    String.format("%.1f, %.1f (%.1f°)", b.x, b.z, beta)));
                         }
                     }
                 });

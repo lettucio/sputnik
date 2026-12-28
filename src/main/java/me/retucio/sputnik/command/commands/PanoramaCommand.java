@@ -1,6 +1,7 @@
 package me.retucio.sputnik.command.commands;
 
 
+import me.retucio.sputnik.util.I18nUtil;
 import com.github.retucio.neutrino.EventListener;
 import me.retucio.sputnik.Sputnik;
 import me.retucio.sputnik.command.Command;
@@ -12,7 +13,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.WorldVersion;
 import net.minecraft.client.Screenshot;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackFormat;
@@ -145,7 +146,7 @@ public class PanoramaCommand extends Command {
             File overlayImage = customPackFolder.resolve("panorama_overlay.png").toFile();
             ImageIO.write(transparentOverlay, "PNG", overlayImage);
         } catch (Exception e) {
-            ChatUtil.error("error de i/o");
+            ChatUtil.error(I18nUtil.fmt("sputnik.commands.panorama.ioerror", "error de i/o"));
             Sputnik.LOGGER.error(e);
         }
 
@@ -247,7 +248,7 @@ public class PanoramaCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<SharedSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(
                 argument("name", StringArgumentType.word()).executes(ctx -> {
                     String name = ctx.getArgument("name", String.class);

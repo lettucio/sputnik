@@ -184,9 +184,16 @@ public class Freecam extends Module {
 
     @Override
     public void onDisable() {
+        // onEnable no llegó a ejecutarse (sin mundo): no hay nada que restaurar
+        if (perspective == null) {
+            super.onDisable();
+            return;
+        }
+
         if (reloadChunks.getValue()) invalidateChunks();
 
         mc.options.setCameraType(perspective);
+        perspective = null;
         crouching = false;
 
         if (staticView.getValue()) {
@@ -272,7 +279,7 @@ public class Freecam extends Module {
         if (KeyUtil.isKeyDown(InputConstants.KEY_F3)) return;
         if (mc.gui.screen() != null) return;
 
-        net.minecraft.client.input.KeyEvent key = new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScancode(), 0);
+        net.minecraft.client.input.KeyEvent key = new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScancode(), 0, false);
 
         boolean shouldCancel = true;
         if (mc.options.keyUp.matches(key)) {
@@ -406,7 +413,7 @@ public class Freecam extends Module {
         yaw += (float) deltaX;
         pitch += (float) deltaY;
 
-        pitch = Mth.clamp(pitch, -90, 90);
+        pitch = Math.clamp(pitch, -90, 90);
     }
 
     private void unpress() {
