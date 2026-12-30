@@ -161,8 +161,8 @@ public class Sputnik implements ClientModInitializer {
         // prevenir interrumpir combos de F3
         if (key == InputConstants.KEY_F3) return;
 
-        boolean anyFocused = isAnySettingButtonFocused() || ClickGui.INSTANCE.isCapturingInput();
-        ClickGui.INSTANCE.setAnyFocused(anyFocused);
+        boolean anyFocused = isAnySettingButtonFocused() || (ClickGui.INSTANCE != null && ClickGui.INSTANCE.isCapturingInput());
+        if (ClickGui.INSTANCE != null) ClickGui.INSTANCE.setAnyFocused(anyFocused);
 
         // Las KeySetting y los campos de texto reciben el mismo código SDL scancode que
         // guardan sus valores; procesarlos antes evita que el bind capturado dispare un módulo.

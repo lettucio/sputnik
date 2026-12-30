@@ -2,13 +2,9 @@ package me.retucio.sputnik.event.render;
 
 import com.github.retucio.neutrino.Event;
 import com.mojang.blaze3d.vertex.PoseStack;
-import me.retucio.sputnik.mixin.mixins.render.ItemInHandRendererMixin;
 import net.minecraft.world.InteractionHand;
 
 
-/**
- * @see ItemInHandRendererMixin#onRenderArm
- */
 public class RenderArmEvent extends Event {
 
     private PoseStack matrices;

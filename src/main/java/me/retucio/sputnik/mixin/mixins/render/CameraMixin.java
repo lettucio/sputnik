@@ -8,6 +8,7 @@ import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.camera.Freelook;
 import me.retucio.sputnik.module.modules.camera.Freecam;
 import me.retucio.sputnik.module.modules.camera.PerspectivePlus;
+import me.retucio.sputnik.util.CameraUtil;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import org.spongepowered.asm.mixin.Mixin;
@@ -79,11 +80,11 @@ public abstract class CameraMixin {
         if (freecam.isEnabled()) this.detached = true;
     }
 
-    // el culling inteligente se desactiva estando en espectador dentro de un bloque sólido,
-    // así el terreno se sigue renderizando con la cámara metida en bloques
-    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"))
-    private boolean noSmartCullFreecam(boolean original) {
-        return freecam.isEnabled() || original;
+    // desactivar el culling inteligente cuando la cámara puede atravesar bloques (no solo si el
+    // bloque de la cámara es sólido), así el terreno se sigue renderizando con la cámara metida en bloques
+    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;smartCull:Z"))
+    private boolean noSmartCullClippingCamera(boolean original) {
+        return !CameraUtil.isClippingCamera() && original;
     }
 
     @ModifyArgs(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))

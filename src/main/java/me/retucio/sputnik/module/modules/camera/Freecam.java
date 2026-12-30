@@ -33,7 +33,10 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 import com.mojang.blaze3d.platform.InputConstants;
 
-/** continúa en:
+/**
+ * continúa en:
+ *
+ * @author retucio
  * @see CameraMixin
  * @see ChunkBorderRendererMixin
  * @see MultiPlayerGameModeMixin
@@ -42,8 +45,6 @@ import com.mojang.blaze3d.platform.InputConstants;
  * @see KeyboardInputMixin
  * @see LivingEntityRendererMixin
  * @see LevelRendererMixin
- *
- * @author retucio
  */
 
 public class Freecam extends Module {
@@ -172,7 +173,9 @@ public class Freecam extends Module {
         down = KeyUtil.isKeyDown(mc.options.keyShift);
 
         unpress();
-        if (reloadChunks.getValue()) invalidateChunks();
+        if (reloadChunks.getValue()) {
+            invalidateChunks();
+        }
 
         super.onEnable();
     }
@@ -218,7 +221,6 @@ public class Freecam extends Module {
     public void onTick() {
         if (mc.getCameraEntity() == null || perspective == null) return;
 
-        mc.getCameraEntity().noPhysics = mc.getCameraEntity().isInWall();
         if (!perspective.isFirstPerson()) mc.options.setCameraType(CameraType.FIRST_PERSON);
 
         Vec3 forward = Vec3.directionFromRotation(0, yaw);
@@ -232,7 +234,8 @@ public class Freecam extends Module {
             dx += forward.x * speedMultiplier;
             dz += forward.z * speedMultiplier;
             zMovement = true;
-        } if (this.backward) {
+        }
+        if (this.backward) {
             dx -= forward.x * speedMultiplier;
             dz -= forward.z * speedMultiplier;
             zMovement = true;
@@ -243,7 +246,8 @@ public class Freecam extends Module {
             dx += right.x * speedMultiplier;
             dz += right.z * speedMultiplier;
             xMovement = true;
-        } if (this.left) {
+        }
+        if (this.left) {
             dx -= right.x * speedMultiplier;
             dz -= right.z * speedMultiplier;
             xMovement = true;

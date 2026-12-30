@@ -1,18 +1,16 @@
-# v6.8
+# v6.9
+
+> jeje 69
 
 ## novedades
-
-- actualizado a 26.4.1
 
 ### adiciones
 
 ### arreglos / mejoras
 
-- varios NPE
-- varias traducciones
+- cámara libre, perspectiva plus y manos ya funcionan correctamente
 
 ## problemas reconocidos
 
 - `reponer` no funciona
-- `manos` no funciona del todo
 - \+ lo de siempre.

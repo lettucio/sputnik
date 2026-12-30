@@ -1,6 +1,7 @@
 package me.retucio.sputnik.mixin.mixins.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import me.retucio.sputnik.event.render.RenderHeldItemEvent;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.render.HandView;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
@@ -11,7 +12,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -36,9 +36,15 @@ public abstract class ItemInHandRendererMixin {
                                float frameInterp, float xRot, InteractionHand hand, float attack,
                                ItemStack itemStack, float inverseArmHeight, PoseStack matrices,
                                SubmitNodeCollector submitNodeCollector, int lightCoords, CallbackInfo ci) {
-        if (!handView.isEnabled()) return;
+        if (!handView.isEnabled()) {
+            if (!itemStack.isEmpty()) EVENT_BUS.post(new RenderHeldItemEvent(matrices, hand));
+            return;
+        }
         if (itemStack.isEmpty()) handView.transformArm(matrices);
-        else handView.transformHeldItem(matrices, hand);
+        else {
+            handView.transformHeldItem(matrices, hand);
+            EVENT_BUS.post(new RenderHeldItemEvent(matrices, hand));
+        }
     }
 
 
