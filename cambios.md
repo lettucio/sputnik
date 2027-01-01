@@ -1,6 +1,4 @@
-# v6.9
-
-> jeje 69
+# v7.0
 
 ## novedades
 
@@ -8,7 +6,8 @@
 
 ### arreglos / mejoras
 
-- cámara libre, perspectiva plus y manos ya funcionan correctamente
+- `manos` arreglado
+- entrada de hex en ajustes de color
 
 ## problemas reconocidos
 

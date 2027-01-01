@@ -6,8 +6,10 @@ import me.retucio.sputnik.module.setting.Setting;
 import me.retucio.sputnik.module.setting.settings.BooleanSetting;
 import me.retucio.sputnik.module.setting.settings.ColorSetting;
 import me.retucio.sputnik.module.setting.settings.NumberSetting;
+import me.retucio.sputnik.module.setting.settings.StringSetting;
 import me.retucio.sputnik.ui.widgets.buttons.*;
 import me.retucio.sputnik.ui.widgets.buttons.settings.SliderButton;
+import me.retucio.sputnik.ui.widgets.buttons.settings.TextButton;
 import me.retucio.sputnik.ui.widgets.buttons.settings.ToggleButton;
 import me.retucio.sputnik.ui.widgets.panels.SettingsPanel;
 import me.retucio.sputnik.ui.screen.ClickGui;
@@ -16,7 +18,6 @@ import me.retucio.sputnik.util.render.DrawUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.awt.*;
-
 
 public class ColorPickerPanel extends SettingsPanel {
 
@@ -27,6 +28,8 @@ public class ColorPickerPanel extends SettingsPanel {
     private boolean pickingSaturationBrightness = false;
     private boolean pickingAlpha = false;
 
+    private boolean syncing = false;
+
     private int huePickerX, huePickerY, huePickerWidth, huePickerHeight;
     private int saturationBrightnessPickerX, saturationBrightnessPickerY, saturationBrightnessPickerWidth, saturationBrightnessPickerHeight;
     private int alphaPickerX, alphaPickerY, alphaPickerWidth, alphaPickerHeight;
@@ -36,6 +39,7 @@ public class ColorPickerPanel extends SettingsPanel {
     BooleanSetting rainbowSetting;
     NumberSetting rainbowSpeedSetting;
     NumberSetting saturationSetting, brightnessSetting;
+    StringSetting hexSetting;
 
     public final Module dummyModule;
 
@@ -53,6 +57,10 @@ public class ColorPickerPanel extends SettingsPanel {
         // ocultar ajustes innecesarios
         dummyModule.getSettings().forEach(s -> s.visibility(false));
         dummyModule.shouldSaveSettings(false);
+
+        // hexFromColor
+        hexSetting = new StringSetting("hex", "valor hexadecimal del color actual", hexFromColor(colorSetting.getValue()), 9);
+        hexSetting.setDefaultValue(hexFromColor(colorSetting.getDefaultValue()));
 
         // ajustes de color
         redSetting = new NumberSetting("rojo", "cantidad de rojo", colorSetting.getR(), 0, 255, 1);
@@ -73,19 +81,21 @@ public class ColorPickerPanel extends SettingsPanel {
         brightnessSetting.setDefaultValue((double) colorSetting.getDefaultBrightness());
 
         // añadir ajustes y tal
-        dummyModule.getSgGeneral().addAll(redSetting, greenSetting, blueSetting, rainbowSpeedSetting, saturationSetting, brightnessSetting, rainbowSetting);
+        dummyModule.getSgGeneral().addAll(hexSetting, redSetting, greenSetting, blueSetting, rainbowSpeedSetting, saturationSetting, brightnessSetting, rainbowSetting);
         for (Setting<?> setting : dummyModule.getSettings()) {
-            setting.onUpdate(v -> updateColorFromSettings());
-            rainbowSetting.onUpdate(v -> {
-                updateColorFromSettings();
-                redSetting.visibility(!v);
-                greenSetting.visibility(!v);
-                blueSetting.visibility(!v);
-                rainbowSpeedSetting.visibility(v);
-                saturationSetting.visibility(v);
-                brightnessSetting.visibility(v);
-            });
+            if (setting != hexSetting) setting.onUpdate(v -> updateColorFromSettings());
         }
+        hexSetting.onUpdate(v -> updateColorFromHex());
+        rainbowSetting.onUpdate(v -> {
+            hexSetting.visibility(!v);
+            updateColorFromSettings();
+            redSetting.visibility(!v);
+            greenSetting.visibility(!v);
+            blueSetting.visibility(!v);
+            rainbowSpeedSetting.visibility(v);
+            saturationSetting.visibility(v);
+            brightnessSetting.visibility(v);
+        });
 
         buttons.clear();
 
@@ -102,6 +112,10 @@ public class ColorPickerPanel extends SettingsPanel {
                 }
                 case NumberSetting n -> {
                     addButton(new SliderButton(n, this, offset));
+                    offset += 18;
+                }
+                case StringSetting s -> {
+                    addButton(new TextButton(s, this, offset));
                     offset += 18;
                 }
                 default -> {}
@@ -193,7 +207,6 @@ public class ColorPickerPanel extends SettingsPanel {
             gui.fill(previewX, previewY, previewX + previewWidth, previewY + previewHeight, currentColor.getRGB());
         }
 
-        // hex del color actual
         String hexText = colorSetting.isRainbow() ? "gay." : Colors.ARGBtoHex(colorSetting.getA(), colorSetting.getR(), colorSetting.getG(), colorSetting.getB());
         int hexWidth = mc.font.width(hexText);
         gui.text(mc.font, hexText, x + w / 2 - hexWidth / 2, previewY + previewHeight / 2 - mc.font.lineHeight / 2, -1, true);
@@ -321,8 +334,8 @@ public class ColorPickerPanel extends SettingsPanel {
             }
             if (button == 0) {
                 dragging = true;
-                dragX = (int) (mouseX - x);
-                dragY = (int) (mouseY - y);
+                dragX = mouseX - x;
+                dragY = mouseY - y;
             } else if (button == 1) {
                 ClickGui.INSTANCE.closeSettingsPanel(dummyModule);
             }
@@ -368,7 +381,7 @@ public class ColorPickerPanel extends SettingsPanel {
     @Override
     public void mouseDragged(int mouseX, int mouseY) {
         if (pickingHue || pickingSaturationBrightness || pickingAlpha)
-            updateColorFromPicker((int) mouseX, (int) mouseY);
+            updateColorFromPicker(mouseX, mouseY);
 
         for (SettingButton<?> sb : visibleButtons)
             sb.mouseDragged(mouseX, mouseY);
@@ -389,23 +402,20 @@ public class ColorPickerPanel extends SettingsPanel {
                 mouseY >= alphaPickerY && mouseY <= alphaPickerY + alphaPickerHeight);
     }
 
-
     // ACTUALIZAR VALORES
 
     private void updateColorFromPicker(int mouseX, int mouseY) {
         if (colorSetting == null) return;
 
         if (pickingSaturationBrightness) {
-            int x = Math.max(saturationBrightnessPickerX,
-                    Math.min(mouseX, saturationBrightnessPickerX + saturationBrightnessPickerWidth));
-            int y = Math.max(saturationBrightnessPickerY,
-                    Math.min(mouseY, saturationBrightnessPickerY + saturationBrightnessPickerHeight));
+            int x = Math.clamp(mouseX, saturationBrightnessPickerX, saturationBrightnessPickerX + saturationBrightnessPickerWidth);
+            int y = Math.clamp(mouseY, saturationBrightnessPickerY, saturationBrightnessPickerY + saturationBrightnessPickerHeight);
 
             float saturation = (x - saturationBrightnessPickerX) / (float) saturationBrightnessPickerWidth;
             float brightness = 1 - (y - saturationBrightnessPickerY) / (float) saturationBrightnessPickerHeight;
 
-            saturation = Math.max(0, Math.min(1, saturation));
-            brightness = Math.max(0, Math.min(1, brightness));
+            saturation = Math.clamp(saturation, 0, 1);
+            brightness = Math.clamp(brightness, 0, 1);
 
             if (colorSetting.isRainbow()) {  // gaming
                 float hue = (System.currentTimeMillis() % (colorSetting.getRainbowSpeed() * 1000L))
@@ -423,11 +433,10 @@ public class ColorPickerPanel extends SettingsPanel {
         }
 
         if (pickingHue && !colorSetting.isRainbow()) {
-            int y = Math.max(huePickerY,
-                    Math.min(mouseY, huePickerY + huePickerHeight));
+            int y = Math.clamp(mouseY, huePickerY, huePickerY + huePickerHeight);
 
             float hue = 1 - (y - huePickerY) / (float) huePickerHeight;
-            hue = Math.max(0, Math.min(1, hue));
+            hue = Math.clamp(hue, 0, 1);
 
             float[] currentHSB = Color.RGBtoHSB(colorSetting.getR(), colorSetting.getG(), colorSetting.getB(), null);
             Color newColor = Color.getHSBColor(hue, currentHSB[1], currentHSB[2]);
@@ -438,18 +447,17 @@ public class ColorPickerPanel extends SettingsPanel {
         }
 
         if (pickingAlpha) {
-            int clampedX = Math.max(alphaPickerX,
-                    Math.min(mouseX, alphaPickerX + alphaPickerWidth));
+            int clampedX = Math.clamp(mouseX, alphaPickerX, alphaPickerX + alphaPickerWidth);
 
             int alpha = (int) (255 * (clampedX - alphaPickerX) / (float) alphaPickerWidth);
-            alpha = Math.max(0, Math.min(255, alpha));
+            alpha = Math.clamp(alpha, 0, 255);
 
             colorSetting.setA(alpha);
         }
     }
 
     private void updateColorFromSettings() {
-        if (colorSetting == null) return;
+        if (colorSetting == null || syncing) return;
 
         int red, green, blue, alpha;
         boolean rainbow;
@@ -470,26 +478,64 @@ public class ColorPickerPanel extends SettingsPanel {
         colorSetting.setRainbowSpeed(rainbowSpeed);
         colorSetting.setSaturation(saturation);
         colorSetting.setBrightness(brightness);
+
+        syncing = true;
+        try {
+            hexSetting.setValue(hexFromColor(colorSetting.getValue()));
+        } finally {
+            syncing = false;
+        }
     }
 
     private void updateSettingsFromColor() {
         if (colorSetting == null) return;
 
-        for (Setting<?> setting : dummyModule.getSettings()) {
-            switch (setting.getName()) {
-                case "rojo" -> ((NumberSetting) setting).setValue(colorSetting.getR());
-                case "verde" -> ((NumberSetting) setting).setValue(colorSetting.getG());
-                case "azul" -> ((NumberSetting) setting).setValue(colorSetting.getB());
-                case "opacidad" -> ((NumberSetting) setting).setValue(colorSetting.getA());
-                case "arcoíris" -> ((BooleanSetting) setting).setValue(colorSetting.isRainbow());
-                case "velocidad del arcoíris" -> ((NumberSetting) setting).setValue(colorSetting.getRainbowSpeed());
-                case "saturación" -> ((NumberSetting) setting).setValue(colorSetting.getSaturation());
-                case "brillo" -> ((NumberSetting) setting).setValue(colorSetting.getBrightness());
+        syncing = true;
+        try {
+            for (Setting<?> setting : dummyModule.getSettings()) {
+                switch (setting.getName()) {
+                    case "rojo" -> ((NumberSetting) setting).setValue(colorSetting.getR());
+                    case "verde" -> ((NumberSetting) setting).setValue(colorSetting.getG());
+                    case "azul" -> ((NumberSetting) setting).setValue(colorSetting.getB());
+                    case "opacidad" -> ((NumberSetting) setting).setValue(colorSetting.getA());
+                    case "arcoíris" -> ((BooleanSetting) setting).setValue(colorSetting.isRainbow());
+                    case "velocidad del arcoíris" -> ((NumberSetting) setting).setValue(colorSetting.getRainbowSpeed());
+                    case "saturación" -> ((NumberSetting) setting).setValue(colorSetting.getSaturation());
+                    case "brillo" -> ((NumberSetting) setting).setValue(colorSetting.getBrightness());
+                    case "hex" -> ((StringSetting) setting).setValue(hexFromColor(colorSetting.getValue()));
+                }
             }
+        } finally {
+            syncing = false;
         }
     }
 
     public ColorSetting getColorSetting() {
         return colorSetting;
+    }
+
+    private String hexFromColor(Color c) {
+        if (c == null) return "";
+        return String.format("#%02x%02x%02x%02x", c.getAlpha(), c.getRed(), c.getGreen(), c.getBlue()).toUpperCase();
+    }
+
+    private void updateColorFromHex() {
+        if (colorSetting == null || syncing || colorSetting.isRainbow()) return;
+
+        Color color = colorFromHex(hexSetting.getValue());
+        if (color == null) return; // incomplete or invalid
+
+        colorSetting.setRGB(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
+        updateSettingsFromColor();
+    }
+
+    private Color colorFromHex(String hex) {
+        if (!hex.matches("#[0-9a-fA-F]{8}")) return null;
+
+        int a = Integer.parseInt(hex.substring(1, 3), 16);
+        int r = Integer.parseInt(hex.substring(3, 5), 16);
+        int g = Integer.parseInt(hex.substring(5, 7), 16);
+        int b = Integer.parseInt(hex.substring(7, 9), 16);
+        return new Color(r, g, b, a);
     }
 }

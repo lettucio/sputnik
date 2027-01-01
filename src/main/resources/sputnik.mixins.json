@@ -100,6 +100,7 @@
     "mixins.render.SectionOcclusionGraphMixin",
     "mixins.render.ShaderManagerMixin",
     "mixins.render.SkyRendererMixin",
+    "mixins.render.SubmitNodeCollectionMixin",
     "mixins.render.WeatherEffectRendererMixin",
     "mixins.render.WingsLayerMixin",
     "mixins.screen.AbstractContainerScreenMixin",

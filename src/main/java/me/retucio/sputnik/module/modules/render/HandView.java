@@ -102,15 +102,24 @@ public class HandView extends Module {
         );
     }
 
+    public Vec3 getHeldItemScale(InteractionHand hand) {
+        return switch (hand) {
+            case MAIN_HAND -> new Vec3(scaleMainX.getValue(), scaleMainY.getValue(), scaleMainZ.getValue());
+            case OFF_HAND -> new Vec3(scaleOffX.getValue(), scaleOffY.getValue(), scaleOffZ.getValue());
+        };
+    }
+
+    public Vec3 getArmScale() {
+        return new Vec3(scaleArmX.getValue(), scaleArmY.getValue(), scaleArmZ.getValue());
+    }
+
     public void transformHeldItem(PoseStack matrices, InteractionHand hand) {
         switch (hand) {
             case MAIN_HAND -> {
-                scale(matrices, new Vec3(scaleMainX.getValue(), scaleMainY.getValue(), scaleMainZ.getValue()));
                 translate(matrices, new Vec3(posMainX.getValue(), posMainY.getValue(), posMainZ.getValue()));
                 rotate(matrices, new Vec3(rotMainX.getValue(), rotMainY.getValue(), rotMainZ.getValue()));
             }
             case OFF_HAND -> {
-                scale(matrices, new Vec3(scaleOffX.getValue(), scaleOffY.getValue(), scaleOffZ.getValue()));
                 translate(matrices, new Vec3(posOffX.getValue(), posOffY.getValue(), posOffZ.getValue()));
                 rotate(matrices, new Vec3(rotOffX.getValue(), rotOffY.getValue(), rotOffZ.getValue()));
             }
@@ -118,7 +127,6 @@ public class HandView extends Module {
     }
 
     public void transformArm(PoseStack matrices) {
-        scale(matrices, new Vec3(scaleArmX.getValue(), scaleArmY.getValue(), scaleArmZ.getValue()));
         translate(matrices, new Vec3(posArmX.getValue(), posArmY.getValue(), posArmZ.getValue()));
         rotate(matrices, new Vec3(rotArmX.getValue(), rotArmY.getValue(), rotArmZ.getValue()));
     }
@@ -127,10 +135,6 @@ public class HandView extends Module {
         matrix.rotate(Axis.XP.rotationDegrees((float) rotation.x));
         matrix.rotate(Axis.YP.rotationDegrees((float) rotation.y));
         matrix.rotate(Axis.ZP.rotationDegrees((float) rotation.z));
-    }
-
-    private void scale(PoseStack matrix, Vec3 scale) {
-        matrix.scale((float) scale.x, (float) scale.y, (float) scale.z);
     }
 
     private void translate(PoseStack matrix, Vec3 translation) {

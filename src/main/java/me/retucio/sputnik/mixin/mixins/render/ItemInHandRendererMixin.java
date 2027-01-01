@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import me.retucio.sputnik.event.render.RenderHeldItemEvent;
 import me.retucio.sputnik.module.ModuleManager;
 import me.retucio.sputnik.module.modules.render.HandView;
+import me.retucio.sputnik.util.HandViewScale;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,13 +42,25 @@ public abstract class ItemInHandRendererMixin {
             if (!itemStack.isEmpty()) EVENT_BUS.post(new RenderHeldItemEvent(matrices, hand));
             return;
         }
-        if (itemStack.isEmpty()) handView.transformArm(matrices);
-        else {
+        if (itemStack.isEmpty()) {
+            handView.transformArm(matrices);
+            setScale(handView.getArmScale());
+        } else {
             handView.transformHeldItem(matrices, hand);
+            setScale(handView.getHeldItemScale(hand));
             EVENT_BUS.post(new RenderHeldItemEvent(matrices, hand));
         }
     }
 
+    @Unique
+    private void setScale(Vec3 scale) {
+        HandViewScale.set((float) scale.x, (float) scale.y, (float) scale.z);
+    }
+
+    @Inject(method = "submitArmWithItem", at = @At("TAIL"))
+    private void clearHandViewScale(CallbackInfo ci) {
+        HandViewScale.clear();
+    }
 
     @Inject(method = "applyEatTransform", at = @At(value = "INVOKE", target = "Ljava/lang/Math;pow(DD)D", shift = At.Shift.BEFORE), cancellable = true)
     private void cancelTransformations(PoseStack matrices, float frameInterp, HumanoidArm arm,
